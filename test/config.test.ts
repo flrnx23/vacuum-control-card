@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   DEFAULT_ACKNOWLEDGEMENT_TIMEOUT_MS,
@@ -30,6 +30,21 @@ describe("normalizeConfig", () => {
       appearance: "adaptive",
       overview: {
         items: ["battery", "progress"],
+      },
+      alerts: {
+        enabled: true,
+        severities: {
+          robot_unavailable: "critical",
+          robot_offline: "critical",
+          vacuum_error: "critical",
+          dock_error: "critical",
+          water_shortage: "warning",
+          dock_clean_water_tank: "warning",
+          dock_dirty_water_tank: "warning",
+          dock_cleaning_solution: "warning",
+          maintenance_warning: "warning",
+          maintenance_critical: "critical",
+        },
       },
       entities: {},
       controls: {
@@ -141,6 +156,27 @@ describe("normalizeConfig", () => {
       show_raw_unknown_states: false,
     });
     expect(normalized.sections.order).toEqual([]);
+    expect(normalized.alerts.enabled).toBe(false);
+  });
+
+  it("lets an explicit notice setting override legacy section visibility and customizes severities", () => {
+    const normalized = normalizeConfig({
+      ...minimalConfig(),
+      sections: { order: [] },
+      alerts: {
+        enabled: true,
+        severities: {
+          robot_offline: "warning",
+          maintenance_critical: "info",
+        },
+      },
+    });
+
+    expect(normalized.alerts.enabled).toBe(true);
+    expect(normalized.alerts.maintenance).toBe(true);
+    expect(normalized.alerts.severities.robot_offline).toBe("warning");
+    expect(normalized.alerts.severities.maintenance_critical).toBe("info");
+    expect(normalized.alerts.severities.dock_error).toBe("critical");
   });
 
   it("normalizes and preserves an explicit accent appearance", () => {
@@ -370,6 +406,29 @@ describe("normalizeConfig", () => {
   });
 });
 
+describe("configuration error language", () => {
+  afterEach(() => {
+    document.documentElement.lang = "";
+  });
+
+  function message(language: string): string {
+    document.documentElement.lang = language;
+    try {
+      normalizeConfig({ type: "custom:vacuum-control-card", entity: "light.lamp" });
+    } catch (error) {
+      return (error as Error).message;
+    }
+    return "";
+  }
+
+  it("follows the language Home Assistant sets on the document", () => {
+    expect(message("de")).toContain("muss zur Domain \"vacuum\" gehören");
+    expect(message("de-CH")).toContain("gehören");
+    expect(message("en")).toContain("must belong to the \"vacuum\" domain");
+    expect(message("fr")).toContain("must belong");
+  });
+});
+
 describe("configuration assertions", () => {
   it.each([
     undefined,
@@ -414,7 +473,7 @@ describe("configuration assertions", () => {
         ...minimalConfig(),
         programs: { items: [program] },
       }),
-    ).toThrow(/genau eine Quelle/i);
+    ).toThrow(/exactly one source/i);
   });
 
   it.each(["vacuum.robot", "script.program", "switch.program", "button."])(
@@ -437,7 +496,7 @@ describe("configuration assertions", () => {
           ...minimalConfig(),
           programs: { guard, items: [] },
         }),
-      ).toThrow(/nicht ungesichert|confirm/i);
+      ).toThrow(/must not be unguarded/i);
     },
   );
 
@@ -462,6 +521,11 @@ describe("configuration assertions", () => {
     ["overview items", { overview: { items: "battery" } }, /overview\.items/],
     ["overview enum", { overview: { items: ["status"] } }, /overview\.items\[0\]/],
     ["appearance enum", { appearance: "glass" }, /appearance/],
+    ["alert severity", { alerts: { severities: { dock_error: "urgent" } } }, /dock_error/],
+    ["alert source", { alerts: { severities: { made_up: "warning" } } }, /made_up/],
+    ["maintenance severity", { maintenance: { items: [{ entity: "sensor.filter", warning_severity: "urgent" }] } }, /warning_severity/],
+    ["maintenance time unit", { maintenance: { time_unit: "days" } }, /time_unit/],
+    ["maintenance thresholds", { maintenance: { items: [{ entity: "sensor.filter", warning_below: 5, critical_below: 10 }] } }, /critical_below/],
   ])("rejects malformed runtime configuration: %s", (_label, malformed, message) => {
     expect(() => normalizeConfig({ ...minimalConfig(), ...malformed })).toThrow(message);
   });

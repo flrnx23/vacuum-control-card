@@ -1,8 +1,11 @@
 import type {
+  AlertSource,
   BinaryEntityConfig,
   DockActivity,
   HassEntity,
   HomeAssistant,
+  MaintenanceConfig,
+  MaintenanceItemConfig,
   NormalizedVacuumCardConfig,
   RobotActivity,
   StateMapConfig,
@@ -443,12 +446,21 @@ function createAlert(
   return alert;
 }
 
+function configuredAlertSeverity(
+  config: VacuumCardConfig | NormalizedVacuumCardConfig,
+  source: AlertSource,
+  fallback: StatusAlert["severity"],
+): StatusAlert["severity"] {
+  return config.alerts?.severities?.[source] ?? fallback;
+}
+
 function appendBinaryMeaningAlert(
   alerts: StatusAlert[],
   hass: Pick<HomeAssistant, "states">,
   key: string,
   config: string | BinaryEntityConfig | undefined,
   fallbackLabel: string,
+  severity: StatusAlert["severity"],
 ): void {
   const resolved = resolveBinaryConfig(config);
   if (!resolved || resolved.on_is === "unknown" || !resolved.on_is) {
@@ -470,7 +482,7 @@ function appendBinaryMeaningAlert(
     alerts.push(
       createAlert(
         key,
-        "warning",
+        severity,
         resolved.name ?? entityDisplayName(entity, fallbackLabel),
         entity,
       ),
@@ -478,35 +490,66 @@ function appendBinaryMeaningAlert(
   }
 }
 
+const UNIT_HOURS: Readonly<Record<string, number>> = {
+  s: 1 / 3600, min: 1 / 60, h: 1, d: 24, w: 168,
+};
+
+/**
+ * Wear counters run only while the robot works, so "0.67 d" means 16 hours of
+ * operation and not the day after tomorrow. They are therefore read in hours,
+ * whatever unit is selected for the sensor in Home Assistant.
+ */
+export function usesOperatingHours(
+  entity: HassEntity | undefined,
+  maintenance: Pick<MaintenanceConfig, "time_unit"> | undefined,
+): boolean {
+  return maintenance?.time_unit !== "sensor" &&
+    (entity?.attributes.unit_of_measurement ?? "") in UNIT_HOURS;
+}
+
+/** The remaining amount in the unit of the configured limits. */
+export function maintenanceValue(
+  entity: HassEntity | undefined,
+  maintenance: Pick<MaintenanceConfig, "time_unit"> | undefined,
+): number | undefined {
+  const value = hasKnownEntityState(entity) ? parseFiniteNumber(entity?.state) : undefined;
+  return value !== undefined && usesOperatingHours(entity, maintenance)
+    ? value * UNIT_HOURS[entity!.attributes.unit_of_measurement!]!
+    : value;
+}
+
+/** A limit that is set on its own moves the default of the other one along. */
+export function maintenanceLimits(
+  item: MaintenanceItemConfig,
+  maintenance: Pick<MaintenanceConfig, "defaults"> | undefined,
+): { warning: number; critical: number } {
+  const defaultWarning = maintenance?.defaults?.warning_below ?? 20;
+  const warning = item.warning_below ?? Math.max(defaultWarning, item.critical_below ?? defaultWarning);
+  const critical = item.critical_below ??
+    Math.min(maintenance?.defaults?.critical_below ?? 5, warning);
+  return { warning, critical };
+}
+
 function maintenanceAlerts(
   hass: Pick<HomeAssistant, "states">,
   config: VacuumCardConfig | NormalizedVacuumCardConfig,
 ): StatusAlert[] {
   const items = config.maintenance?.items ?? [];
-  const defaultWarning =
-    config.maintenance?.defaults?.warning_below ?? 20;
-  const defaultCritical =
-    config.maintenance?.defaults?.critical_below ?? 5;
   const alerts: StatusAlert[] = [];
 
   for (const item of items) {
     const entity = getEntity(hass, item.entity);
-    if (!hasKnownEntityState(entity)) {
-      continue;
-    }
-
-    const remaining = parseFiniteNumber(entity?.state);
+    const remaining = maintenanceValue(entity, config.maintenance);
     if (remaining === undefined) {
       continue;
     }
 
-    const warningBelow = item.warning_below ?? defaultWarning;
-    const criticalBelow = item.critical_below ?? defaultCritical;
+    const limits = maintenanceLimits(item, config.maintenance);
     const severity =
-      remaining <= criticalBelow
-        ? "critical"
-        : remaining <= warningBelow
-          ? "warning"
+      remaining <= limits.critical
+        ? item.critical_severity ?? configuredAlertSeverity(config, "maintenance_critical", "critical")
+        : remaining <= limits.warning
+          ? item.warning_severity ?? configuredAlertSeverity(config, "maintenance_warning", "warning")
           : undefined;
 
     if (severity) {
@@ -540,14 +583,19 @@ export function buildAlerts(
     alerts.push(
       createAlert(
         "robot_unavailable",
-        "critical",
+        configuredAlertSeverity(config, "robot_unavailable", "critical"),
         "Vacuum unavailable",
         primary,
       ),
     );
   } else if (activity === "offline") {
     alerts.push(
-      createAlert("robot_offline", "critical", "Vacuum offline", primary),
+      createAlert(
+        "robot_offline",
+        configuredAlertSeverity(config, "robot_offline", "critical"),
+        "Vacuum offline",
+        primary,
+      ),
     );
   }
 
@@ -555,7 +603,7 @@ export function buildAlerts(
     alerts.push(
       createAlert(
         "vacuum_error",
-        "critical",
+        configuredAlertSeverity(config, "vacuum_error", "critical"),
         entityDisplayName(vacuumError, "Vacuum error"),
         vacuumError,
       ),
@@ -567,7 +615,7 @@ export function buildAlerts(
     alerts.push(
       createAlert(
         "vacuum_error",
-        "critical",
+        configuredAlertSeverity(config, "vacuum_error", "critical"),
         entityDisplayName(source, "Vacuum error"),
         source,
       ),
@@ -578,7 +626,7 @@ export function buildAlerts(
     alerts.push(
       createAlert(
         "dock_error",
-        "critical",
+        configuredAlertSeverity(config, "dock_error", "critical"),
         entityDisplayName(dockError, "Dock error"),
         dockError,
       ),
@@ -590,7 +638,7 @@ export function buildAlerts(
     alerts.push(
       createAlert(
         "water_shortage",
-        "warning",
+        configuredAlertSeverity(config, "water_shortage", "warning"),
         entityDisplayName(waterShortage, "Water shortage"),
         waterShortage,
       ),
@@ -604,6 +652,7 @@ export function buildAlerts(
     "dock_clean_water_tank",
     dockEntities?.clean_water_tank,
     "Clean-water tank",
+    configuredAlertSeverity(config, "dock_clean_water_tank", "warning"),
   );
   appendBinaryMeaningAlert(
     alerts,
@@ -611,6 +660,7 @@ export function buildAlerts(
     "dock_dirty_water_tank",
     dockEntities?.dirty_water_tank,
     "Dirty-water tank",
+    configuredAlertSeverity(config, "dock_dirty_water_tank", "warning"),
   );
   appendBinaryMeaningAlert(
     alerts,
@@ -618,10 +668,14 @@ export function buildAlerts(
     "dock_cleaning_solution",
     dockEntities?.cleaning_solution,
     "Cleaning solution",
+    configuredAlertSeverity(config, "dock_cleaning_solution", "warning"),
   );
 
-  alerts.push(...maintenanceAlerts(hass, config));
-  return alerts;
+  if (config.alerts?.maintenance !== false) {
+    alerts.push(...maintenanceAlerts(hass, config));
+  }
+  const rank = { critical: 0, warning: 1, info: 2 } as const;
+  return alerts.sort((left, right) => rank[left.severity] - rank[right.severity]);
 }
 
 function hasConfiguredDock(config: VacuumCardConfig | NormalizedVacuumCardConfig): boolean {
@@ -683,13 +737,67 @@ function usableDetailEntity(
   return hasKnownEntityState(entity) ? entity : undefined;
 }
 
+type EntityRegistry = NonNullable<HomeAssistant["entities"]>;
+
+// The registry can hold thousands of entities but only changes when it is
+// edited, so the device lookup is done once per registry snapshot.
+const deviceSensorCache = new WeakMap<EntityRegistry, Map<string, readonly string[]>>();
+
+function deviceSensors(
+  registry: EntityRegistry | undefined,
+  entityId: string,
+): readonly string[] {
+  const deviceId = registry?.[entityId]?.device_id;
+  if (!registry || !deviceId) {
+    return [];
+  }
+
+  let byEntity = deviceSensorCache.get(registry);
+  if (!byEntity) {
+    byEntity = new Map();
+    deviceSensorCache.set(registry, byEntity);
+  }
+
+  let sensors = byEntity.get(entityId);
+  if (!sensors) {
+    sensors = Object.keys(registry)
+      .filter((id) => id.startsWith("sensor.") && registry[id]?.device_id === deviceId)
+      .sort();
+    byEntity.set(entityId, sensors);
+  }
+  return sensors;
+}
+
+/**
+ * Battery sensors that belong to the same device as the vacuum. Home Assistant
+ * 2026.8 removed `battery_level` from vacuum entities in favour of them.
+ */
+export function deviceBatterySensors(
+  hass: Pick<HomeAssistant, "states" | "entities">,
+  entityId: string,
+): string[] {
+  return deviceSensors(hass.entities, entityId).filter(
+    (id) => hass.states[id]?.attributes.device_class === "battery",
+  );
+}
+
 function deriveBattery(
+  hass: Pick<HomeAssistant, "states" | "entities">,
   primary: HassEntity | undefined,
   configuredBattery: HassEntity | undefined,
 ): number | undefined {
   const configuredValue = parseEntityPercentage(configuredBattery);
   if (configuredValue !== undefined) {
     return configuredValue;
+  }
+
+  if (primary) {
+    for (const id of deviceBatterySensors(hass, primary.entity_id)) {
+      const value = parseEntityPercentage(hass.states[id]);
+      if (value !== undefined) {
+        return value;
+      }
+    }
   }
 
   return parsePercentage(primary?.attributes.battery_level);
@@ -761,7 +869,7 @@ export function buildViewModel(
     taskKind,
     sessionActive,
     battery: detailsUsable
-      ? deriveBattery(primary, getEntity(hass, entities.battery))
+      ? deriveBattery(hass, primary, getEntity(hass, entities.battery))
       : undefined,
     charging,
     progress: detailsUsable
@@ -779,4 +887,47 @@ export function buildViewModel(
     dockActivities: deriveDockActivities(hass, config, alerts),
     alerts,
   };
+}
+
+/** Every entity id a normalized configuration refers to. */
+export function configuredEntityIds(config: NormalizedVacuumCardConfig): string[] {
+  const ids = new Set<string>([config.entity]);
+  const add = (id: string | undefined) => {
+    if (id) ids.add(id);
+  };
+  Object.values(config.entities).forEach(add);
+  config.programs.items.forEach((program) => add(program.entity));
+  Object.values(config.dock.entities).forEach((value) =>
+    add(resolveBinaryConfig(value)?.entity));
+  config.maintenance.items.forEach((item) => add(item.entity));
+  config.diagnostics.items.forEach((item) => add(item.entity));
+  return [...ids];
+}
+
+/**
+ * Home Assistant replaces `hass` on every state change in the whole system.
+ * Returns whether anything this card displays can have changed.
+ */
+export function hasRelevantChange(
+  previous: HomeAssistant,
+  current: HomeAssistant,
+  entityIds: readonly string[],
+  primaryId: string,
+): boolean {
+  if (
+    previous.language !== current.language ||
+    previous.locale !== current.locale ||
+    previous.entities !== current.entities ||
+    previous.devices !== current.devices ||
+    previous.formatEntityState !== current.formatEntityState ||
+    previous.formatEntityName !== current.formatEntityName
+  ) {
+    return true;
+  }
+  if (previous.states === current.states) {
+    return false;
+  }
+
+  const changed = (id: string) => previous.states[id] !== current.states[id];
+  return entityIds.some(changed) || deviceBatterySensors(current, primaryId).some(changed);
 }

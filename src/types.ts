@@ -8,6 +8,7 @@ export interface HassEntity {
     icon?: string;
     unit_of_measurement?: string;
     supported_features?: number;
+    device_class?: string;
     battery_level?: number;
     entity_picture?: string;
     options?: string[];
@@ -19,14 +20,24 @@ export interface HassEntity {
   last_updated: string;
 }
 
+export interface EntityRegistryDisplayEntry {
+  entity_id: string;
+  device_id?: string | null;
+}
+
 export interface HomeAssistant {
   states: Record<string, HassEntity>;
+  /** Registry snapshot; used only to find entities of the same device. */
+  entities?: Record<string, EntityRegistryDisplayEntry>;
+  devices?: Record<string, unknown>;
   language?: string;
   locale?: {
     language?: string;
     number_format?: string;
     time_format?: string;
+    time_zone?: string;
   };
+  config?: { time_zone?: string };
   callService(
     domain: string,
     service: string,
@@ -55,6 +66,18 @@ export type DisplayMode = "expanded" | "collapsed" | "hidden";
 export type TaskKind = "vacuum" | "mop" | "combo" | "unknown";
 export type GuardMode = "confirm";
 export type Severity = "block" | "warn" | "ignore";
+export type AlertSeverity = "info" | "warning" | "critical";
+export type AlertSource =
+  | "robot_unavailable"
+  | "robot_offline"
+  | "vacuum_error"
+  | "dock_error"
+  | "water_shortage"
+  | "dock_clean_water_tank"
+  | "dock_dirty_water_tank"
+  | "dock_cleaning_solution"
+  | "maintenance_warning"
+  | "maintenance_critical";
 export type BinaryOnMeaning =
   | "ok"
   | "warning"
@@ -165,10 +188,17 @@ export interface MaintenanceItemConfig extends EntityRefConfig {
   kind?: string;
   warning_below?: number;
   critical_below?: number;
+  warning_severity?: AlertSeverity;
+  critical_severity?: AlertSeverity;
 }
+
+/** `hours`: operating hours. `sensor`: the unit that the sensor uses. */
+export type MaintenanceTimeUnit = "hours" | "sensor";
 
 export interface MaintenanceConfig {
   display?: DisplayMode;
+  /** How durations and their limits are understood. Other units are kept. */
+  time_unit?: MaintenanceTimeUnit;
   defaults?: {
     warning_below?: number;
     critical_below?: number;
@@ -198,6 +228,14 @@ export interface OverviewConfig {
   items?: OverviewItem[];
 }
 
+export interface AlertsConfig {
+  /** Whether notices are rendered. Alert calculation remains available internally. */
+  enabled?: boolean;
+  /** Due maintenance as a notice, even if the maintenance list is hidden. */
+  maintenance?: boolean;
+  severities?: Partial<Record<AlertSource, AlertSeverity>>;
+}
+
 export interface AnimationsConfig {
   enabled?: boolean;
   intensity?: "none" | "subtle" | "expressive";
@@ -225,6 +263,8 @@ export interface ConfigurationWarning {
 
 export interface VacuumCardConfig {
   type: "custom:vacuum-control-card";
+  /** Size chosen by the user in a Home Assistant sections dashboard. */
+  grid_options?: { rows?: number | string; columns?: number | string };
   entity: string;
   name?: string;
   icon?: string;
@@ -232,6 +272,7 @@ export interface VacuumCardConfig {
   density?: Density;
   appearance?: Appearance;
   overview?: OverviewConfig;
+  alerts?: AlertsConfig;
   entities?: SemanticEntitiesConfig;
   controls?: ControlsConfig;
   programs?: ProgramsConfig;
@@ -249,11 +290,16 @@ export interface NormalizedVacuumCardConfig extends VacuumCardConfig {
   density: Density;
   appearance: Appearance;
   overview: Required<OverviewConfig>;
+  alerts: {
+    enabled: boolean;
+    maintenance: boolean;
+    severities: Record<AlertSource, AlertSeverity>;
+  };
   entities: SemanticEntitiesConfig;
   controls: Required<ControlsConfig>;
   programs: Required<Pick<ProgramsConfig, "guard" | "acknowledgement_timeout" | "items">>;
   dock: Required<Omit<DockConfig, "entities">> & { entities: DockEntitiesConfig };
-  maintenance: Required<Pick<MaintenanceConfig, "display" | "defaults" | "items">>;
+  maintenance: Required<Pick<MaintenanceConfig, "display" | "time_unit" | "defaults" | "items">>;
   diagnostics: Required<Pick<DiagnosticsConfig, "display" | "items">>;
   animations: Required<AnimationsConfig>;
   error_handling: Required<ErrorHandlingConfig>;
@@ -286,7 +332,7 @@ export type DockActivity =
 
 export interface StatusAlert {
   key: string;
-  severity: "info" | "warning" | "critical";
+  severity: AlertSeverity;
   entityId?: string;
   label: string;
   rawState?: string;

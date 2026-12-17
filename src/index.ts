@@ -15,6 +15,7 @@ if (!registry.customCards.some((card) => card.type === "vacuum-control-card")) {
     name: "Vacuum Control Card",
     description: "Safe and elegant controls for vacuum and mop robots with optional dock status.",
     preview: true,
+    documentationURL: "https://github.com/flrnx23/vacuum-control-card",
     getEntitySuggestion: (_hass, entityId) => {
       if (!entityId.startsWith("vacuum.")) return null;
       return {

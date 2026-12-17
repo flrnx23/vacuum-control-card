@@ -216,17 +216,15 @@ describe("presentation polish", () => {
 
     expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toContain("Voll geladen");
     const activity = card.shadowRoot?.querySelector('[data-section="activity"]');
-    expect(activity?.classList.contains("activity-card")).toBe(true);
     expect(activity?.getAttribute("data-session-active")).toBe("false");
     expect(activity?.textContent).toContain("Letzte Reinigung");
     expect(activity?.textContent).toContain("27.7");
     expect(activity?.textContent).toContain("29");
-    expect(activity?.textContent).not.toContain("Fortschritt");
-    expect(activity?.querySelector('.activity-visual ha-icon')?.getAttribute("icon"))
-      .toBe("mdi:history");
+    expect(activity?.querySelector("progress")).toBeNull();
+    expect(activity?.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:history");
   });
 
-  it("keeps current progress in the slim animated activity row while cleaning", async () => {
+  it("shows progress and animates the robot symbol while cleaning", async () => {
     const { card } = await renderCard(config({
       entities: { progress: PROGRESS, area: AREA },
       overview: { items: ["progress", "area"] },
@@ -241,14 +239,14 @@ describe("presentation polish", () => {
     });
 
     const activity = card.shadowRoot?.querySelector('[data-section="activity"]');
-    expect(activity?.classList.contains("activity-card")).toBe(true);
-    expect(activity?.querySelector(".activity-visual")?.getAttribute("data-active")).toBe("true");
-    expect(activity?.querySelector('.activity-visual ha-icon')?.getAttribute("icon"))
-      .toBe("mdi:robot-vacuum");
+    const mark = card.shadowRoot?.querySelector(".robot-mark");
+    expect(mark?.getAttribute("data-active")).toBe("true");
+    expect(mark?.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:robot-vacuum");
+    expect(activity?.textContent).not.toContain("Letzte Reinigung");
     expect(activity?.textContent).toContain("42 %");
   });
 
-  it("stops the activity animation when animations are disabled", async () => {
+  it("stops the robot animation when animations are disabled", async () => {
     const { card } = await renderCard(config({
       overview: { items: ["progress"] },
       entities: { progress: PROGRESS },
@@ -262,7 +260,7 @@ describe("presentation polish", () => {
       [PROGRESS]: entity(PROGRESS, "18"),
     });
 
-    expect(card.shadowRoot?.querySelector(".activity-visual")?.getAttribute("data-active"))
+    expect(card.shadowRoot?.querySelector(".robot-mark")?.getAttribute("data-active"))
       .toBe("false");
   });
 
@@ -306,10 +304,9 @@ describe("presentation polish", () => {
 
     const alerts = card.shadowRoot?.querySelectorAll('[data-section="alerts"] .maintenance-alert');
     expect(alerts).toHaveLength(1);
-    expect(alerts?.[0]?.textContent).toContain("2 Wartungshinweise");
-    expect(alerts?.[0]?.textContent).toContain("Am dringendsten: Sensoren · 4");
-    expect(alerts?.[0]?.querySelector(".alert-action ha-icon")).not.toBeNull();
-    expect(alerts?.[0]?.textContent).not.toContain("···");
+    expect(alerts?.[0]?.textContent).toContain("2 Wartungs\u00adhinweise");
+    expect(alerts?.[0]?.textContent).toContain("Am dringendsten: Sensoren, noch 4");
+    expect(alerts?.[0]?.querySelector("button.row .row-chevron")).not.toBeNull();
   });
 
   it("uses unambiguous names for dock, settings, and diagnostics", async () => {
@@ -327,8 +324,9 @@ describe("presentation polish", () => {
       [DIAGNOSTIC_SWITCH]: entity(DIAGNOSTIC_SWITCH, "off"),
     });
 
-    expect(card.shadowRoot?.querySelector('[data-section="dock"] summary')?.textContent)
-      .toContain("Station bereit");
+    const dock = card.shadowRoot?.querySelector('[data-section="dock"] summary');
+    expect(dock?.querySelector(".row-title")?.textContent).toBe("Station");
+    expect(dock?.querySelector(".detail-text")?.textContent).toBe("Bereit");
     expect(card.shadowRoot?.querySelector('[data-section="details"] summary')?.textContent)
       .toContain("Robotereinstellungen");
     expect(card.shadowRoot?.querySelector('[data-section="diagnostics"] summary')?.textContent)
@@ -409,12 +407,13 @@ describe("presentation polish", () => {
     expect(header?.querySelector(".battery")).toBeNull();
 
     const alerts = card.shadowRoot?.querySelector('[data-section="alerts"]')?.textContent ?? "";
-    expect(alerts).toContain("Dockbürste");
     expect(alerts).not.toContain("Wasserknappheit");
     expect(alerts).not.toContain("Hauptbürste");
 
+    // The maintenance row itself carries the notice, so it is not repeated.
     const maintenance = card.shadowRoot?.querySelector('[data-section="maintenance"]')?.textContent ?? "";
-    expect(maintenance).toContain("Dockbürste");
+    expect(maintenance).toContain("Dockbürste fällig");
+    expect(alerts).not.toContain("Dockbürste");
     expect(maintenance).not.toContain("Hauptbürste");
   });
 
@@ -434,6 +433,286 @@ describe("presentation polish", () => {
     expect(diagnostic?.textContent).toContain("Rohzustand: on");
     expect(diagnostic?.querySelector("time")?.getAttribute("datetime"))
       .toBe("2026-08-10T18:00:00.000Z");
+  });
+});
+
+describe("error details and status text", () => {
+  it("shows the reported reason instead of a generic robot error", async () => {
+    const { card, hass } = await renderCard(config({
+      entities: { vacuum_error: VACUUM_ERROR },
+    }), {
+      [VACUUM_ERROR]: entity(VACUUM_ERROR, "main_brush_jammed"),
+    });
+    card.hass = {
+      ...hass,
+      formatEntityState: (stateObject) =>
+        stateObject.state === "main_brush_jammed" ? "Hauptbürste blockiert" : stateObject.state,
+    };
+    await card.updateComplete;
+
+    const copy = card.shadowRoot?.querySelector('[data-section="alerts"] .alert-copy');
+    expect(copy?.firstElementChild?.textContent).toBe("Hauptbürste blockiert");
+    expect(copy?.querySelector(".alert-detail")?.textContent).toMatch(/^Roboterfehler · seit .+/u);
+    // The notice directly below names the reason; the title does not repeat it.
+    expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toBe("Fehler");
+
+    card.setConfig(config({
+      entities: { vacuum_error: VACUUM_ERROR },
+      alerts: { enabled: false },
+    }));
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector('[data-section="alerts"]')).toBeNull();
+    expect(card.shadowRoot?.querySelector(".status-line")?.textContent)
+      .toBe("Fehler: Hauptbürste blockiert");
+  });
+
+  it("keeps the label first for bare error codes and omits empty reasons", async () => {
+    const errorConfig = config({ entities: { vacuum_error: VACUUM_ERROR } });
+    const { card: code } = await renderCard(errorConfig, {
+      [VACUUM_ERROR]: entity(VACUUM_ERROR, "17"),
+    });
+    const codeCopy = code.shadowRoot?.querySelector('[data-section="alerts"] .alert-copy');
+    expect(codeCopy?.firstElementChild?.textContent).toBe("Roboterfehler");
+    expect(codeCopy?.querySelector(".alert-detail")?.textContent).toMatch(/^17 · seit /u);
+
+    const { card: generic } = await renderCard(errorConfig, {
+      [VACUUM_ERROR]: entity(VACUUM_ERROR, "error"),
+    });
+    expect(generic.shadowRoot?.querySelector('[data-section="alerts"] .alert-detail')?.textContent)
+      .toMatch(/^seit /u);
+    expect(generic.shadowRoot?.querySelector(".status-line")?.textContent).toBe("Fehler");
+  });
+
+  it("shows an unmapped raw state only when configured", async () => {
+    const states = { [VACUUM]: entity(VACUUM, "self_test", { supported_features: 8192 }) };
+    const { card: raw } = await renderCard(config(), states);
+    expect(raw.shadowRoot?.querySelector(".status-line")?.textContent)
+      .toBe("Status unbekannt (self_test)");
+
+    const { card: plain } = await renderCard(
+      config({ error_handling: { show_raw_unknown_states: false } }),
+      states,
+    );
+    expect(plain.shadowRoot?.querySelector(".status-line")?.textContent).toBe("Status unbekannt");
+  });
+
+  it("shows the remaining drying time independently of program descriptions", async () => {
+    const remaining = "sensor.my_robot_drying_remaining";
+    const { card } = await renderCard(config({
+      dock: { entities: { mop_drying: DOCK_DRYING, drying_remaining: remaining } },
+    }), {
+      [DOCK_DRYING]: entity(DOCK_DRYING, "on"),
+      [remaining]: entity(remaining, "84"),
+    });
+
+    // .program-description is hidden in narrow cards; the remaining time must not be.
+    expect(card.shadowRoot?.querySelector(".dock-strip .detail-text")?.textContent)
+      .toContain("noch 84");
+    expect(card.shadowRoot?.querySelector(".dock-strip .program-description")).toBeNull();
+  });
+
+  it("exposes the reduced-motion preference to the stylesheet", async () => {
+    const { card: respecting } = await renderCard();
+    const { card: ignoring } = await renderCard(config({
+      animations: { respect_reduced_motion: false },
+    }));
+    expect(respecting.shadowRoot?.querySelector(".shell")?.getAttribute("data-reduced-motion"))
+      .toBe("respect");
+    expect(ignoring.shadowRoot?.querySelector(".shell")?.getAttribute("data-reduced-motion"))
+      .toBe("ignore");
+  });
+});
+
+describe("feedback and confirmation wording", () => {
+  const cleaning = {
+    [VACUUM]: entity(VACUUM, "cleaning", {
+      friendly_name: "Mein Saugroboter",
+      supported_features: 4 | 8 | 16 | 8192,
+    }),
+  };
+
+  function control(card: VacuumCard, label: string): HTMLButtonElement {
+    const button = Array.from(
+      card.shadowRoot?.querySelectorAll<HTMLButtonElement>(".controls button") ?? [],
+    ).find((item) => item.textContent?.trim() === label);
+    if (!button) throw new Error(`Control ${label} not rendered`);
+    return button;
+  }
+
+  it.each([
+    ["Stoppen", "stop"],
+    ["Zur Station", "return_to_base"],
+  ])("names the action %s on its confirmation button", async (label, service) => {
+    const { card, callService } = await renderCard(config(), cleaning);
+    control(card, label).click();
+    await card.updateComplete;
+    expect(confirmButton(card).textContent?.trim()).toBe(label);
+
+    await armConfirmation(card);
+    confirmButton(card).click();
+    expect(callService).toHaveBeenCalledWith("vacuum", service, {}, { entity_id: VACUUM });
+  });
+
+  it("names the switch and its new state instead of an entity id", async () => {
+    const { card } = await renderCard(writableConfig(), writableStates());
+    card.shadowRoot
+      ?.querySelector<HTMLButtonElement>('[data-section="diagnostics"] .entity-row button')
+      ?.click();
+    await card.updateComplete;
+
+    expect(card.shadowRoot?.querySelector("#vc-dialog-text")?.textContent)
+      .toBe("Diagnoseschalter: Aus");
+    expect(confirmButton(card).textContent?.trim()).toBe("Ausschalten");
+  });
+
+  it("removes the command feedback again", async () => {
+    const { card } = await renderCard(config(), cleaning);
+    control(card, "Pause").click();
+    await vi.advanceTimersByTimeAsync(0);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".feedback")?.textContent).toContain("Befehl wurde gesendet");
+
+    await vi.advanceTimersByTimeAsync(4_999);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".feedback")).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".feedback")).toBeNull();
+  });
+
+  it("keeps the pending program notice until the request is resolved", async () => {
+    const { card } = await renderCard();
+    await openProgram(card);
+    await armConfirmation(card);
+    confirmButton(card).click();
+    await vi.advanceTimersByTimeAsync(9_000);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".feedback")?.textContent).toContain("Anfrage");
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".feedback")?.textContent).toContain("nicht bestätigt");
+    await vi.advanceTimersByTimeAsync(10_000);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".feedback")).toBeNull();
+  });
+});
+
+describe("program chooser", () => {
+  it("opens hidden programs and closes them again", async () => {
+    const { card } = await renderCard(config({ sections: { order: ["controls"] } }));
+    const chooser = () => card.shadowRoot!.querySelector<HTMLButtonElement>(".controls .primary")!;
+    expect(chooser().textContent?.trim()).toBe("Programm wählen");
+    expect(card.shadowRoot?.querySelector(".program")).toBeNull();
+
+    chooser().click();
+    await card.updateComplete;
+    await Promise.resolve();
+    expect(chooser().getAttribute("aria-expanded")).toBe("true");
+    expect(card.shadowRoot?.activeElement).toBe(programButton(card));
+
+    chooser().click();
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".program")).toBeNull();
+  });
+
+  it("still asks for confirmation and closes after the start", async () => {
+    const { card, callService } = await renderCard(config({ sections: { order: ["controls"] } }));
+    card.shadowRoot!.querySelector<HTMLButtonElement>(".controls .primary")!.click();
+    await card.updateComplete;
+    await openProgram(card);
+    expect(callService).not.toHaveBeenCalled();
+    await armConfirmation(card);
+    confirmButton(card).click();
+    await card.updateComplete;
+
+    expect(callService).toHaveBeenCalledWith("button", "press", {}, { entity_id: PROGRAM });
+    expect(card.shadowRoot?.querySelector(".program")).toBeNull();
+  });
+});
+
+describe("state updates", () => {
+  it("renders only when a displayed entity changes", async () => {
+    const { card, hass } = await renderCard();
+    const render = vi.spyOn(card as unknown as { render(): unknown }, "render");
+
+    card.hass = {
+      ...hass,
+      states: { ...hass.states, "light.kitchen": entity("light.kitchen", "on") },
+    };
+    await card.updateComplete;
+    expect(render).not.toHaveBeenCalled();
+
+    card.hass = {
+      ...card.hass,
+      states: {
+        ...card.hass.states,
+        [VACUUM]: entity(VACUUM, "cleaning", hass.states[VACUUM]!.attributes),
+      },
+    };
+    await card.updateComplete;
+    expect(render).toHaveBeenCalled();
+    expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toBe("Reinigt");
+  });
+
+  it("renders again when the language changes", async () => {
+    const { card, hass } = await renderCard();
+    card.hass = { ...hass, language: "en", locale: { language: "en" } };
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toBe("Ready");
+  });
+
+  it("loads a new map picture when the image entity is updated", async () => {
+    const picture = { entity_picture: "/api/image_proxy/image.my_robot_map?token=abc" };
+    const { card, hass } = await renderCard(config({
+      entities: { map: MAP },
+      sections: { order: ["map"] },
+    }), { [MAP]: entity(MAP, "2026-08-10T18:00:00+00:00", picture) });
+    const details = card.shadowRoot!.querySelector<HTMLDetailsElement>('[data-section="map"] details')!;
+    details.open = true;
+    details.dispatchEvent(new Event("toggle"));
+    await card.updateComplete;
+    const source = () => card.shadowRoot?.querySelector("img")?.getAttribute("src");
+    expect(source()).toBe(
+      "/api/image_proxy/image.my_robot_map?token=abc&state=2026-08-10T18%3A00%3A00%2B00%3A00",
+    );
+
+    const before = source();
+    card.hass = {
+      ...hass,
+      states: { ...hass.states, [MAP]: entity(MAP, "2026-08-10T18:05:00+00:00", picture) },
+    };
+    await card.updateComplete;
+    expect(source()).not.toBe(before);
+  });
+
+  it("selects the current option on the first render and translates every option", async () => {
+    const { hass } = makeHass({
+      [VACUUM_MODE]: entity(VACUUM_MODE, "turbo", { options: ["balanced", "turbo"] }),
+    });
+    hass.formatEntityState = (stateObject, state) => `übersetzt:${state ?? stateObject.state}`;
+    const card = document.createElement("vacuum-control-card") as VacuumCard;
+    card.setConfig(config({
+      entities: { vacuum_mode: VACUUM_MODE },
+      sections: { order: ["details"] },
+    }));
+    card.hass = hass;
+    document.body.append(card);
+    await card.updateComplete;
+
+    const select = card.shadowRoot!.querySelector("select")!;
+    expect(select.value).toBe("turbo");
+    expect(Array.from(select.options).map((option) => option.textContent?.trim()))
+      .toEqual(["übersetzt:balanced", "übersetzt:turbo"]);
+  });
+
+  it("does not present the first option as active when the state is not an option", async () => {
+    const { card } = await renderCard(config({
+      entities: { vacuum_mode: VACUUM_MODE },
+      sections: { order: ["details"] },
+    }), { [VACUUM_MODE]: entity(VACUUM_MODE, "unknown", { options: ["balanced", "turbo"] }) });
+
+    expect(card.shadowRoot!.querySelector("select")!.value).toBe("unknown");
   });
 });
 
@@ -476,15 +755,16 @@ describe("compact presentation", () => {
     });
 
     expect(card.shadowRoot?.querySelector(".shell")?.getAttribute("data-density")).toBe("compact");
-    expect(card.shadowRoot?.querySelector(".robot-visual")).toBeNull();
     expect(card.shadowRoot?.querySelector(".battery")?.textContent).toContain("81 %");
+    expect(card.shadowRoot?.querySelector(".battery-icon")?.getAttribute("icon"))
+      .toBe("mdi:battery-high");
     expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toContain("Bereit");
     expect(card.shadowRoot?.querySelectorAll(".controls .control-icon").length).toBeGreaterThan(0);
     expect(card.getGridOptions()).toEqual({
       columns: 6,
       rows: 2,
       min_columns: 6,
-      min_rows: 2,
+      min_rows: 1,
     });
   });
 
@@ -507,7 +787,6 @@ describe("compact presentation", () => {
 
     const overview = card.shadowRoot?.querySelector('[data-section="activity"]');
     expect(card.shadowRoot?.querySelector(".battery")).toBeNull();
-    expect(card.shadowRoot?.querySelector(".robot-visual")).toBeNull();
     expect(overview?.textContent).toContain("48 %");
     expect(overview?.textContent).toContain("31");
     expect(overview?.textContent).not.toContain("22");
@@ -520,16 +799,35 @@ describe("compact presentation", () => {
     const { card } = await renderCard(config({
       density: "compact",
       overview: { items: [] },
+      alerts: { enabled: false },
       entities: { vacuum_error: VACUUM_ERROR },
-      sections: { order: ["controls"] },
+      sections: { order: ["alerts", "controls"] },
       programs: { guard: "confirm", items: [] },
     }), {
       [VACUUM_ERROR]: entity(VACUUM_ERROR, "wheel_blocked", { friendly_name: "Roboterfehler" }),
     });
 
-    expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toContain("Fehler");
+    const status = card.shadowRoot?.querySelector(".status-line");
+    expect(status?.textContent).toBe("wheel_blocked");
+    expect(status?.getAttribute("title")).toBe("Fehler: wheel_blocked");
+    expect(card.shadowRoot?.querySelector(".robot-mark ha-icon")?.getAttribute("icon"))
+      .toBe("mdi:robot-vacuum-alert");
     expect(card.shadowRoot?.querySelector(".compact-status-badge")).toBeNull();
     expect(card.shadowRoot?.querySelector('[data-section="alerts"]')).toBeNull();
+  });
+
+  it("lets the explicit notice switch override a legacy section list", async () => {
+    const { card } = await renderCard(config({
+      density: "compact",
+      alerts: { enabled: true },
+      entities: { water_shortage: WATER_SHORTAGE },
+      sections: { order: ["controls"] },
+      programs: { guard: "confirm", items: [] },
+    }), {
+      [WATER_SHORTAGE]: entity(WATER_SHORTAGE, "on", { friendly_name: "Wasserknappheit" }),
+    });
+
+    expect(card.shadowRoot?.querySelector(".compact-status-badge")).not.toBeNull();
   });
 
   it("keeps every configured program reachable and grows its minimum height", async () => {
@@ -679,7 +977,8 @@ describe("safe program execution", () => {
     await card.updateComplete;
 
     expect(card.shadowRoot?.textContent).not.toContain("wurde gestartet");
-    expect(programButton(card).disabled).toBe(true);
+    // Programs cannot start during a session, so they make room for it.
+    expect(card.shadowRoot?.querySelector(".program")).toBeNull();
 
     card.hass = {
       ...hass,
@@ -1005,8 +1304,9 @@ describe("write locking and state-bound controls", () => {
     const request = deferred();
     const { card, callService } = await renderCard(writableConfig(), writableStates(), () => request.promise);
     const { mode, volume, diagnostic } = writeControls(card);
-    expect(diagnostic.getAttribute("aria-label")).toContain("Diagnoseschalter");
-    expect(diagnostic.getAttribute("aria-label")).toContain("ausschalten");
+    expect(diagnostic.getAttribute("role")).toBe("switch");
+    expect(diagnostic.getAttribute("aria-label")).toBe("Diagnoseschalter");
+    expect(diagnostic.getAttribute("aria-checked")).toBe("true");
 
     mode.value = "turbo";
     mode.dispatchEvent(new Event("change", { bubbles: true }));
@@ -1070,16 +1370,16 @@ describe("dock presentation", () => {
     });
 
     expect(card.shadowRoot?.querySelector<HTMLDetailsElement>('[data-section="dock"] details')?.open).toBe(true);
-    expect(card.shadowRoot?.querySelector('[data-section="dock"] .dock-strip')?.textContent).not.toContain("getrocknet");
-    expect(card.shadowRoot?.querySelector('.dock-symbol')?.getAttribute("data-active")).toBe("false");
+    expect(card.shadowRoot?.querySelector('[data-section="dock"] .dock-strip')?.textContent).not.toContain("Mopp trocknet");
+    expect(card.shadowRoot?.querySelector(".dock-strip .row-icon")?.getAttribute("data-active")).toBe("false");
 
     card.setConfig(config({
       dock: { ...baseDock, show_activity_in_header: true },
       animations: { enabled: true, intensity: "none", respect_reduced_motion: true },
     }));
     await card.updateComplete;
-    expect(card.shadowRoot?.querySelector('[data-section="dock"] .dock-strip')?.textContent).toContain("getrocknet");
-    expect(card.shadowRoot?.querySelector('.dock-symbol')?.getAttribute("data-active")).toBe("false");
+    expect(card.shadowRoot?.querySelector('[data-section="dock"] .dock-strip')?.textContent).toContain("Mopp trocknet");
+    expect(card.shadowRoot?.querySelector(".dock-strip .row-icon")?.getAttribute("data-active")).toBe("false");
   });
 
   it("auto-expands for dock warnings without hiding a critical global alert", async () => {
@@ -1088,10 +1388,11 @@ describe("dock presentation", () => {
         display: "collapsed",
         auto_expand_on_warning: true,
         show_warnings_in_header: false,
-        entities: { error: DOCK_ERROR },
+        entities: { error: DOCK_ERROR, mop_drying: DOCK_DRYING },
       },
     }), {
       [DOCK_ERROR]: entity(DOCK_ERROR, "blocked"),
+      [DOCK_DRYING]: entity(DOCK_DRYING, "off"),
     });
 
     expect(card.shadowRoot?.querySelector<HTMLDetailsElement>('[data-section="dock"] details')?.open).toBe(true);
@@ -1130,9 +1431,163 @@ describe("dock presentation", () => {
     });
 
     const strip = card.shadowRoot?.querySelector('[data-section="dock"] .dock-strip');
-    expect(strip?.textContent).toContain("nicht verfügbar");
-    expect(strip?.textContent).not.toContain("bereit");
-    expect(strip?.lastElementChild?.textContent?.trim()).toBe("?");
+    expect(strip?.textContent).toContain("Nicht verfügbar");
+    expect(strip?.textContent).not.toContain("Bereit");
+    expect(strip?.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:help-circle-outline");
+  });
+});
+
+describe("dock tanks", () => {
+  const WASTE = "binary_sensor.my_robot_dock_dirty_water_tank";
+  const dock = {
+    entities: {
+      error: DOCK_ERROR,
+      mop_drying: DOCK_DRYING,
+      clean_water_tank: { entity: DOCK_TANK, on_is: "warning" as const },
+      dirty_water_tank: WASTE,
+      emptying_mode: EMPTYING_MODE,
+    },
+  };
+  const states = (tank: string, waste: string, extra: Record<string, HassEntity> = {}) => ({
+    [DOCK_ERROR]: entity(DOCK_ERROR, "ok"),
+    [DOCK_DRYING]: entity(DOCK_DRYING, "off"),
+    [DOCK_TANK]: entity(DOCK_TANK, tank),
+    [WASTE]: entity(WASTE, waste, { device_class: "problem" }),
+    [EMPTYING_MODE]: entity(EMPTYING_MODE, "smart", { options: ["smart"] }),
+    ...extra,
+  });
+  const tiles = (card: VacuumCard) =>
+    Array.from(card.shadowRoot?.querySelectorAll<HTMLElement>(".dock-tank") ?? []).map((tile) => [
+      tile.querySelector(".dock-tank-label")?.textContent,
+      tile.querySelector(".dock-tank-value")?.textContent,
+      tile.dataset.tone,
+    ]);
+
+  it("sums up the dock in one line and shows the tanks as tiles", async () => {
+    const { card } = await renderCard(config({ dock }), states("off", "off"));
+    expect(card.shadowRoot?.querySelector(".dock-strip .detail-text")?.textContent)
+      .toBe("Bereit · Tanks in Ordnung");
+    expect(tiles(card)).toEqual([
+      ["Frischwasser", "In Ordnung", "ok"],
+      ["Schmutzwasser", "off", "ok"],
+    ]);
+  });
+
+  it("never interprets a binary sensor whose meaning is unknown", async () => {
+    const { card } = await renderCard(config({
+      dock: { entities: { dirty_water_tank: WASTE } },
+    }), { [WASTE]: entity(WASTE, "on") });
+    expect(tiles(card)).toEqual([["Schmutzwasser", "on", "neutral"]]);
+    expect(card.shadowRoot?.querySelector(".dock-strip .detail-text")?.textContent).toBe("Bereit");
+  });
+
+  it("starts the dedicated dock card with the tanks and repeats no notice", async () => {
+    const { card } = await renderCard(config({ view: "dock", dock }), states("on", "off"));
+    const root = card.shadowRoot!;
+    expect(root.querySelector(".status-line")?.textContent).toBe("Frischwassertank prüfen");
+    expect(root.querySelector(".robot-mark")?.getAttribute("data-tone")).toBe("warning");
+    expect(root.querySelector(".header + .main > .dock-tanks")).not.toBeNull();
+    expect(root.querySelector(".alert")).toBeNull();
+    expect(root.querySelectorAll('[data-section="dock"] .row-icon')).toHaveLength(2);
+  });
+
+  it("keeps the colors of the dock card independent of the robot", async () => {
+    const { card } = await renderCard(config({ view: "dock", dock }), states("off", "off", {
+      [VACUUM]: entity(VACUUM, "error"),
+    }));
+    expect(card.shadowRoot?.querySelector(".shell")?.getAttribute("data-activity")).toBe("docked");
+    expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toBe("Station bereit");
+  });
+
+  it("opens the cause from the title of the dock card", async () => {
+    const { card } = await renderCard(config({ view: "dock", dock }), states("off", "off", {
+      [DOCK_DRYING]: entity(DOCK_DRYING, "on"),
+    }));
+    const opened: string[] = [];
+    card.addEventListener("hass-more-info", (event) =>
+      opened.push((event as CustomEvent<{ entityId: string }>).detail.entityId));
+    card.shadowRoot?.querySelector<HTMLButtonElement>("button.robot-mark")?.click();
+    expect(opened).toEqual([DOCK_DRYING]);
+    // The title already says that the mop is drying.
+    expect(card.shadowRoot?.querySelector('[data-section="dock"]')?.textContent)
+      .not.toContain("Mopp-Trocknung");
+  });
+});
+
+describe("maintenance wording", () => {
+  const item = (state: string) => ({
+    [ROBOT_MAINTENANCE]: entity(ROBOT_MAINTENANCE, state, {
+      unit_of_measurement: "d",
+      device_class: "duration",
+    }),
+  });
+  const maintenance = { items: [{ entity: ROBOT_MAINTENANCE, name: "Sensoren", warning_below: 10 }] };
+  const notice = (card: VacuumCard) => card.shadowRoot
+    ?.querySelector(".maintenance-alert .row-copy")?.textContent
+    ?.replaceAll("\u00a0", " ").replaceAll("\u00ad", "");
+
+  it.each([
+    // 16 of the 30 operating hours between two cleanings of the sensors.
+    ["0.6667", undefined],
+    ["0.4", "Sensoren bald fällig · noch 9,6 Betriebsstunden"],
+    ["0.125", "Sensoren fällig · noch 3 Betriebsstunden"],
+    ["0.0417", "Sensoren fällig · noch 1 Betriebsstunde"],
+    ["0.01", "Sensoren fällig · noch weniger als 1 Betriebsstunde"],
+    ["0", "Sensoren überfällig"],
+  ])("reads %s remaining days as operating hours", async (state, expected) => {
+    const { card } = await renderCard(config({ maintenance }), item(state));
+    expect(notice(card)).toBe(expected);
+  });
+
+  it.each([
+    ["0.6667", "Sensoren fällig · noch 16 Stunden"],
+    ["9", "Sensoren bald fällig · noch 9 Tage"],
+    ["16", undefined],
+  ])("can keep the unit of the sensor for %s days", async (state, expected) => {
+    const { card } = await renderCard(
+      config({ maintenance: { ...maintenance, time_unit: "sensor" } }),
+      item(state),
+    );
+    expect(notice(card)).toBe(expected);
+  });
+
+  it("compares counters with different time units", async () => {
+    const { card } = await renderCard(config({
+      sections: { order: ["maintenance"] },
+      maintenance: {
+        items: [
+          { entity: ROBOT_MAINTENANCE, name: "Filter" },
+          { entity: DOCK_MAINTENANCE, name: "Dockbürste" },
+        ],
+      },
+    }), {
+      ...item("5"),
+      [DOCK_MAINTENANCE]: entity(DOCK_MAINTENANCE, "40", { unit_of_measurement: "h" }),
+    });
+    expect(card.shadowRoot?.querySelector('[data-section="maintenance"] summary')?.textContent
+      ?.replaceAll("\u00a0", " ").replaceAll("\u00ad", ""))
+      .toContain("Dockbürste, noch 40 Betriebsstunden");
+  });
+
+  it("hides due maintenance but keeps all other notices", async () => {
+    const { card } = await renderCard(config({
+      alerts: { maintenance: false },
+      entities: { water_shortage: WATER_SHORTAGE },
+      maintenance,
+    }), { ...item("1"), [WATER_SHORTAGE]: entity(WATER_SHORTAGE, "on") });
+    expect(notice(card)).toBeUndefined();
+    expect(card.shadowRoot?.querySelector('[data-section="alerts"]')?.textContent)
+      .toContain("Wasserknappheit");
+  });
+
+  it("names the next item as long as nothing is due", async () => {
+    const { card } = await renderCard(config({
+      sections: { order: ["maintenance"] },
+      maintenance,
+    }), item("16"));
+    expect(card.shadowRoot?.querySelector('[data-section="maintenance"] summary')?.textContent
+      ?.replaceAll("\u00a0", " ").replaceAll("\u00ad", ""))
+      .toContain("Sensoren, noch 384 Betriebsstunden");
   });
 });
 
@@ -1175,5 +1630,210 @@ describe("dialog and configuration accessibility", () => {
     expect(warnings).toHaveLength(2);
     expect(warnings[0]?.textContent).toContain("Doppeltes Programm");
     expect(warnings[1]?.textContent).toContain("programs");
+  });
+});
+
+describe("card layout and contextual content", () => {
+  const FEATURES = 4 | 8 | 16 | 512 | 8192;
+  const robot = (state: string, attributes: HassEntity["attributes"] = {}) => ({
+    [VACUUM]: entity(VACUUM, state, {
+      friendly_name: "Mein Saugroboter",
+      supported_features: FEATURES,
+      ...attributes,
+    }),
+  });
+  const labels = (card: VacuumCard) =>
+    Array.from(card.shadowRoot?.querySelectorAll(".controls button") ?? [])
+      .map((button) => button.textContent?.trim());
+  const sections = (card: VacuumCard) =>
+    Array.from(card.shadowRoot?.querySelectorAll("[data-section]") ?? [])
+      .map((section) => section.getAttribute("data-section"));
+
+  it.each([
+    ["docked", ["Starten", "Orten"]],
+    ["idle", ["Starten", "Zur Station", "Orten"]],
+    ["cleaning", ["Pause", "Stoppen", "Zur Station", "Orten"]],
+    ["paused", ["Fortsetzen", "Stoppen", "Zur Station", "Orten"]],
+    ["returning", ["Starten", "Stoppen", "Orten"]],
+    // The robot may be moving although its state is not known.
+    ["unknown", ["Starten", "Stoppen", "Zur Station", "Orten"]],
+  ])("offers only actions that have an effect while %s", async (state, expected) => {
+    const { card } = await renderCard(config(), robot(state));
+    expect(labels(card)).toEqual(expected);
+  });
+
+  it("names every control for assistive technology", async () => {
+    const { card } = await renderCard(config(), robot("cleaning"));
+    for (const button of card.shadowRoot?.querySelectorAll(".controls button") ?? []) {
+      expect(button.textContent?.trim()).toBeTruthy();
+      expect(button.getAttribute("title")).toBe(button.textContent?.trim());
+    }
+  });
+
+  it("hides the station action while the robot charges", async () => {
+    const { card } = await renderCard(config({ entities: { charging: "binary_sensor.charging" } }), {
+      ...robot("docked"),
+      "binary_sensor.charging": entity("binary_sensor.charging", "on"),
+    });
+    expect(labels(card)).not.toContain("Zur Station");
+  });
+
+  it("hides programs while none can start, except on fixed compact cards", async () => {
+    for (const state of ["cleaning", "paused", "returning", "error", "unavailable"]) {
+      const { card } = await renderCard(config(), robot(state));
+      expect(sections(card)).not.toContain("programs");
+    }
+    const { card } = await renderCard(config({ density: "compact" }), robot("cleaning"));
+    expect(card.shadowRoot?.querySelectorAll(".program")).toHaveLength(1);
+  });
+
+  it("shows critical notices first and quiet notices as rows", async () => {
+    const { card } = await renderCard(config({
+      entities: { vacuum_error: VACUUM_ERROR, water_shortage: WATER_SHORTAGE },
+    }), {
+      ...robot("error"),
+      [VACUUM_ERROR]: entity(VACUUM_ERROR, "wheel_blocked"),
+      [WATER_SHORTAGE]: entity(WATER_SHORTAGE, "on"),
+    });
+
+    const shell = card.shadowRoot?.querySelector(".shell");
+    expect(shell?.children[1]?.classList.contains("critical-alerts")).toBe(true);
+    const critical = shell?.querySelectorAll(".critical-alerts .alert");
+    expect(critical).toHaveLength(1);
+    expect(critical?.[0]?.getAttribute("role")).toBe("alert");
+    expect(shell?.querySelector('.rows [data-section="alerts"]')?.textContent)
+      .toContain("Wasserknappheit");
+  });
+
+  it("opens the cause from the title while the robot reports an error", async () => {
+    const { card } = await renderCard(config({ entities: { vacuum_error: VACUUM_ERROR } }), {
+      ...robot("error"),
+      [VACUUM_ERROR]: entity(VACUUM_ERROR, "wheel_blocked"),
+    });
+    const opened = vi.fn();
+    card.addEventListener("hass-more-info", (event) => opened((event as CustomEvent).detail.entityId));
+
+    card.shadowRoot?.querySelector<HTMLButtonElement>("button.robot-mark")?.click();
+    expect(opened).toHaveBeenLastCalledWith(VACUUM_ERROR);
+
+    card.hass = makeHass({ ...robot("docked"), [VACUUM_ERROR]: entity(VACUUM_ERROR, "none") }).hass;
+    await card.updateComplete;
+    card.shadowRoot?.querySelector<HTMLButtonElement>("button.robot-mark")?.click();
+    expect(opened).toHaveBeenLastCalledWith(VACUUM);
+  });
+
+  it("joins neighbouring row sections and uses two columns only for the default order", async () => {
+    const shared = {
+      entities: { vacuum_mode: VACUUM_MODE },
+      dock: { entities: { mop_drying: DOCK_DRYING } },
+    };
+    const states = {
+      [VACUUM_MODE]: entity(VACUUM_MODE, "balanced", { options: ["balanced"] }),
+      [DOCK_DRYING]: entity(DOCK_DRYING, "off"),
+    };
+    const { card } = await renderCard(config({
+      ...shared,
+      sections: { order: ["controls", "programs", "dock", "details"] },
+    }), states);
+    expect(card.shadowRoot?.querySelectorAll(".rows")).toHaveLength(1);
+    expect(card.shadowRoot?.querySelector(".shell")?.getAttribute("data-columns")).toBe("2");
+
+    card.setConfig(config({
+      ...shared,
+      sections: { order: ["dock", "controls", "details"] },
+    }));
+    await card.updateComplete;
+    expect(sections(card)).toEqual(["dock", "controls", "details"]);
+    expect(card.shadowRoot?.querySelector(".shell")?.getAttribute("data-columns")).toBe("1");
+  });
+
+  it("moves the map to the top while the robot is out and falls back if it fails", async () => {
+    const map = {
+      [MAP]: entity(MAP, "2026-08-10T18:00:00Z", { entity_picture: "/api/image_proxy/map" }),
+    };
+    const mapConfig = config({
+      entities: { map: MAP },
+      sections: { order: ["activity", "controls", "map"] },
+    });
+    const { card } = await renderCard(mapConfig, { ...robot("cleaning"), ...map });
+    const image = card.shadowRoot?.querySelector<HTMLImageElement>('[data-section="activity"] .map-live img');
+    expect(image?.src).toContain("/api/image_proxy/map");
+    expect(sections(card)).not.toContain("map");
+
+    image!.dispatchEvent(new Event("error"));
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".map-live")).toBeNull();
+
+    const docked = await renderCard(mapConfig, { ...robot("docked"), ...map });
+    expect(docked.card.shadowRoot?.querySelector("img")).toBeNull();
+    expect(sections(docked.card)).toContain("map");
+
+    // Without the map section the picture is never loaded.
+    const disabled = await renderCard(config({
+      entities: { map: MAP },
+      sections: { order: ["activity", "controls"] },
+    }), { ...robot("cleaning"), ...map });
+    expect(disabled.card.shadowRoot?.querySelector("img")).toBeNull();
+  });
+
+  it("never opens an empty dock section", async () => {
+    const dockConfig = config({
+      dock: { display: "expanded", entities: { error: DOCK_ERROR, mop_drying: DOCK_DRYING } },
+    });
+    const { card } = await renderCard(dockConfig, {
+      [DOCK_ERROR]: entity(DOCK_ERROR, "ok"),
+      [DOCK_DRYING]: entity(DOCK_DRYING, "off"),
+    });
+    const rows = Array.from(card.shadowRoot?.querySelectorAll('[data-section="dock"] .entity-row') ?? [])
+      .map((row) => row.textContent?.replace(/\s+/gu, " ").trim());
+    // "No error" is already what "ready" in the title says.
+    expect(rows).toEqual(["Mopp-Trocknung Aus"]);
+
+    const missing = await renderCard(dockConfig);
+    expect(missing.card.shadowRoot?.querySelector('[data-section="dock"] .dock-strip')).not.toBeNull();
+    expect(missing.card.shadowRoot?.querySelector('[data-section="dock"] details')).toBeNull();
+  });
+
+  it("puts everything essential of a compact card into a single grid row", async () => {
+    const singleConfig = config({
+      density: "compact",
+      overview: { items: ["battery", "progress"] },
+      programs: { items: [] },
+      entities: { progress: PROGRESS, water_shortage: WATER_SHORTAGE },
+      grid_options: { rows: 1, columns: 6 },
+    });
+    const { card } = await renderCard(singleConfig, {
+      ...robot("cleaning"),
+      [PROGRESS]: entity(PROGRESS, "48", { unit_of_measurement: "%" }),
+    });
+    const shell = card.shadowRoot?.querySelector(".shell");
+    expect(shell?.getAttribute("data-single-row")).toBe("true");
+    expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toMatch(/· 48 %$/u);
+    expect(card.shadowRoot?.querySelector(".edge-progress")).not.toBeNull();
+    expect(labels(card)).toEqual(["Pause"]);
+    expect(shell?.querySelector(".mark-badge")).toBeNull();
+
+    card.hass = makeHass({
+      ...robot("cleaning"),
+      [WATER_SHORTAGE]: entity(WATER_SHORTAGE, "on"),
+    }).hass;
+    await card.updateComplete;
+    // The state itself always stays visible.
+    expect(card.shadowRoot?.querySelector(".status-line")?.textContent).toBe("Reinigt · Wasserknappheit");
+    expect(card.shadowRoot?.querySelector(".status-line")?.getAttribute("title"))
+      .toBe("Reinigt · Wasserknappheit");
+    expect(shell?.querySelector(".mark-badge")).not.toBeNull();
+
+    card.setConfig({ ...singleConfig, grid_options: { rows: 2, columns: 6 } });
+    await card.updateComplete;
+    expect(shell?.getAttribute("data-single-row")).toBe("false");
+  });
+
+  it("does not repeat a state of the robot as a compact badge", async () => {
+    const compact = config({ density: "compact", programs: { items: [] } });
+    for (const state of ["error", "unavailable"]) {
+      const { card } = await renderCard(compact, robot(state));
+      expect(card.shadowRoot?.querySelector(".compact-status-badge")).toBeNull();
+    }
   });
 });

@@ -1,4 +1,7 @@
+import { languageOf, type SupportedLanguage } from "./localize";
 import type {
+  AlertSeverity,
+  AlertSource,
   ConfigurationWarning,
   DashboardActionConfig,
   GuardMode,
@@ -38,12 +41,26 @@ const COMPACT_DEFAULT_OVERVIEW_ITEMS = ["battery"] as const satisfies readonly O
 const VACUUM_VIEWS = ["combined", "robot", "dock"] as const;
 const DENSITIES = ["auto", "compact", "comfortable", "detailed"] as const;
 const APPEARANCES = ["adaptive", "accent"] as const;
+const ALERT_SEVERITIES = ["info", "warning", "critical"] as const;
 const OVERVIEW_ITEMS = ["battery", "progress", "area", "duration"] as const;
 const DISPLAY_MODES = ["expanded", "collapsed", "hidden"] as const;
+const MAINTENANCE_TIME_UNITS = ["hours", "sensor"] as const;
 const GUARD_MODES = ["confirm"] as const;
 const TASK_KINDS = ["vacuum", "mop", "combo", "unknown"] as const;
 const BINARY_ON_MEANINGS = ["ok", "warning", "active", "installed", "missing", "unknown"] as const;
 const ANIMATION_INTENSITIES = ["none", "subtle", "expressive"] as const;
+const DEFAULT_ALERT_SEVERITIES: Record<AlertSource, AlertSeverity> = {
+  robot_unavailable: "critical",
+  robot_offline: "critical",
+  vacuum_error: "critical",
+  dock_error: "critical",
+  water_shortage: "warning",
+  dock_clean_water_tank: "warning",
+  dock_dirty_water_tank: "warning",
+  dock_cleaning_solution: "warning",
+  maintenance_warning: "warning",
+  maintenance_critical: "critical",
+};
 const ACTION_TYPES = [
   "more-info",
   "toggle",
@@ -80,8 +97,8 @@ type PlainRecord = Record<string, unknown>;
 
 /** A configuration error that is safe to show in Home Assistant's card error UI. */
 export class VacuumCardConfigError extends Error {
-  public constructor(message: string) {
-    super(`Vacuum Control Card: ${message}`);
+  public constructor(messages: Record<SupportedLanguage, string>) {
+    super(`Vacuum Control Card: ${messages[languageOf()]}`);
     this.name = "VacuumCardConfigError";
   }
 }
@@ -99,45 +116,64 @@ function includesValue<T extends string>(
 
 function assertOptionalRecord(value: unknown, path: string): void {
   if (value !== undefined && !isRecord(value)) {
-    throw new VacuumCardConfigError(`"${path}" muss ein Objekt sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss ein Objekt sein.`,
+      en: `"${path}" must be an object.`,
+    });
   }
 }
 
 function assertOptionalArray(value: unknown, path: string): void {
   if (value !== undefined && !Array.isArray(value)) {
-    throw new VacuumCardConfigError(`"${path}" muss eine Liste sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss eine Liste sein.`,
+      en: `"${path}" must be a list.`,
+    });
   }
 }
 
 function assertEntityId(value: unknown, path: string): asserts value is string {
   if (typeof value !== "string" || !ENTITY_ID_PATTERN.test(value)) {
-    throw new VacuumCardConfigError(
-      `"${path}" muss eine gültige Home-Assistant-Entitäts-ID sein.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss eine gültige Home-Assistant-Entitäts-ID sein.`,
+      en: `"${path}" must be a valid Home Assistant entity ID.`,
+    });
   }
 }
 
 function assertOptionalString(value: unknown, path: string): void {
   if (value !== undefined && typeof value !== "string") {
-    throw new VacuumCardConfigError(`"${path}" muss Text sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss Text sein.`,
+      en: `"${path}" must be text.`,
+    });
   }
 }
 
 function assertOptionalBoolean(value: unknown, path: string): void {
   if (value !== undefined && typeof value !== "boolean") {
-    throw new VacuumCardConfigError(`"${path}" muss true oder false sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss true oder false sein.`,
+      en: `"${path}" must be true or false.`,
+    });
   }
 }
 
 function assertOptionalFiniteNumber(value: unknown, path: string): void {
   if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value))) {
-    throw new VacuumCardConfigError(`"${path}" muss eine endliche Zahl sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss eine endliche Zahl sein.`,
+      en: `"${path}" must be a finite number.`,
+    });
   }
 }
 
 function assertStringArray(value: unknown, path: string): asserts value is string[] {
   if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-    throw new VacuumCardConfigError(`"${path}" muss eine Liste aus Textwerten sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss eine Liste aus Textwerten sein.`,
+      en: `"${path}" must be a list of text values.`,
+    });
   }
 }
 
@@ -147,9 +183,10 @@ function assertOptionalEnum<T extends string>(
   path: string,
 ): asserts value is T | undefined {
   if (value !== undefined && !includesValue(values, value)) {
-    throw new VacuumCardConfigError(
-      `"${path}" muss einer der Werte ${values.join(", ")} sein.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss einer der Werte ${values.join(", ")} sein.`,
+      en: `"${path}" must be one of: ${values.join(", ")}.`,
+    });
   }
 }
 
@@ -165,16 +202,18 @@ export function assertEntityDomain(
   path = "entity",
 ): asserts value is string {
   if (typeof value !== "string" || !ENTITY_ID_PATTERN.test(value)) {
-    throw new VacuumCardConfigError(
-      `"${path}" muss eine g\u00fcltige ${expectedDomain}-Entit\u00e4ts-ID sein (z. B. "${expectedDomain}.mein_geraet").`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss eine gültige ${expectedDomain}-Entitäts-ID sein (z. B. "${expectedDomain}.mein_geraet").`,
+      en: `"${path}" must be a valid ${expectedDomain} entity ID (for example "${expectedDomain}.my_device").`,
+    });
   }
 
   const domain = value.slice(0, value.indexOf("."));
   if (domain !== expectedDomain) {
-    throw new VacuumCardConfigError(
-      `"${path}" muss zur Domain "${expectedDomain}" geh\u00f6ren; erhalten wurde "${domain}".`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss zur Domain "${expectedDomain}" gehören; erhalten wurde "${domain}".`,
+      en: `"${path}" must belong to the "${expectedDomain}" domain; received "${domain}".`,
+    });
   }
 }
 
@@ -197,9 +236,10 @@ export function assertSafeGuard(
   path = "programs.guard",
 ): asserts value is GuardMode {
   if (!includesValue(GUARD_MODES, value)) {
-    throw new VacuumCardConfigError(
-      `"${path}" darf nicht ungesichert sein. Erlaubt ist nur "confirm".`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}" darf nicht ungesichert sein. Erlaubt ist nur "confirm".`,
+      en: `"${path}" must not be unguarded. Only "confirm" is allowed.`,
+    });
   }
 }
 
@@ -209,15 +249,19 @@ function assertConfirmation(value: unknown, path: string): void {
   }
 
   if (!isRecord(value)) {
-    throw new VacuumCardConfigError(
-      `"${path}" muss true, false oder ein Best\u00e4tigungsobjekt sein.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss true, false oder ein Bestätigungsobjekt sein.`,
+      en: `"${path}" must be true, false or a confirmation object.`,
+    });
   }
 
   for (const key of ["title", "text", "confirm_text", "dismiss_text"] as const) {
     const field = value[key];
     if (field !== undefined && typeof field !== "string") {
-      throw new VacuumCardConfigError(`"${path}.${key}" muss Text sein.`);
+      throw new VacuumCardConfigError({
+        de: `"${path}.${key}" muss Text sein.`,
+        en: `"${path}.${key}" must be text.`,
+      });
     }
   }
 }
@@ -227,13 +271,17 @@ function assertDashboardAction(
   path: string,
 ): asserts value is DashboardActionConfig {
   if (!isRecord(value)) {
-    throw new VacuumCardConfigError(`"${path}" muss eine Dashboard-Aktion sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss eine Dashboard-Aktion sein.`,
+      en: `"${path}" must be a dashboard action.`,
+    });
   }
 
   if (!includesValue(ACTION_TYPES, value.action)) {
-    throw new VacuumCardConfigError(
-      `"${path}.action" enth\u00e4lt keinen unterst\u00fctzten Dashboard-Aktionstyp.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}.action" enthält keinen unterstützten Dashboard-Aktionstyp.`,
+      en: `"${path}.action" does not contain a supported dashboard action type.`,
+    });
   }
 
   assertConfirmation(value.confirmation, `${path}.confirmation`);
@@ -244,19 +292,22 @@ function assertDashboardAction(
   assertOptionalRecord(value.data, `${path}.data`);
 
   if (value.action === "perform-action" && typeof value.perform_action !== "string") {
-    throw new VacuumCardConfigError(
-      `"${path}.perform_action" ist für eine perform-action-Aktion erforderlich.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}.perform_action" ist für eine perform-action-Aktion erforderlich.`,
+      en: `"${path}.perform_action" is required for a perform-action action.`,
+    });
   }
   if (value.action === "navigate" && typeof value.navigation_path !== "string") {
-    throw new VacuumCardConfigError(
-      `"${path}.navigation_path" ist für eine navigate-Aktion erforderlich.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}.navigation_path" ist für eine navigate-Aktion erforderlich.`,
+      en: `"${path}.navigation_path" is required for a navigate action.`,
+    });
   }
   if (value.action === "url" && typeof value.url_path !== "string") {
-    throw new VacuumCardConfigError(
-      `"${path}.url_path" ist für eine url-Aktion erforderlich.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}.url_path" ist für eine url-Aktion erforderlich.`,
+      en: `"${path}.url_path" is required for a url action.`,
+    });
   }
 }
 
@@ -265,13 +316,17 @@ function assertRequirement(
   path: string,
 ): asserts value is ProgramRequirement {
   if (!isRecord(value)) {
-    throw new VacuumCardConfigError(`"${path}" muss ein Objekt sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss ein Objekt sein.`,
+      en: `"${path}" must be an object.`,
+    });
   }
 
   if (!includesValue(REQUIREMENT_CONDITIONS, value.condition)) {
-    throw new VacuumCardConfigError(
-      `"${path}.condition" referenziert keine unterst\u00fctzte semantische Entit\u00e4t.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}.condition" referenziert keine unterstützte semantische Entität.`,
+      en: `"${path}.condition" does not reference a supported semantic entity.`,
+    });
   }
 
   if (
@@ -279,25 +334,33 @@ function assertRequirement(
     typeof value.expected !== "string" &&
     typeof value.expected !== "number"
   ) {
-    throw new VacuumCardConfigError(
-      `"${path}.expected" muss boolean, Text oder eine Zahl sein.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}.expected" muss boolean, Text oder eine Zahl sein.`,
+      en: `"${path}.expected" must be a boolean, text or a number.`,
+    });
   }
   if (typeof value.expected === "number" && !Number.isFinite(value.expected)) {
-    throw new VacuumCardConfigError(`"${path}.expected" muss eine endliche Zahl sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}.expected" muss eine endliche Zahl sein.`,
+      en: `"${path}.expected" must be a finite number.`,
+    });
   }
 
   if (
     value.severity !== undefined &&
     !includesValue(["block", "warn", "ignore"] as const, value.severity)
   ) {
-    throw new VacuumCardConfigError(
-      `"${path}.severity" muss "block", "warn" oder "ignore" sein.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}.severity" muss "block", "warn" oder "ignore" sein.`,
+      en: `"${path}.severity" must be "block", "warn" or "ignore".`,
+    });
   }
 
   if (value.message !== undefined && typeof value.message !== "string") {
-    throw new VacuumCardConfigError(`"${path}.message" muss Text sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}.message" muss Text sein.`,
+      en: `"${path}.message" must be text.`,
+    });
   }
 }
 
@@ -308,15 +371,19 @@ export function assertProgramConfig(
 ): asserts value is ProgramConfig {
   const path = `programs.items[${index}]`;
   if (!isRecord(value)) {
-    throw new VacuumCardConfigError(`"${path}" muss ein Objekt sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss ein Objekt sein.`,
+      en: `"${path}" must be an object.`,
+    });
   }
 
   const hasEntity = value.entity !== undefined;
   const hasAction = value.action !== undefined;
   if (hasEntity === hasAction) {
-    throw new VacuumCardConfigError(
-      `"${path}" muss genau eine Quelle aus "entity" oder "action" besitzen.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss genau eine Quelle aus "entity" oder "action" besitzen.`,
+      en: `"${path}" must have exactly one source: "entity" or "action".`,
+    });
   }
 
   if (hasEntity) {
@@ -338,14 +405,18 @@ export function assertProgramConfig(
   }
 
   if (value.kind !== undefined && !includesValue(TASK_KINDS, value.kind)) {
-    throw new VacuumCardConfigError(
-      `"${path}.kind" muss vacuum, mop, combo oder unknown sein.`,
-    );
+    throw new VacuumCardConfigError({
+      de: `"${path}.kind" muss vacuum, mop, combo oder unknown sein.`,
+      en: `"${path}.kind" must be vacuum, mop, combo or unknown.`,
+    });
   }
 
   if (value.requires !== undefined) {
     if (!Array.isArray(value.requires)) {
-      throw new VacuumCardConfigError(`"${path}.requires" muss eine Liste sein.`);
+      throw new VacuumCardConfigError({
+        de: `"${path}.requires" muss eine Liste sein.`,
+        en: `"${path}.requires" must be a list.`,
+      });
     }
     value.requires.forEach((requirement, requirementIndex) => {
       assertRequirement(requirement, `${path}.requires[${requirementIndex}]`);
@@ -367,9 +438,10 @@ export function parseAcknowledgementTimeout(
   } else if (typeof value === "string") {
     const match = /^([0-9]+(?:\.[0-9]+)?)\s*(ms|s|m|h)?$/i.exec(value.trim());
     if (match === null) {
-      throw new VacuumCardConfigError(
-        '"programs.acknowledgement_timeout" muss eine positive Dauer wie "15s" oder eine Millisekundenzahl sein.',
-      );
+      throw new VacuumCardConfigError({
+        de: '"programs.acknowledgement_timeout" muss eine positive Dauer wie "15s" oder eine Millisekundenzahl sein.',
+        en: '"programs.acknowledgement_timeout" must be a positive duration such as "15s" or a number of milliseconds.',
+      });
     }
 
     const amount = Number(match[1]);
@@ -377,16 +449,18 @@ export function parseAcknowledgementTimeout(
     const factor = { ms: 1, s: 1_000, m: 60_000, h: 3_600_000 }[unit];
     milliseconds = amount * factor;
   } else {
-    throw new VacuumCardConfigError(
-      '"programs.acknowledgement_timeout" muss Text oder eine Zahl sein.',
-    );
+    throw new VacuumCardConfigError({
+      de: '"programs.acknowledgement_timeout" muss Text oder eine Zahl sein.',
+      en: '"programs.acknowledgement_timeout" must be text or a number.',
+    });
   }
 
   const roundedMilliseconds = Math.round(milliseconds);
   if (!Number.isSafeInteger(roundedMilliseconds) || roundedMilliseconds <= 0) {
-    throw new VacuumCardConfigError(
-      '"programs.acknowledgement_timeout" muss gr\u00f6\u00dfer als 0 sein.',
-    );
+    throw new VacuumCardConfigError({
+      de: '"programs.acknowledgement_timeout" muss größer als 0 sein.',
+      en: '"programs.acknowledgement_timeout" must be greater than 0.',
+    });
   }
 
   return roundedMilliseconds;
@@ -409,9 +483,10 @@ function assertControls(value: unknown): void {
   for (const key of ["start_pause", "stop", "return_home", "locate"] as const) {
     const setting = value[key];
     if (setting !== undefined && setting !== true && setting !== false && setting !== "auto") {
-      throw new VacuumCardConfigError(
-        `"controls.${key}" muss true, false oder "auto" sein.`,
-      );
+      throw new VacuumCardConfigError({
+        de: `"controls.${key}" muss true, false oder "auto" sein.`,
+        en: `"controls.${key}" must be true, false or "auto".`,
+      });
     }
   }
   assertOptionalBoolean(value.confirm_stop_while_active, "controls.confirm_stop_while_active");
@@ -423,13 +498,17 @@ function assertOverview(value: unknown): void {
   assertOptionalRecord(value, "overview");
   if (!isRecord(value) || value.items === undefined) return;
   if (!Array.isArray(value.items)) {
-    throw new VacuumCardConfigError('"overview.items" muss eine Liste sein.');
+    throw new VacuumCardConfigError({
+      de: '"overview.items" muss eine Liste sein.',
+      en: '"overview.items" must be a list.',
+    });
   }
   value.items.forEach((item, index) => {
     if (!includesValue(OVERVIEW_ITEMS, item)) {
-      throw new VacuumCardConfigError(
-        `"overview.items[${index}]" muss einer der Werte ${OVERVIEW_ITEMS.join(", ")} sein.`,
-      );
+      throw new VacuumCardConfigError({
+        de: `"overview.items[${index}]" muss einer der Werte ${OVERVIEW_ITEMS.join(", ")} sein.`,
+        en: `"overview.items[${index}]" must be one of: ${OVERVIEW_ITEMS.join(", ")}.`,
+      });
     }
   });
 }
@@ -440,7 +519,10 @@ function assertBinaryEntityConfig(value: unknown, path: string): void {
     return;
   }
   if (!isRecord(value)) {
-    throw new VacuumCardConfigError(`"${path}" muss eine Entitäts-ID oder ein Objekt sein.`);
+    throw new VacuumCardConfigError({
+      de: `"${path}" muss eine Entitäts-ID oder ein Objekt sein.`,
+      en: `"${path}" must be an entity ID or an object.`,
+    });
   }
   assertEntityId(value.entity, `${path}.entity`);
   assertOptionalEnum(value.on_is, BINARY_ON_MEANINGS, `${path}.on_is`);
@@ -477,19 +559,36 @@ function assertMaintenance(value: unknown): void {
   assertOptionalRecord(value, "maintenance");
   if (!isRecord(value)) return;
   assertOptionalEnum(value.display, DISPLAY_MODES, "maintenance.display");
+  assertOptionalEnum(value.time_unit, MAINTENANCE_TIME_UNITS, "maintenance.time_unit");
   assertOptionalRecord(value.defaults, "maintenance.defaults");
   if (isRecord(value.defaults)) {
     assertOptionalFiniteNumber(value.defaults.warning_below, "maintenance.defaults.warning_below");
     assertOptionalFiniteNumber(value.defaults.critical_below, "maintenance.defaults.critical_below");
+    if (
+      typeof value.defaults.warning_below === "number" &&
+      typeof value.defaults.critical_below === "number" &&
+      value.defaults.critical_below > value.defaults.warning_below
+    ) {
+      throw new VacuumCardConfigError({
+        de: '"maintenance.defaults.critical_below" darf nicht größer als "warning_below" sein.',
+        en: '"maintenance.defaults.critical_below" must not be greater than "warning_below".',
+      });
+    }
   }
   if (value.items === undefined) return;
   if (!Array.isArray(value.items)) {
-    throw new VacuumCardConfigError('"maintenance.items" muss eine Liste sein.');
+    throw new VacuumCardConfigError({
+      de: '"maintenance.items" muss eine Liste sein.',
+      en: '"maintenance.items" must be a list.',
+    });
   }
   value.items.forEach((item, index) => {
     const path = `maintenance.items[${index}]`;
     if (!isRecord(item)) {
-      throw new VacuumCardConfigError(`"${path}" muss ein Objekt sein.`);
+      throw new VacuumCardConfigError({
+        de: `"${path}" muss ein Objekt sein.`,
+        en: `"${path}" must be an object.`,
+      });
     }
     assertEntityId(item.entity, `${path}.entity`);
     for (const key of ["name", "icon", "kind"] as const) {
@@ -497,7 +596,38 @@ function assertMaintenance(value: unknown): void {
     }
     assertOptionalFiniteNumber(item.warning_below, `${path}.warning_below`);
     assertOptionalFiniteNumber(item.critical_below, `${path}.critical_below`);
+    assertOptionalEnum(item.warning_severity, ALERT_SEVERITIES, `${path}.warning_severity`);
+    assertOptionalEnum(item.critical_severity, ALERT_SEVERITIES, `${path}.critical_severity`);
+    if (
+      typeof item.warning_below === "number" &&
+      typeof item.critical_below === "number" &&
+      item.critical_below > item.warning_below
+    ) {
+      throw new VacuumCardConfigError({
+        de: `"${path}.critical_below" darf nicht größer als "warning_below" sein.`,
+        en: `"${path}.critical_below" must not be greater than "warning_below".`,
+      });
+    }
   });
+}
+
+function assertAlerts(value: unknown): void {
+  if (value === undefined) return;
+  assertOptionalRecord(value, "alerts");
+  if (!isRecord(value)) return;
+  assertOptionalBoolean(value.enabled, "alerts.enabled");
+  assertOptionalBoolean(value.maintenance, "alerts.maintenance");
+  assertOptionalRecord(value.severities, "alerts.severities");
+  if (!isRecord(value.severities)) return;
+  for (const [source, severity] of Object.entries(value.severities)) {
+    if (!(source in DEFAULT_ALERT_SEVERITIES)) {
+      throw new VacuumCardConfigError({
+        de: `"alerts.severities.${source}" ist keine bekannte Hinweisquelle.`,
+        en: `"alerts.severities.${source}" is not a known notice source.`,
+      });
+    }
+    assertOptionalEnum(severity, ALERT_SEVERITIES, `alerts.severities.${source}`);
+  }
 }
 
 function assertDiagnostics(value: unknown): void {
@@ -507,12 +637,18 @@ function assertDiagnostics(value: unknown): void {
   assertOptionalEnum(value.display, DISPLAY_MODES, "diagnostics.display");
   if (value.items === undefined) return;
   if (!Array.isArray(value.items)) {
-    throw new VacuumCardConfigError('"diagnostics.items" muss eine Liste sein.');
+    throw new VacuumCardConfigError({
+      de: '"diagnostics.items" muss eine Liste sein.',
+      en: '"diagnostics.items" must be a list.',
+    });
   }
   value.items.forEach((item, index) => {
     const path = `diagnostics.items[${index}]`;
     if (!isRecord(item)) {
-      throw new VacuumCardConfigError(`"${path}" muss ein Objekt sein.`);
+      throw new VacuumCardConfigError({
+        de: `"${path}" muss ein Objekt sein.`,
+        en: `"${path}" must be an object.`,
+      });
     }
     assertEntityId(item.entity, `${path}.entity`);
     assertOptionalString(item.name, `${path}.name`);
@@ -555,7 +691,10 @@ function assertStateMap(value: unknown): void {
     const mapping = value[group];
     if (mapping === undefined) continue;
     if (!isRecord(mapping)) {
-      throw new VacuumCardConfigError(`"state_map.${group}" muss ein Objekt sein.`);
+      throw new VacuumCardConfigError({
+        de: `"state_map.${group}" muss ein Objekt sein.`,
+        en: `"state_map.${group}" must be an object.`,
+      });
     }
     for (const [key, states] of Object.entries(mapping)) {
       assertStringArray(states, `state_map.${group}.${key}`);
@@ -568,13 +707,17 @@ export function assertConfig(
   value: unknown,
 ): asserts value is VacuumCardConfig {
   if (!isRecord(value)) {
-    throw new VacuumCardConfigError("Die Kartenkonfiguration muss ein Objekt sein.");
+    throw new VacuumCardConfigError({
+      de: "Die Kartenkonfiguration muss ein Objekt sein.",
+      en: "The card configuration must be an object.",
+    });
   }
 
   if (value.type !== "custom:vacuum-control-card") {
-    throw new VacuumCardConfigError(
-      '"type" muss exakt "custom:vacuum-control-card" sein.',
-    );
+    throw new VacuumCardConfigError({
+      de: '"type" muss exakt "custom:vacuum-control-card" sein.',
+      en: '"type" must be exactly "custom:vacuum-control-card".',
+    });
   }
   assertVacuumEntityId(value.entity);
   assertOptionalString(value.name, "name");
@@ -585,6 +728,7 @@ export function assertConfig(
   assertOptionalEnum(value.appearance, APPEARANCES, "appearance");
 
   assertOverview(value.overview);
+  assertAlerts(value.alerts);
   assertSemanticEntities(value.entities);
   assertControls(value.controls);
   assertOptionalRecord(value.programs, "programs");
@@ -737,6 +881,16 @@ export function normalizeConfig(value: unknown): NormalizedVacuumCardConfig {
     ? COMPACT_DEFAULT_OVERVIEW_ITEMS
     : DEFAULT_OVERVIEW_ITEMS;
   const view = config.view ?? "combined";
+  const alertsEnabled = config.alerts?.enabled ??
+    (config.sections?.order === undefined || config.sections.order.includes("alerts"));
+  const maintenanceWarningBelow = maintenance?.defaults?.warning_below ?? 20;
+  const maintenanceCriticalBelow = maintenance?.defaults?.critical_below ?? 5;
+  if (maintenanceCriticalBelow > maintenanceWarningBelow) {
+    throw new VacuumCardConfigError({
+      de: '"maintenance.defaults.critical_below" darf nicht größer als "warning_below" sein.',
+      en: '"maintenance.defaults.critical_below" must not be greater than "warning_below".',
+    });
+  }
   const defaultSectionOrder = view === "dock"
     ? DEFAULT_DOCK_SECTION_ORDER
     : view === "robot"
@@ -755,6 +909,14 @@ export function normalizeConfig(value: unknown): NormalizedVacuumCardConfig {
       items: normalizeOverviewItems(
         deepClone(config.overview?.items ?? [...defaultOverviewItems]),
       ),
+    },
+    alerts: {
+      enabled: alertsEnabled,
+      maintenance: config.alerts?.maintenance ?? true,
+      severities: {
+        ...DEFAULT_ALERT_SEVERITIES,
+        ...deepClone(config.alerts?.severities ?? {}),
+      },
     },
     entities: deepClone(config.entities ?? {}),
     controls: {
@@ -784,9 +946,10 @@ export function normalizeConfig(value: unknown): NormalizedVacuumCardConfig {
     },
     maintenance: {
       display: maintenance?.display ?? "collapsed",
+      time_unit: maintenance?.time_unit ?? "hours",
       defaults: {
-        warning_below: maintenance?.defaults?.warning_below ?? 20,
-        critical_below: maintenance?.defaults?.critical_below ?? 5,
+        warning_below: maintenanceWarningBelow,
+        critical_below: maintenanceCriticalBelow,
       },
       items: deepClone(maintenance?.items ?? []),
     },
@@ -817,6 +980,9 @@ export function normalizeConfig(value: unknown): NormalizedVacuumCardConfig {
     configurationWarnings,
   };
 
+  if (typeof config.grid_options?.rows === "number") {
+    normalized.grid_options = { rows: config.grid_options.rows };
+  }
   if (config.name !== undefined) {
     normalized.name = config.name;
   }

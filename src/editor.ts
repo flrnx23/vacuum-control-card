@@ -1,6 +1,10 @@
-import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 
+import { entityState, formatOperatingHours, formatRemaining } from "./ha";
+import { maintenanceLimits, maintenanceValue, usesOperatingHours } from "./state";
 import type {
+  AlertSeverity,
+  AlertSource,
   Appearance,
   BinaryEntityConfig,
   BinaryOnMeaning,
@@ -8,6 +12,8 @@ import type {
   DisplayMode,
   DockEntitiesConfig,
   HomeAssistant,
+  MaintenanceItemConfig,
+  MaintenanceTimeUnit,
   OverviewItem,
   ProgramConfig,
   SemanticEntitiesConfig,
@@ -27,6 +33,31 @@ interface EntityFieldDefinition {
 const VIEWS: VacuumView[] = ["combined", "robot", "dock"];
 const DENSITIES: Density[] = ["auto", "compact", "comfortable", "detailed"];
 const APPEARANCES: Appearance[] = ["adaptive", "accent"];
+const ALERT_SEVERITIES: AlertSeverity[] = ["info", "warning", "critical"];
+const DEFAULT_ALERT_SEVERITIES: Record<AlertSource, AlertSeverity> = {
+  robot_unavailable: "critical",
+  robot_offline: "critical",
+  vacuum_error: "critical",
+  dock_error: "critical",
+  water_shortage: "warning",
+  dock_clean_water_tank: "warning",
+  dock_dirty_water_tank: "warning",
+  dock_cleaning_solution: "warning",
+  maintenance_warning: "warning",
+  maintenance_critical: "critical",
+};
+const ALERT_SOURCES: AlertSource[] = [
+  "robot_unavailable",
+  "robot_offline",
+  "vacuum_error",
+  "dock_error",
+  "water_shortage",
+  "dock_clean_water_tank",
+  "dock_dirty_water_tank",
+  "dock_cleaning_solution",
+  "maintenance_warning",
+  "maintenance_critical",
+];
 const DISPLAY_MODES: DisplayMode[] = ["expanded", "collapsed", "hidden"];
 const BINARY_ON_MEANINGS: BinaryOnMeaning[] = [
   "unknown",
@@ -106,9 +137,7 @@ const ENTITY_FIELDS: EntityFieldDefinition[] = [
 
 const TRANSLATIONS = {
   de: {
-    title: "Vacuum Control Card",
     basic: "Basis",
-    basicHint: "Roboter, Kartenansicht und Informationsdichte festlegen.",
     robot: "Saugroboter",
     name: "Name (optional)",
     view: "Ansicht",
@@ -116,17 +145,18 @@ const TRANSLATIONS = {
     appearance: "Design",
     entities: "Entitäten",
     entitiesHint: "Optionale Quellen für Status, Fortschritt, Wischen und Karte.",
+    selectedSummary: "{count} von {total} ausgewählt",
     programs: "Programme",
     programsHint:
       "Reinigungsprogramme und Routinen werden als Button-Entitäten hinzugefügt. Vor jedem Start fragt die Karte immer nach einer Bestätigung.",
-    noPrograms: "Noch keine Programme ausgewählt.",
+    noPrograms: "Noch keine ausgewählt",
+    programsSummary: "{count} ausgewählt",
     chooseButton: "Button-Entität auswählen",
     add: "Hinzufügen",
     remove: "Entfernen",
     program: "Programm",
     programName: "Anzeigename (optional)",
     kind: "Reinigungsart",
-    confirmation: "Start immer bestätigen",
     duplicateProgram: "Dieses Programm wurde bereits hinzugefügt.",
     missingRobot: "Bitte eine vacuum-Entität auswählen.",
     unknownValue: "Unbekannter Wert",
@@ -138,21 +168,61 @@ const TRANSLATIONS = {
     densityComfortable: "Komfortabel",
     densityDetailed: "Detailliert",
     appearanceAdaptive: "An Dashboard/Theme angepasst (empfohlen)",
-    appearanceAccent: "Akzentreich",
+    appearanceAccent: "Dynamisch und farbig",
     quickInfo: "Schnellinformationen",
-    quickInfoHint:
-      "Wähle die kompakten Werte unter dem Status. Name und Status bleiben immer sichtbar.",
+    quickInfoHint: "Werte unter dem Status. Name und Status bleiben immer sichtbar.",
+    content: "Inhalte",
     visibleSections: "Sichtbare Bereiche",
-    visibleSectionsHint: "Wähle, welche Bereiche die Karte anzeigen soll.",
+    noSections: "Nur Name und Status",
     alertsOptional:
-      "Hinweise sind optional. Kritische Roboterfehler bleiben weiterhin im Hauptstatus erkennbar.",
+      "Hinweise sind optional. Ohne sie meldet die Karte weder Störungen noch fällige Wartung.",
+    alertSettings: "Hinweise",
+    alertSummary: "{count} Quellen",
+    alertSettingsHint:
+      "Lege für jede verwendete Quelle fest, wie wichtig ihr Hinweis dargestellt wird.",
+    severityInfo: "Information",
+    severityWarning: "Warnung",
+    severityCritical: "Kritisch",
+    alert_robot_unavailable: "Roboter nicht verfügbar",
+    alert_robot_offline: "Roboter offline",
+    alert_vacuum_error: "Roboterfehler",
+    alert_dock_error: "Stationsfehler",
+    alert_water_shortage: "Wassermangel",
+    alert_dock_clean_water_tank: "Frischwassertank",
+    alert_dock_dirty_water_tank: "Schmutzwassertank",
+    alert_dock_cleaning_solution: "Reinigungsflüssigkeit",
+    alert_maintenance_warning: "Wartung fällig",
+    alert_maintenance_critical: "Wartung dringend",
+    maintenanceSettings: "Wartung",
+    maintenanceSettingsHint:
+      "Ein Hinweis erscheint, sobald der Rest die eingestellte Grenze erreicht oder unterschreitet.",
+    maintenanceSummary: "{count} Punkte",
+    maintenanceDue: "{count} fällig",
+    maintenanceHoursHint:
+      "Betriebsstunden laufen nur weiter, während das Gerät arbeitet. Im Alltag dauert es also deutlich länger.",
+    maintenanceTime: "Zeiten angeben in",
+    maintenanceTimeHours: "Betriebsstunden (empfohlen)",
+    maintenanceTimeSensor: "Einheit des Sensors",
+    maintenanceNoticeOff: "Hinweise auf fällige Wartung sind unter „Inhalte“ ausgeschaltet.",
+    remaining: "noch {value}",
+    overdue: "überfällig",
+    noValue: "kein Messwert",
+    warningBelow: "Hinweis unter",
+    criticalBelow: "Dringend unter",
+    warningSeverity: "Hinweis als",
+    criticalSeverity: "Dringend als",
+    unit_d: "Tage",
+    unit_h: "Stunden",
+    unit_min: "Minuten",
+    unit_s: "Sekunden",
     sectionActivity: "Aktivität",
     sectionControls: "Steuerung",
     sectionPrograms: "Programme",
     sectionAlerts: "Hinweise",
     sectionDock: "Station",
     sectionDetails: "Robotereinstellungen",
-    sectionMaintenance: "Wartung",
+    sectionMaintenance: "Wartungsliste",
+    sectionDueMaintenance: "Fällige Wartung",
     sectionMap: "Karte",
     sectionDiagnostics: "Technische Diagnose",
     kindVacuum: "Saugen",
@@ -193,7 +263,7 @@ const TRANSLATIONS = {
     dirtyWaterTank: "Schmutzwassertank",
     cleaningSolution: "Reinigungsflüssigkeit",
     onMeaning: "Bedeutung des Zustands „on“",
-    onUnknown: "Unbekannt / neutral",
+    onUnknown: "Wie von Home Assistant gemeldet",
     onOk: "In Ordnung",
     onWarning: "Warnung",
     onActive: "Aktiv",
@@ -201,9 +271,7 @@ const TRANSLATIONS = {
     onMissing: "Fehlt",
   },
   en: {
-    title: "Vacuum Control Card",
     basic: "Basics",
-    basicHint: "Choose the robot, card view, and information density.",
     robot: "Vacuum robot",
     name: "Name (optional)",
     view: "View",
@@ -211,17 +279,18 @@ const TRANSLATIONS = {
     appearance: "Design",
     entities: "Entities",
     entitiesHint: "Optional sources for status, progress, mopping, and the map.",
+    selectedSummary: "{count} of {total} selected",
     programs: "Programs",
     programsHint:
       "Cleaning programs and routines are added as button entities. The card always asks for confirmation before starting one.",
-    noPrograms: "No programs selected yet.",
+    noPrograms: "None selected yet",
+    programsSummary: "{count} selected",
     chooseButton: "Choose button entity",
     add: "Add",
     remove: "Remove",
     program: "Program",
     programName: "Display name (optional)",
     kind: "Cleaning type",
-    confirmation: "Always confirm start",
     duplicateProgram: "This program has already been added.",
     missingRobot: "Please select a vacuum entity.",
     unknownValue: "Unknown value",
@@ -233,21 +302,61 @@ const TRANSLATIONS = {
     densityComfortable: "Comfortable",
     densityDetailed: "Detailed",
     appearanceAdaptive: "Match dashboard/theme (recommended)",
-    appearanceAccent: "Accent-rich",
+    appearanceAccent: "Dynamic and colorful",
     quickInfo: "Quick information",
-    quickInfoHint:
-      "Choose the compact values shown below the status. Name and status always remain visible.",
+    quickInfoHint: "Values below the status. Name and status always remain visible.",
+    content: "Content",
     visibleSections: "Visible sections",
-    visibleSectionsHint: "Choose which sections the card should display.",
+    noSections: "Name and status only",
     alertsOptional:
-      "Notices are optional. Critical robot errors remain visible in the main status.",
+      "Notices are optional. Without them, the card reports neither problems nor due maintenance.",
+    alertSettings: "Notices",
+    alertSummary: "{count} sources",
+    alertSettingsHint:
+      "Choose how prominently each configured notice source should be displayed.",
+    severityInfo: "Information",
+    severityWarning: "Warning",
+    severityCritical: "Critical",
+    alert_robot_unavailable: "Robot unavailable",
+    alert_robot_offline: "Robot offline",
+    alert_vacuum_error: "Robot error",
+    alert_dock_error: "Dock error",
+    alert_water_shortage: "Water shortage",
+    alert_dock_clean_water_tank: "Clean-water tank",
+    alert_dock_dirty_water_tank: "Dirty-water tank",
+    alert_dock_cleaning_solution: "Cleaning solution",
+    alert_maintenance_warning: "Maintenance due",
+    alert_maintenance_critical: "Maintenance urgent",
+    maintenanceSettings: "Maintenance",
+    maintenanceSettingsHint:
+      "A notice appears as soon as the remaining amount reaches the limit or falls below it.",
+    maintenanceSummary: "{count} items",
+    maintenanceDue: "{count} due",
+    maintenanceHoursHint:
+      "Operating hours only count while the device is working. In everyday life, it takes considerably longer.",
+    maintenanceTime: "Show times in",
+    maintenanceTimeHours: "Operating hours (recommended)",
+    maintenanceTimeSensor: "Unit of the sensor",
+    maintenanceNoticeOff: "Notices about due maintenance are turned off under “Content”.",
+    remaining: "{value} left",
+    overdue: "overdue",
+    noValue: "no reading",
+    warningBelow: "Notice below",
+    criticalBelow: "Urgent below",
+    warningSeverity: "Show notice as",
+    criticalSeverity: "Show urgent as",
+    unit_d: "days",
+    unit_h: "hours",
+    unit_min: "minutes",
+    unit_s: "seconds",
     sectionActivity: "Activity",
     sectionControls: "Controls",
     sectionPrograms: "Programs",
     sectionAlerts: "Notices",
     sectionDock: "Dock",
     sectionDetails: "Robot settings",
-    sectionMaintenance: "Maintenance",
+    sectionMaintenance: "Maintenance list",
+    sectionDueMaintenance: "Due maintenance",
     sectionMap: "Map",
     sectionDiagnostics: "Technical diagnostics",
     kindVacuum: "Vacuum",
@@ -287,7 +396,7 @@ const TRANSLATIONS = {
     dirtyWaterTank: "Dirty-water tank",
     cleaningSolution: "Cleaning solution",
     onMeaning: "Meaning of the “on” state",
-    onUnknown: "Unknown / neutral",
+    onUnknown: "As reported by Home Assistant",
     onOk: "OK",
     onWarning: "Warning",
     onActive: "Active",
@@ -337,12 +446,42 @@ function eventValue(event: Event): string {
   return typeof target?.value === "string" ? target.value : "";
 }
 
+// Home Assistant's picker rebuilds its list whenever the array is a new one.
+const domainLists = new Map<string, string[]>();
+
+function stableDomains(domains: string[]): string[] {
+  const key = domains.join();
+  const known = domainLists.get(key);
+  if (known) return known;
+  domainLists.set(key, domains);
+  return domains;
+}
+
+// While typing, the preview is rebuilt only after a short pause.
+const TYPING_DELAY_MS = 300;
+
+// Entity pickers are expensive, so a form with many of them fills up step by
+// step instead of blocking the page.
+const PICKERS_PER_FRAME = 2;
+
+/** Resolves after the next frame, but never waits for a hidden page. */
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    const fallback = window.setTimeout(resolve, 100);
+    window.requestAnimationFrame(() => {
+      window.clearTimeout(fallback);
+      window.setTimeout(resolve);
+    });
+  });
+}
+
 export class VacuumCardEditor extends LitElement {
   static properties = {
     hass: { attribute: false },
     _config: { state: true },
     _newProgramEntity: { state: true },
     _programMessage: { state: true },
+    _openBlocks: { state: true },
   };
 
   static styles = css`
@@ -352,31 +491,68 @@ export class VacuumCardEditor extends LitElement {
       --editor-accent: var(--primary-color, #4f8f83);
     }
     * { box-sizing: border-box; }
-    .editor { display: grid; gap: 16px; }
-    h2, h3, p { margin: 0; }
-    h2 { font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; }
-    h3 { font-size: 1rem; font-weight: 650; }
+    .editor { display: grid; gap: 8px; }
+    h3, p { margin: 0; }
+    h3 { font: inherit; }
     .section {
-      display: grid;
-      gap: 12px;
-      padding: 16px;
       border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.24));
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--card-background-color, var(--ha-card-background, transparent));
     }
-    .section-heading { display: grid; gap: 4px; }
+    button.toggle {
+      width: 100%;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      background: transparent;
+      color: inherit;
+      font-weight: inherit;
+      text-align: start;
+    }
+    button.toggle:hover { background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); }
+    .toggle ha-icon { flex: none; color: var(--secondary-text-color); }
+    .toggle-copy { flex: 1; min-width: 0; }
+    .toggle-title, .toggle-summary { display: block; }
+    .toggle-title { font-size: 1rem; font-weight: 500; line-height: 1.4; }
+    .toggle-summary {
+      overflow: hidden;
+      color: var(--secondary-text-color);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .toggle-summary[data-tone="warning"], .toggle-summary[data-tone="critical"] {
+      color: var(--primary-text-color);
+      font-weight: 500;
+    }
+    .toggle-summary[data-tone]::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-inline-end: 6px;
+      border-radius: 50%;
+      background: var(--success-color, #43a047);
+    }
+    .toggle-summary[data-tone="info"]::before { background: var(--info-color, #039be5); }
+    .toggle-summary[data-tone="warning"]::before { background: var(--warning-color, #ffa600); }
+    .toggle-summary[data-tone="critical"]::before { background: var(--error-color, #db4437); }
+    .toggle .chevron { transition: transform 150ms ease-in-out; }
+    .toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    @media (prefers-reduced-motion: reduce) {
+      .toggle .chevron { transition: none; }
+    }
+    .content { display: grid; gap: 14px; padding: 4px 14px 16px; }
     .hint, .empty, .source-note {
       color: var(--secondary-text-color);
       font-size: 0.875rem;
       line-height: 1.4;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
     .field { display: grid; gap: 6px; min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
     label {
       color: var(--secondary-text-color);
       font-size: 0.79rem;
@@ -442,24 +618,31 @@ export class VacuumCardEditor extends LitElement {
       accent-color: var(--editor-accent);
       cursor: pointer;
     }
-    .safety-note {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--warning-color, #ad6700) 10%, transparent);
-      color: var(--secondary-text-color);
-      font-size: 0.84rem;
-      line-height: 1.4;
-    }
-    .safety-note::before {
-      content: "⚠";
-      color: var(--warning-color, #ad6700);
-      font-weight: 700;
-    }
     ha-entity-picker { display: block; width: 100%; }
+    .picker-placeholder { min-height: 80px; color: var(--secondary-text-color); font-size: 0.875rem; }
     .program-list { display: grid; gap: 10px; }
+    .maintenance-config-list { display: grid; gap: 8px; }
+    .maintenance-config {
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--secondary-background-color, #f1f1f1) 60%, transparent);
+    }
+    .maintenance-config .toggle { min-height: 52px; padding-inline: 12px; }
+    .maintenance-config .toggle-title { font-size: 0.92rem; }
+    .maintenance-config .content { gap: 10px; padding-inline: 12px; }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+      gap: 10px;
+    }
+    .choice-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 150px);
+      align-items: center;
+      gap: 12px;
+    }
+    .choice-row label { color: var(--primary-text-color); font-size: 0.88rem; font-weight: 500; }
+    .choice-list { display: grid; gap: 8px; }
     .program {
       display: grid;
       gap: 12px;
@@ -480,23 +663,6 @@ export class VacuumCardEditor extends LitElement {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .safe {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--success-color, #2e7d62);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .safe::before {
-      content: "✓";
-      display: inline-grid;
-      width: 18px;
-      height: 18px;
-      place-items: center;
-      border-radius: 50%;
-      background: color-mix(in srgb, currentColor 14%, transparent);
     }
     .add-row {
       display: grid;
@@ -521,7 +687,7 @@ export class VacuumCardEditor extends LitElement {
       background: transparent;
       color: var(--error-color, #c62828);
     }
-    button:hover:not(:disabled) { filter: brightness(1.05); }
+    button:not(.toggle):hover:not(:disabled) { filter: brightness(1.05); }
     button:focus-visible { outline: 2px solid var(--editor-accent); outline-offset: 2px; }
     button:disabled { cursor: default; opacity: 0.45; }
     .warning { color: var(--warning-color, #ad6700); font-size: 0.84rem; }
@@ -534,28 +700,242 @@ export class VacuumCardEditor extends LitElement {
   private _config?: VacuumCardConfig;
   private _newProgramEntity = "";
   private _programMessage = "";
+  private _openBlocks: ReadonlySet<string> = new Set(["basic"]);
+  private _typingTimer: number | undefined;
+  private _previewFirst = false;
+  private _pickers: ReadonlySet<string> = new Set();
+  private _nextPickers = new Set<string>();
+  private _newPickers = 0;
+  private _pickersWaiting = false;
+  /** The configuration that Home Assistant already knows. */
+  private _sharedConfig = "";
 
   public setConfig(config: VacuumCardConfig): void {
     // Frozen configs are valid input; never retain or mutate the caller's value.
-    this._config = withConfirmedPrograms(config);
+    const next = withConfirmedPrograms(config);
+    // Home Assistant echoes every change. Text that is still being typed is
+    // newer, and an unchanged configuration needs no new form.
+    const shared = JSON.stringify(next);
+    if (this._typingTimer !== undefined || shared === this._sharedConfig) return;
+    this._sharedConfig = shared;
+    this._config = next;
     this._newProgramEntity = "";
     this._programMessage = "";
+  }
+
+  public override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.clearTimeout(this._typingTimer);
+    this._typingTimer = undefined;
+  }
+
+  /**
+   * Home Assistant replaces `hass` on every state change in the whole system.
+   * The form only shows names and readings of the configured entities.
+   */
+  protected override shouldUpdate(changed: PropertyValues<this>): boolean {
+    if (changed.size !== 1 || !changed.has("hass")) return true;
+    const previous = changed.get("hass");
+    const current = this.hass;
+    if (!previous || !current || !this._config) return true;
+    if (
+      previous.language !== current.language ||
+      previous.locale !== current.locale ||
+      previous.entities !== current.entities ||
+      previous.devices !== current.devices
+    ) return true;
+    return [
+      ...(this._config.maintenance?.items ?? []),
+      ...(this._config.programs?.items ?? []),
+    ].some(({ entity }) => entity && previous.states[entity] !== current.states[entity]);
+  }
+
+  /** Lets the preview show a change before this form is drawn again. */
+  protected override async scheduleUpdate(): Promise<void> {
+    if (this._previewFirst) {
+      this._previewFirst = false;
+      await nextFrame();
+    }
+    super.scheduleUpdate();
+  }
+
+  protected override updated(): void {
+    this._pickers = this._nextPickers;
+    if (this._pickersWaiting) void nextFrame().then(() => this.requestUpdate());
   }
 
   protected render(): TemplateResult {
     const config = this._config;
     if (!config) return html``;
+    this._nextPickers = new Set();
+    this._newPickers = 0;
+    this._pickersWaiting = false;
     const t = TRANSLATIONS[this._language];
-    const programs = config.programs?.items ?? [];
-    const overviewItems = new Set(this._effectiveOverviewItems(config));
     const visibleSections = new Set(this._effectiveSectionOrder(config));
+    if (config.alerts?.enabled === false) visibleSections.delete("alerts");
+    if (config.alerts?.enabled === true) visibleSections.add("alerts");
     const view = config.view ?? "combined";
-    const selectableSections = this._sectionsForView(view);
     const entityFields = this._entityFieldsForContext(view, visibleSections);
-    const showRobotConfiguration = view !== "dock";
-    const showDockConfiguration = view !== "robot" && visibleSections.has("dock");
-    const showProgramConfiguration = view !== "dock" && visibleSections.has("programs");
-    const sectionLabels: Record<SelectableSection, string> = {
+    const programs = config.programs?.items ?? [];
+    const alertSources = ALERT_SOURCES.filter((source) => this._alertSourceConfigured(config, source));
+    const maintenanceItems = (config.maintenance?.items ?? []).filter(
+      (item) => view !== "dock" || item.kind?.startsWith("dock"),
+    );
+    const due = maintenanceItems.filter((item) => this._maintenanceLevel(item)).length;
+    const sectionLabels = this._sectionLabels();
+    const visibleLabels = this._sectionsForView(view)
+      .filter((section) => visibleSections.has(section))
+      .map((section) => sectionLabels[section]);
+    const viewLabels: Record<string, string> = {
+      combined: t.viewCombined, robot: t.viewRobot, dock: t.viewDock,
+    };
+    const dockEntities = Object.values(config.dock?.entities ?? {}).filter(Boolean).length;
+
+    return html`
+      <div class="editor">
+        ${this._block("basic", "mdi:robot-vacuum", t.basic, viewLabels[view] ?? view, () =>
+          this._renderBasics(config))}
+        ${this._block(
+          "visible-sections",
+          "mdi:format-list-checks",
+          t.content,
+          visibleLabels.join(", ") || t.noSections,
+          () => this._renderContent(config, view, visibleSections),
+        )}
+        ${view !== "dock" && visibleSections.has("programs")
+          ? this._block(
+              "programs",
+              "mdi:playlist-play",
+              t.programs,
+              programs.length > 0
+                ? t.programsSummary.replace("{count}", String(programs.length))
+                : t.noPrograms,
+              () => this._renderPrograms(programs),
+            )
+          : nothing}
+        ${view !== "robot" && visibleSections.has("dock")
+          ? this._block("dock", "mdi:home-map-marker", t.dock, this._selectedSummary(dockEntities, 8), () =>
+              this._renderDock(config, view))
+          : nothing}
+        ${visibleSections.has("alerts")
+          ? this._block(
+              "alert-settings",
+              "mdi:bell-outline",
+              t.alertSettings,
+              t.alertSummary.replace("{count}", String(alertSources.length)),
+              () => this._renderAlertSettings(config, alertSources),
+            )
+          : nothing}
+        ${(visibleSections.has("alerts") || visibleSections.has("maintenance")) && maintenanceItems.length > 0
+          ? this._block(
+              "maintenance-settings",
+              "mdi:wrench-clock",
+              t.maintenanceSettings,
+              [
+                t.maintenanceSummary.replace("{count}", String(maintenanceItems.length)),
+                due > 0 ? t.maintenanceDue.replace("{count}", String(due)) : "",
+              ].filter(Boolean).join(" · "),
+              () => html`
+                <p class="hint">
+                  ${visibleSections.has("alerts") && config.alerts?.maintenance === false
+                    ? t.maintenanceNoticeOff
+                    : t.maintenanceSettingsHint}
+                  ${maintenanceItems.some((item) =>
+                    usesOperatingHours(this.hass?.states[item.entity], config.maintenance))
+                    ? t.maintenanceHoursHint
+                    : nothing}
+                </p>
+                ${this._renderMaintenanceTime(config, maintenanceItems)}
+                <div class="maintenance-config-list">
+                  ${maintenanceItems.map((item) => this._renderMaintenanceConfig(
+                    item,
+                    (config.maintenance?.items ?? []).indexOf(item),
+                  ))}
+                </div>`,
+            )
+          : nothing}
+        ${entityFields.length > 0
+          ? this._block(
+              "entities",
+              "mdi:shape-outline",
+              t.entities,
+              this._selectedSummary(
+                entityFields.filter((field) => config.entities?.[field.key]).length,
+                entityFields.length,
+              ),
+              () => html`
+                <p class="hint">${t.entitiesHint}</p>
+                ${entityFields.map((field) => this._entityPicker(
+                  config.entities?.[field.key] ?? "",
+                  field.domains,
+                  t[field.key],
+                  (value) => this._updateSemanticEntity(field.key, value),
+                ))}`,
+            )
+          : nothing}
+      </div>
+    `;
+  }
+
+  /**
+   * One collapsible block. Its content only exists while it is open: the many
+   * entity pickers would otherwise delay every change of the preview.
+   */
+  private _block(
+    id: string,
+    icon: string,
+    title: string,
+    summary: string,
+    content: () => TemplateResult,
+  ): TemplateResult {
+    return html`<section class="section">
+      <h3 id="${id}-heading">${this._toggle(id, title, summary, icon)}</h3>
+      ${this._openBlocks.has(id)
+        ? html`<div class="content" id="${id}-content">${content()}</div>`
+        : nothing}
+    </section>`;
+  }
+
+  private _toggle(
+    id: string,
+    title: string,
+    summary: string,
+    icon?: string,
+    tone?: AlertSeverity | "ok",
+  ): TemplateResult {
+    const open = this._openBlocks.has(id);
+    return html`<button
+      class="toggle"
+      type="button"
+      data-block=${id}
+      aria-expanded=${String(open)}
+      aria-controls=${open ? `${id}-content` : nothing}
+      @click=${() => this._toggleBlock(id)}
+    >
+      ${icon ? html`<ha-icon icon=${icon} aria-hidden="true"></ha-icon>` : nothing}
+      <span class="toggle-copy">
+        <span class="toggle-title">${title}</span>
+        <span class="toggle-summary" data-tone=${tone ?? nothing}>${summary}</span>
+      </span>
+      <ha-icon class="chevron" icon="mdi:chevron-down" aria-hidden="true"></ha-icon>
+    </button>`;
+  }
+
+  private _toggleBlock(id: string): void {
+    const open = new Set(this._openBlocks);
+    if (!open.delete(id)) open.add(id);
+    this._openBlocks = open;
+  }
+
+  private _selectedSummary(count: number, total: number): string {
+    return TRANSLATIONS[this._language].selectedSummary
+      .replace("{count}", String(count))
+      .replace("{total}", String(Math.max(count, total)));
+  }
+
+  private _sectionLabels(): Record<SelectableSection, string> {
+    const t = TRANSLATIONS[this._language];
+    return {
       activity: t.sectionActivity,
       controls: t.sectionControls,
       programs: t.sectionPrograms,
@@ -566,240 +946,190 @@ export class VacuumCardEditor extends LitElement {
       map: t.sectionMap,
       diagnostics: t.sectionDiagnostics,
     };
+  }
 
+  private _renderBasics(config: VacuumCardConfig): TemplateResult {
+    const t = TRANSLATIONS[this._language];
     return html`
-      <div class="editor">
-        <h2>${t.title}</h2>
-        <section class="section" aria-labelledby="basic-heading">
-          <div class="section-heading">
-            <h3 id="basic-heading">${t.basic}</h3>
-            <p class="hint">${t.basicHint}</p>
-          </div>
-          <div class="grid">
-            <div class="field full">
-              ${this._entityPicker(config.entity ?? "", ["vacuum"], t.robot, (value) =>
-                this._updateTopLevel("entity", value),
-              )}
-              ${!config.entity ? html`<span class="warning">${t.missingRobot}</span>` : nothing}
-            </div>
-            <div class="field full">
-              <label for="card-name">${t.name}</label>
-              <input id="card-name" type="text" .value=${config.name ?? ""}
-                @input=${(event: Event) => this._updateTopLevel("name", eventValue(event))} />
-            </div>
-            <div class="field">
-              <label for="card-view">${t.view}</label>
-              <select id="card-view" .value=${config.view ?? "combined"}
-                @change=${(event: Event) => this._updateTopLevel("view", eventValue(event))}>
-                ${this._unknownOption(config.view, VIEWS)}
-                <option value="combined">${t.viewCombined}</option>
-                <option value="robot">${t.viewRobot}</option>
-                <option value="dock">${t.viewDock}</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="card-density">${t.density}</label>
-              <select id="card-density" .value=${config.density ?? "auto"}
-                @change=${(event: Event) => this._updateTopLevel("density", eventValue(event))}>
-                ${this._unknownOption(config.density, DENSITIES)}
-                <option value="auto">${t.densityAuto}</option>
-                <option value="compact">${t.densityCompact}</option>
-                <option value="comfortable">${t.densityComfortable}</option>
-                <option value="detailed">${t.densityDetailed}</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="card-appearance">${t.appearance}</label>
-              <select id="card-appearance"
-                @change=${(event: Event) => this._updateTopLevel("appearance", eventValue(event))}>
-                ${this._unknownOption(config.appearance, APPEARANCES)}
-                <option value="adaptive" .selected=${config.appearance === undefined || config.appearance === "adaptive"}>
-                  ${t.appearanceAdaptive}
-                </option>
-                <option value="accent" .selected=${config.appearance === "accent"}>
-                  ${t.appearanceAccent}
-                </option>
-              </select>
-            </div>
-          </div>
-        </section>
-
-        ${showRobotConfiguration ? html`<section class="section" aria-labelledby="quick-info-heading">
-          <div class="section-heading">
-            <h3 id="quick-info-heading">${t.quickInfo}</h3>
-            <p class="hint" id="quick-info-hint">${t.quickInfoHint}</p>
-          </div>
-          <fieldset aria-labelledby="quick-info-heading" aria-describedby="quick-info-hint">
-            <div class="choice-grid">
-              ${OVERVIEW_ITEMS.map((item) => html`
-                <label class="checkbox-option" for="overview-${item}">
-                  <input
-                    id="overview-${item}"
-                    type="checkbox"
-                    .checked=${overviewItems.has(item)}
-                    @change=${(event: Event) =>
-                      this._updateOverviewItem(
-                        item,
-                        (event.currentTarget as HTMLInputElement).checked,
-                      )}
-                  />
-                  <span>${t[item]}</span>
-                </label>
-              `)}
-            </div>
-          </fieldset>
-        </section>` : nothing}
-
-        <section class="section" aria-labelledby="visible-sections-heading">
-          <div class="section-heading">
-            <h3 id="visible-sections-heading">${t.visibleSections}</h3>
-            <p class="hint" id="visible-sections-hint">${t.visibleSectionsHint}</p>
-          </div>
-          <fieldset
-            aria-labelledby="visible-sections-heading"
-            aria-describedby="visible-sections-hint alerts-optional-note"
-          >
-            <div class="choice-grid">
-              ${selectableSections.map((section) => html`
-                <label class="checkbox-option" for="section-${section}">
-                  <input
-                    id="section-${section}"
-                    type="checkbox"
-                    .checked=${visibleSections.has(section)}
-                    @change=${(event: Event) =>
-                      this._updateSection(
-                        section,
-                        (event.currentTarget as HTMLInputElement).checked,
-                      )}
-                  />
-                  <span>${sectionLabels[section]}</span>
-                </label>
-              `)}
-            </div>
-          </fieldset>
-          <p class="safety-note" id="alerts-optional-note">${t.alertsOptional}</p>
-        </section>
-
-        ${entityFields.length > 0 ? html`<section class="section" aria-labelledby="entities-heading">
-          <div class="section-heading">
-            <h3 id="entities-heading">${t.entities}</h3>
-            <p class="hint">${t.entitiesHint}</p>
-          </div>
-          <div class="grid">
-            ${entityFields.map((field) => html`
-              <div class="field">
-                ${this._entityPicker(
-                  config.entities?.[field.key] ?? "",
-                  field.domains,
-                  t[field.key],
-                  (value) => this._updateSemanticEntity(field.key, value),
-                )}
-              </div>
-            `)}
-          </div>
-        </section>` : nothing}
-
-        ${showDockConfiguration ? html`<section class="section" aria-labelledby="dock-heading">
-          <div class="section-heading">
-            <h3 id="dock-heading">${t.dock}</h3>
-            <p class="hint">${t.dockHint}</p>
-          </div>
-          <div class="grid">
-            <div class="field full">
-              <label for="dock-display">${t.dockDisplay}</label>
-              <select id="dock-display" .value=${config.dock?.display ?? "collapsed"}
-                @change=${(event: Event) => this._updateDockDisplay(eventValue(event))}>
-                ${this._unknownOption(config.dock?.display, DISPLAY_MODES)}
-                <option value="expanded">${t.displayExpanded}</option>
-                <option value="collapsed">${t.displayCollapsed}</option>
-                <option value="hidden">${t.displayHidden}</option>
-              </select>
-            </div>
-            <div class="field">
-              ${this._entityPicker(
-                config.dock?.entities?.error ?? "",
-                ["sensor"],
-                t.dockError,
-                (value) => this._updateSimpleDockEntity("error", value),
-              )}
-            </div>
-            <div class="field">
-              ${this._entityPicker(
-                config.dock?.entities?.mop_drying ?? "",
-                ["binary_sensor"],
-                t.mopDrying,
-                (value) => this._updateSimpleDockEntity("mop_drying", value),
-              )}
-            </div>
-            <div class="field">
-              ${this._entityPicker(
-                config.dock?.entities?.drying_remaining ?? "",
-                ["sensor"],
-                t.dryingRemaining,
-                (value) => this._updateSimpleDockEntity("drying_remaining", value),
-              )}
-            </div>
-            <div class="field">
-              ${this._entityPicker(
-                config.dock?.entities?.emptying_mode ?? "",
-                ["select"],
-                t.emptyingMode,
-                (value) => this._updateSimpleDockEntity("emptying_mode", value),
-              )}
-            </div>
-            <div class="field">
-              ${this._entityPicker(
-                config.dock?.entities?.child_lock ?? "",
-                ["switch"],
-                t.childLock,
-                (value) => this._updateSimpleDockEntity("child_lock", value),
-              )}
-            </div>
-            ${this._renderBinaryDockField(
-              "clean_water_tank",
-              config.dock?.entities?.clean_water_tank,
-              t.cleanWaterTank,
-            )}
-            ${this._renderBinaryDockField(
-              "dirty_water_tank",
-              config.dock?.entities?.dirty_water_tank,
-              t.dirtyWaterTank,
-            )}
-            ${this._renderBinaryDockField(
-              "cleaning_solution",
-              config.dock?.entities?.cleaning_solution,
-              t.cleaningSolution,
-            )}
-          </div>
-        </section>` : nothing}
-
-        ${showProgramConfiguration ? html`<section class="section" aria-labelledby="programs-heading">
-          <div class="section-heading">
-            <h3 id="programs-heading">${t.programs}</h3>
-            <p class="hint">${t.programsHint}</p>
-          </div>
-          <div class="safe">${t.confirmation}</div>
-          ${programs.length === 0
-            ? html`<p class="empty">${t.noPrograms}</p>`
-            : html`<div class="program-list">
-                ${programs.map((program, index) => this._renderProgram(program, index))}
-              </div>`}
-          <div class="add-row">
-            <div class="field">
-              ${this._entityPicker(this._newProgramEntity, ["button"], t.chooseButton, (value) => {
-                this._newProgramEntity = value;
-                this._programMessage = "";
-              })}
-            </div>
-            <button type="button" ?disabled=${!this._newProgramEntity} @click=${this._addProgram}>
-              ${t.add}
-            </button>
-          </div>
-          ${this._programMessage
-            ? html`<p class="warning" role="status">${this._programMessage}</p>`
-            : nothing}
-        </section>` : nothing}
+      <div class="field">
+        ${this._entityPicker(config.entity ?? "", ["vacuum"], t.robot, (value) =>
+          this._updateTopLevel("entity", value),
+        )}
+        ${!config.entity ? html`<span class="warning">${t.missingRobot}</span>` : nothing}
       </div>
+      <div class="field">
+        <label for="card-name">${t.name}</label>
+        <input id="card-name" type="text" .value=${config.name ?? ""}
+          @change=${this._flushTyping}
+          @input=${(event: Event) => this._updateTopLevel("name", eventValue(event))} />
+      </div>
+      <div class="field">
+        <label for="card-view">${t.view}</label>
+        <select id="card-view" .value=${config.view ?? "combined"}
+          @change=${(event: Event) => this._updateTopLevel("view", eventValue(event))}>
+          ${this._unknownOption(config.view, VIEWS)}
+          <option value="combined">${t.viewCombined}</option>
+          <option value="robot">${t.viewRobot}</option>
+          <option value="dock">${t.viewDock}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="card-density">${t.density}</label>
+        <select id="card-density" .value=${config.density ?? "auto"}
+          @change=${(event: Event) => this._updateTopLevel("density", eventValue(event))}>
+          ${this._unknownOption(config.density, DENSITIES)}
+          <option value="auto">${t.densityAuto}</option>
+          <option value="compact">${t.densityCompact}</option>
+          <option value="comfortable">${t.densityComfortable}</option>
+          <option value="detailed">${t.densityDetailed}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="card-appearance">${t.appearance}</label>
+        <select id="card-appearance"
+          @change=${(event: Event) => this._updateTopLevel("appearance", eventValue(event))}>
+          ${this._unknownOption(config.appearance, APPEARANCES)}
+          <option value="adaptive" .selected=${config.appearance === undefined || config.appearance === "adaptive"}>
+            ${t.appearanceAdaptive}
+          </option>
+          <option value="accent" .selected=${config.appearance === "accent"}>
+            ${t.appearanceAccent}
+          </option>
+        </select>
+      </div>
+    `;
+  }
+
+  private _renderContent(
+    config: VacuumCardConfig,
+    view: VacuumView,
+    visibleSections: ReadonlySet<string>,
+  ): TemplateResult {
+    const t = TRANSLATIONS[this._language];
+    const overviewItems = new Set(this._effectiveOverviewItems(config));
+    const sectionLabels = this._sectionLabels();
+    const dueOption = visibleSections.has("alerts") && (config.maintenance?.items?.length ?? 0) > 0;
+    return html`
+      <fieldset aria-describedby="alerts-optional-note">
+        <legend>${t.visibleSections}</legend>
+        <div class="choice-grid">
+          ${this._sectionsForView(view).map((section) => html`
+            ${this._checkbox(`section-${section}`, sectionLabels[section], visibleSections.has(section),
+              (checked) => this._updateSection(section, checked))}
+            ${section === "alerts" && dueOption
+              ? this._checkbox("alerts-maintenance", t.sectionDueMaintenance,
+                  config.alerts?.maintenance !== false,
+                  (checked) => this._updateMaintenanceNotices(checked))
+              : nothing}
+          `)}
+        </div>
+      </fieldset>
+      <p class="hint" id="alerts-optional-note">${t.alertsOptional}</p>
+      ${view === "dock" ? nothing : html`
+        <fieldset aria-describedby="quick-info-hint">
+          <legend id="quick-info-heading">${t.quickInfo}</legend>
+          <div class="choice-grid">
+            ${OVERVIEW_ITEMS.map((item) => this._checkbox(
+              `overview-${item}`, t[item], overviewItems.has(item),
+              (checked) => this._updateOverviewItem(item, checked),
+            ))}
+          </div>
+        </fieldset>
+        <p class="hint" id="quick-info-hint">${t.quickInfoHint}</p>`}
+    `;
+  }
+
+  private _checkbox(
+    id: string,
+    label: string,
+    checked: boolean,
+    onChange: (checked: boolean) => void,
+  ): TemplateResult {
+    return html`<label class="checkbox-option" for=${id}>
+      <input
+        id=${id}
+        type="checkbox"
+        .checked=${checked}
+        @change=${(event: Event) => onChange((event.currentTarget as HTMLInputElement).checked)}
+      />
+      <span>${label}</span>
+    </label>`;
+  }
+
+  private _renderPrograms(programs: ProgramConfig[]): TemplateResult {
+    const t = TRANSLATIONS[this._language];
+    return html`
+      <p class="hint">${t.programsHint}</p>
+      ${programs.length === 0
+        ? nothing
+        : html`<div class="program-list">
+            ${programs.map((program, index) => this._renderProgram(program, index))}
+          </div>`}
+      <div class="add-row">
+        <div class="field">
+          ${this._entityPicker(this._newProgramEntity, ["button"], t.chooseButton, (value) => {
+            this._newProgramEntity = value;
+            this._programMessage = "";
+          })}
+        </div>
+        <button type="button" ?disabled=${!this._newProgramEntity} @click=${this._addProgram}>
+          ${t.add}
+        </button>
+      </div>
+      ${this._programMessage
+        ? html`<p class="warning" role="status">${this._programMessage}</p>`
+        : nothing}
+    `;
+  }
+
+  private _renderAlertSettings(config: VacuumCardConfig, sources: AlertSource[]): TemplateResult {
+    const t = TRANSLATIONS[this._language];
+    return html`
+      <p class="hint">${t.alertSettingsHint}</p>
+      <div class="choice-list">
+        ${sources.map((source) => html`<div class="choice-row">
+          <label for="alert-severity-${source}">${t[`alert_${source}`]}</label>
+          ${this._severitySelect(
+            `alert-severity-${source}`,
+            this._effectiveAlertSeverity(config, source),
+            (severity) => this._updateAlertSeverity(source, severity),
+          )}
+        </div>`)}
+      </div>
+    `;
+  }
+
+  private _renderDock(config: VacuumCardConfig, view: VacuumView): TemplateResult {
+    const t = TRANSLATIONS[this._language];
+    const entities = config.dock?.entities;
+    const simple: Array<[SimpleDockEntityKey, string[], string]> = [
+      ["error", ["sensor"], t.dockError],
+      ["mop_drying", ["binary_sensor"], t.mopDrying],
+      ["drying_remaining", ["sensor"], t.dryingRemaining],
+      ["emptying_mode", ["select"], t.emptyingMode],
+      ["child_lock", ["switch"], t.childLock],
+    ];
+    return html`
+      <p class="hint">${t.dockHint}</p>
+      ${view === "dock" ? nothing : html`<div class="field">
+        <label for="dock-display">${t.dockDisplay}</label>
+        <select id="dock-display" .value=${config.dock?.display ?? "collapsed"}
+          @change=${(event: Event) => this._updateDockDisplay(eventValue(event))}>
+          ${this._unknownOption(config.dock?.display, DISPLAY_MODES)}
+          <option value="expanded">${t.displayExpanded}</option>
+          <option value="collapsed">${t.displayCollapsed}</option>
+          <option value="hidden">${t.displayHidden}</option>
+        </select>
+      </div>`}
+      ${this._renderBinaryDockField("clean_water_tank", entities?.clean_water_tank, t.cleanWaterTank)}
+      ${this._renderBinaryDockField("dirty_water_tank", entities?.dirty_water_tank, t.dirtyWaterTank)}
+      ${this._renderBinaryDockField("cleaning_solution", entities?.cleaning_solution, t.cleaningSolution)}
+      ${simple.map(([key, domains, label]) => this._entityPicker(
+        (entities?.[key] as string | undefined) ?? "",
+        domains,
+        label,
+        (value) => this._updateSimpleDockEntity(key, value),
+      ))}
     `;
   }
 
@@ -814,12 +1144,18 @@ export class VacuumCardEditor extends LitElement {
     domains: string[],
     label: string,
     onChange: (value: string) => void,
+    key = label,
   ): TemplateResult {
+    if (!this._pickers.has(key) && ++this._newPickers > PICKERS_PER_FRAME) {
+      this._pickersWaiting = true;
+      return html`<div class="picker-placeholder">${label}</div>`;
+    }
+    this._nextPickers.add(key);
     return html`<ha-entity-picker
       .hass=${this.hass}
       .value=${value}
       .label=${label}
-      .includeDomains=${domains}
+      .includeDomains=${stableDomains(domains)}
       .allowCustomEntity=${true}
       @value-changed=${(event: Event) => onChange(eventValue(event))}
     ></ha-entity-picker>`;
@@ -833,6 +1169,148 @@ export class VacuumCardEditor extends LitElement {
     return html`<option value=${value} .selected=${true}>
       ${TRANSLATIONS[this._language].unknownValue}: ${value}
     </option>`;
+  }
+
+  private _severitySelect(
+    id: string,
+    value: AlertSeverity,
+    onChange: (severity: AlertSeverity) => void,
+  ): TemplateResult {
+    const t = TRANSLATIONS[this._language];
+    return html`<select id=${id} .value=${value}
+      @change=${(event: Event) => onChange(eventValue(event) as AlertSeverity)}>
+      <option value="info">${t.severityInfo}</option>
+      <option value="warning">${t.severityWarning}</option>
+      <option value="critical">${t.severityCritical}</option>
+    </select>`;
+  }
+
+  /** Only offered if a sensor reports a duration at all. */
+  private _renderMaintenanceTime(
+    config: VacuumCardConfig,
+    items: MaintenanceItemConfig[],
+  ): TemplateResult | typeof nothing {
+    const durations = items.some((item) => usesOperatingHours(this.hass?.states[item.entity], {}));
+    if (!durations) return nothing;
+    const t = TRANSLATIONS[this._language];
+    return html`<div class="field">
+      <label for="maintenance-time">${t.maintenanceTime}</label>
+      <select id="maintenance-time" .value=${config.maintenance?.time_unit ?? "hours"}
+        @change=${(event: Event) =>
+          this._updateMaintenanceTime(eventValue(event) as MaintenanceTimeUnit)}>
+        <option value="hours">${t.maintenanceTimeHours}</option>
+        <option value="sensor">${t.maintenanceTimeSensor}</option>
+      </select>
+    </div>`;
+  }
+
+  private _updateMaintenanceTime(unit: MaintenanceTimeUnit): void {
+    if (!this._config || (unit !== "hours" && unit !== "sensor")) return;
+    const next = cloneValue(this._config);
+    next.maintenance = { ...(next.maintenance ?? {}), time_unit: unit };
+    this._commit(next);
+  }
+
+  private _maintenanceLimits(item: MaintenanceItemConfig): { warning: number; critical: number } {
+    return maintenanceLimits(item, this._config?.maintenance);
+  }
+
+  private _maintenanceSeverity(
+    item: MaintenanceItemConfig,
+    kind: "warning" | "critical",
+  ): AlertSeverity {
+    return item[`${kind}_severity`] ??
+      this._effectiveAlertSeverity(this._config!, `maintenance_${kind}`);
+  }
+
+  private _maintenanceValue(item: MaintenanceItemConfig): number {
+    return maintenanceValue(this.hass?.states[item.entity], this._config?.maintenance) ?? Number.NaN;
+  }
+
+  /** The level that the current reading reaches, if any. */
+  private _maintenanceLevel(item: MaintenanceItemConfig): AlertSeverity | undefined {
+    const value = this._maintenanceValue(item);
+    const { warning, critical } = this._maintenanceLimits(item);
+    if (value <= critical) return this._maintenanceSeverity(item, "critical");
+    return value <= warning ? this._maintenanceSeverity(item, "warning") : undefined;
+  }
+
+  /** "16 hours left", so the thresholds can be compared with the reading. */
+  private _currentReading(item: MaintenanceItemConfig): string {
+    const t = TRANSLATIONS[this._language];
+    const entity = this.hass?.states[item.entity];
+    const value = this._maintenanceValue(item);
+    if (!this.hass || !entity || !Number.isFinite(value)) return t.noValue;
+    return value <= 0
+      ? t.overdue
+      : t.remaining.replace(
+          "{value}",
+          usesOperatingHours(entity, this._config?.maintenance)
+            ? formatOperatingHours(this.hass, value)
+            : formatRemaining(this.hass, entity) ?? entityState(this.hass, entity),
+        );
+  }
+
+  private _renderMaintenanceConfig(item: MaintenanceItemConfig, index: number): TemplateResult {
+    const t = TRANSLATIONS[this._language];
+    const entity = this.hass?.states[item.entity];
+    const name = item.name || entity?.attributes.friendly_name || item.entity;
+    const rawUnit = usesOperatingHours(entity, this._config?.maintenance)
+      ? "h"
+      : entity?.attributes.unit_of_measurement;
+    const unit = rawUnit ? (t as Record<string, string>)[`unit_${rawUnit}`] ?? rawUnit : "";
+    const limits = this._maintenanceLimits(item);
+    const id = `maintenance-item-${index}`;
+    const tone = Number.isFinite(this._maintenanceValue(item))
+      ? this._maintenanceLevel(item) ?? "ok"
+      : undefined;
+
+    return html`<article class="maintenance-config">
+      ${this._toggle(id, name, this._currentReading(item), undefined, tone)}
+      ${this._openBlocks.has(id)
+        ? html`<div class="content" id="${id}-content">
+            ${(["warning", "critical"] as const).map((kind) => html`<div class="pair">
+              <div class="field">
+                <label for="maintenance-${kind}-${index}">${t[`${kind}Below`]}${unit ? ` (${unit})` : ""}</label>
+                <input id="maintenance-${kind}-${index}" type="number" step="any"
+                  .value=${String(limits[kind])}
+                  @change=${(event: Event) =>
+                    this._updateMaintenanceItemNumber(index, `${kind}_below`, eventValue(event))} />
+              </div>
+              <div class="field">
+                <label for="maintenance-${kind}-severity-${index}">${t[`${kind}Severity`]}</label>
+                ${this._severitySelect(
+                  `maintenance-${kind}-severity-${index}`,
+                  this._maintenanceSeverity(item, kind),
+                  (next) => this._updateMaintenanceItemSeverity(index, `${kind}_severity`, next),
+                )}
+              </div>
+            </div>`)}
+          </div>`
+        : nothing}
+    </article>`;
+  }
+
+  private _effectiveAlertSeverity(config: VacuumCardConfig, source: AlertSource): AlertSeverity {
+    return config.alerts?.severities?.[source] ?? DEFAULT_ALERT_SEVERITIES[source];
+  }
+
+  private _alertSourceConfigured(config: VacuumCardConfig, source: AlertSource): boolean {
+    const view = config.view ?? "combined";
+    if (source === "robot_unavailable" || source === "robot_offline") return view !== "dock";
+    if (source === "vacuum_error") return view !== "dock" && Boolean(config.entities?.vacuum_error);
+    if (source === "water_shortage") return view !== "dock" && Boolean(config.entities?.water_shortage);
+    if (source === "dock_error") return view !== "robot" && Boolean(config.dock?.entities?.error);
+    if (source === "dock_clean_water_tank") {
+      return view !== "robot" && Boolean(config.dock?.entities?.clean_water_tank);
+    }
+    if (source === "dock_dirty_water_tank") {
+      return view !== "robot" && Boolean(config.dock?.entities?.dirty_water_tank);
+    }
+    if (source === "dock_cleaning_solution") {
+      return view !== "robot" && Boolean(config.dock?.entities?.cleaning_solution);
+    }
+    return config.alerts?.maintenance !== false && (config.maintenance?.items?.length ?? 0) > 0;
   }
 
   private _renderProgram(program: ProgramConfig, index: number): TemplateResult {
@@ -850,17 +1328,16 @@ export class VacuumCardEditor extends LitElement {
         <button class="secondary" type="button" aria-label="${t.remove}: ${sourceName}"
           @click=${() => this._removeProgram(index)}>${t.remove}</button>
       </div>
-      <div class="grid">
-        <div class="field full">
+        <div class="field">
           ${program.action && !program.entity
             ? html`<span class="source-note">Home Assistant action</span>`
             : this._entityPicker(program.entity ?? "", ["button"], t.chooseButton, (value) =>
-                this._updateProgramEntity(index, value),
-              )}
+                this._updateProgramEntity(index, value), `program-${index}`)}
         </div>
         <div class="field">
           <label for="program-name-${index}">${t.programName}</label>
           <input id="program-name-${index}" type="text" .value=${program.name ?? ""}
+            @change=${this._flushTyping}
             @input=${(event: Event) => this._updateProgramName(index, eventValue(event))} />
         </div>
         <div class="field">
@@ -874,7 +1351,6 @@ export class VacuumCardEditor extends LitElement {
             <option value="unknown">${t.kindUnknown}</option>
           </select>
         </div>
-      </div>
     </article>`;
   }
 
@@ -998,6 +1474,66 @@ export class VacuumCardEditor extends LitElement {
       ...(next.sections ?? {}),
       order: [...knownSections, ...unknownSections],
     };
+    if (section === "alerts") {
+      next.alerts = { ...(next.alerts ?? {}), enabled };
+    }
+    this._commit(next);
+  }
+
+  private _updateMaintenanceNotices(enabled: boolean): void {
+    if (!this._config) return;
+    const next = cloneValue(this._config);
+    next.alerts = { ...(next.alerts ?? {}), maintenance: enabled };
+    this._commit(next);
+  }
+
+  private _updateAlertSeverity(source: AlertSource, severity: AlertSeverity): void {
+    const config = this._config;
+    if (!config || !ALERT_SEVERITIES.includes(severity)) return;
+    const next = cloneValue(config);
+    next.alerts = {
+      ...(next.alerts ?? {}),
+      severities: {
+        ...(next.alerts?.severities ?? {}),
+        [source]: severity,
+      },
+    };
+    this._commit(next);
+  }
+
+  private _updateMaintenanceItemNumber(
+    index: number,
+    key: "warning_below" | "critical_below",
+    rawValue: string,
+  ): void {
+    const config = this._config;
+    if (!config?.maintenance?.items?.[index]) return;
+    const next = cloneValue(config);
+    const item = next.maintenance!.items![index]!;
+    if (rawValue.trim() === "") {
+      delete item[key];
+    } else {
+      const value = Number(rawValue);
+      if (!Number.isFinite(value)) return;
+      item[key] = value;
+      const { warning, critical } = maintenanceLimits(item, next.maintenance);
+      if (critical > warning) {
+        if (key === "warning_below") item.critical_below = value;
+        else item.warning_below = value;
+      }
+    }
+    this._commit(next);
+  }
+
+  private _updateMaintenanceItemSeverity(
+    index: number,
+    key: "warning_severity" | "critical_severity",
+    severity: AlertSeverity,
+  ): void {
+    const config = this._config;
+    if (!config?.maintenance?.items?.[index] || !ALERT_SEVERITIES.includes(severity)) return;
+    const next = cloneValue(config);
+    next.maintenance!.items![index]![key] = severity;
     this._commit(next);
   }
 
@@ -1025,7 +1561,7 @@ export class VacuumCardEditor extends LitElement {
     } else {
       next.appearance = value as Appearance;
     }
-    this._commit(next);
+    this._commit(next, key === "name");
   }
 
   private _updateSemanticEntity(key: SemanticEntityKey, value: string): void {
@@ -1172,7 +1708,7 @@ export class VacuumCardEditor extends LitElement {
     if (name) updated.name = name;
     else delete updated.name;
     updated.guard = "confirm";
-    this._replaceProgram(index, updated);
+    this._replaceProgram(index, updated, true);
   }
 
   private _updateProgramEntity(index: number, entity: string): void {
@@ -1188,21 +1724,40 @@ export class VacuumCardEditor extends LitElement {
     this._replaceProgram(index, updated);
   }
 
-  private _replaceProgram(index: number, program: ProgramConfig): void {
+  private _replaceProgram(index: number, program: ProgramConfig, typing = false): void {
     const config = this._config;
     if (!config) return;
     const next = cloneValue(config);
     const items = [...(next.programs?.items ?? [])];
     items[index] = program;
     next.programs = { ...(next.programs ?? {}), guard: "confirm", items };
-    this._commit(next);
+    this._commit(next, typing);
   }
 
-  private _commit(config: VacuumCardConfig): void {
-    const safeConfig = withConfirmedPrograms(config);
-    this._config = safeConfig;
+  private _commit(config: VacuumCardConfig, typing = false): void {
+    window.clearTimeout(this._typingTimer);
+    this._typingTimer = undefined;
+    this._config = withConfirmedPrograms(config);
+    if (typing) this._typingTimer = window.setTimeout(this._flushTyping, TYPING_DELAY_MS);
+    else this._share();
+  }
+
+  private _flushTyping = (): void => {
+    if (this._typingTimer === undefined) return;
+    window.clearTimeout(this._typingTimer);
+    this._typingTimer = undefined;
+    this._share();
+  };
+
+  private _share(): void {
+    if (!this._config) return;
+    // Every event makes Home Assistant rebuild the preview.
+    const shared = JSON.stringify(this._config);
+    if (shared === this._sharedConfig) return;
+    this._sharedConfig = shared;
+    this._previewFirst = this.hasUpdated;
     this.dispatchEvent(new CustomEvent("config-changed", {
-      detail: { config: cloneValue(safeConfig) },
+      detail: { config: cloneValue(this._config) },
       bubbles: true,
       composed: true,
     }));

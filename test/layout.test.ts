@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { normalizeConfig } from "../src/config";
-import { computeLayoutProfile } from "../src/layout";
+import { computeLayoutProfile, estimateCardHeight, usesSingleRow } from "../src/layout";
 import type { ProgramConfig, VacuumCardConfig } from "../src/types";
 
 function compactConfig(
@@ -27,7 +27,7 @@ describe("computeLayoutProfile", () => {
     expect(computeLayoutProfile(compactConfig())).toEqual({
       rows: 2,
       columns: 6,
-      min_rows: 2,
+      min_rows: 1,
       min_columns: 6,
     });
   });
@@ -133,10 +133,11 @@ describe("computeLayoutProfile", () => {
       },
     });
 
+    // Sections can be opened, so the grid has to follow the content.
     expect(computeLayoutProfile(config)).toEqual({
-      rows: 7,
+      rows: "auto",
       columns: 6,
-      min_rows: 7,
+      min_rows: 6,
       min_columns: 6,
     });
   });
@@ -151,10 +152,28 @@ describe("computeLayoutProfile", () => {
       dock: { entities: { mop_drying: "binary_sensor.dock_drying" } },
     };
 
-    expect(computeLayoutProfile(compactConfig({ ...shared, view: "combined" })).rows).toBe(5);
-    expect(computeLayoutProfile(compactConfig({ ...shared, view: "robot" })).rows).toBe(4);
+    expect(computeLayoutProfile(compactConfig({ ...shared, view: "combined" })).min_rows).toBe(4);
+    expect(computeLayoutProfile(compactConfig({ ...shared, view: "robot" })).min_rows).toBe(3);
     // Dock details are expanded by design in the dedicated dock view.
-    expect(computeLayoutProfile(compactConfig({ ...shared, view: "dock" })).rows).toBe(4);
+    expect(computeLayoutProfile(compactConfig({ ...shared, view: "dock" })).min_rows).toBe(3);
+  });
+
+  it("reserves room for the tanks of the dock once, independent of their number", () => {
+    const rows = (entities: object, display: "expanded" | "collapsed") =>
+      computeLayoutProfile(compactConfig({
+        sections: { order: ["dock"] },
+        dock: { display, entities },
+      })).min_rows;
+    const one = { clean_water_tank: "binary_sensor.clean" };
+    const all = {
+      ...one,
+      dirty_water_tank: "binary_sensor.dirty",
+      cleaning_solution: "binary_sensor.solution",
+    };
+    expect(rows(all, "expanded")).toBe(rows(one, "expanded"));
+    expect(rows(all, "expanded")).toBeGreaterThan(rows(all, "collapsed"));
+    expect(rows({ ...all, emptying_mode: "select.mode" }, "expanded"))
+      .toBeGreaterThanOrEqual(rows(all, "expanded"));
   });
 
   it("accounts for explicitly expanded optional content", () => {
@@ -177,9 +196,8 @@ describe("computeLayoutProfile", () => {
       },
     }));
 
-    expect(collapsed.rows).toBe(3);
-    expect(expanded.rows).toBe(5);
-    expect(expanded.min_rows).toBeGreaterThanOrEqual(collapsed.min_rows);
+    expect(collapsed.min_rows).toBe(3);
+    expect(expanded.min_rows).toBe(6);
   });
 
   it("gives comfortable and detailed layouts a readable minimum width", () => {
@@ -201,15 +219,15 @@ describe("computeLayoutProfile", () => {
     });
 
     expect(computeLayoutProfile(base)).toEqual({
-      rows: 6,
+      rows: "auto",
       columns: 12,
-      min_rows: 6,
+      min_rows: 3,
       min_columns: 9,
     });
     expect(computeLayoutProfile(withPrograms)).toEqual({
-      rows: 8,
+      rows: "auto",
       columns: 12,
-      min_rows: 8,
+      min_rows: 5,
       min_columns: 9,
     });
     expect(computeLayoutProfile(detailed).min_columns).toBe(12);
@@ -238,13 +256,66 @@ describe("computeLayoutProfile", () => {
     expect(computeLayoutProfile(rich).min_columns).toBe(9);
   });
 
-  it("increases both recommended and minimum rows monotonically as content grows", () => {
+  it("fixes the height only for compact cards whose content cannot grow", () => {
+    const regular = normalizeConfig({
+      type: "custom:vacuum-control-card",
+      entity: "vacuum.test_robot",
+    });
+    const withDock = compactConfig({
+      sections: { order: ["controls", "dock"] },
+      dock: { entities: { mop_drying: "binary_sensor.dock_drying" } },
+    });
+    const withConfigurationWarning = compactConfig({
+      sections: { order: ["controls", "controls"] },
+    });
+
+    expect(computeLayoutProfile(regular).rows).toBe("auto");
+    expect(computeLayoutProfile(withDock).rows).toBe("auto");
+    expect(computeLayoutProfile(withConfigurationWarning).rows).toBe("auto");
+    expect(computeLayoutProfile(compactConfig()).rows).toBe(2);
+  });
+
+  it("offers a single row only to compact cards without additional content", () => {
+    const grid_options = { rows: 1 };
+    expect(computeLayoutProfile(compactConfig()).min_rows).toBe(1);
+    expect(usesSingleRow(compactConfig())).toBe(false);
+    expect(usesSingleRow(compactConfig({ grid_options }))).toBe(true);
+    expect(usesSingleRow(compactConfig({ grid_options: { rows: "auto" } }))).toBe(false);
+
+    const tooMuch: Partial<VacuumCardConfig>[] = [
+      { density: "auto" },
+      { view: "dock" },
+      { programs: { items: programs(1) } },
+      { overview: { items: ["area"] }, entities: { area: "sensor.robot_area" } },
+      { sections: { order: ["controls", "map"] }, entities: { map: "image.robot_map" } },
+      {
+        sections: { order: ["controls", "dock"] },
+        dock: { entities: { mop_drying: "binary_sensor.dock_drying" } },
+      },
+    ];
+    for (const overrides of tooMuch) {
+      const config = compactConfig({ grid_options, ...overrides });
+      expect(usesSingleRow(config), JSON.stringify(overrides)).toBe(false);
+      expect(computeLayoutProfile(config).min_rows).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("estimates the natural height of a minimal card instead of reserving six rows", () => {
+    const minimal = normalizeConfig({
+      type: "custom:vacuum-control-card",
+      entity: "vacuum.test_robot",
+    });
+
+    expect(estimateCardHeight(minimal)).toBe(142);
+    expect(computeLayoutProfile(minimal).min_rows).toBe(3);
+  });
+
+  it("increases the minimum rows monotonically as content grows", () => {
     const profiles = [0, 1, 3, 4, 7].map((count) =>
       computeLayoutProfile(compactConfig({ programs: { items: programs(count) } })),
     );
 
     for (let index = 1; index < profiles.length; index += 1) {
-      expect(profiles[index]!.rows).toBeGreaterThanOrEqual(profiles[index - 1]!.rows);
       expect(profiles[index]!.min_rows).toBeGreaterThanOrEqual(
         profiles[index - 1]!.min_rows,
       );

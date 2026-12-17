@@ -1,6 +1,8 @@
 import type { HomeAssistant, RobotActivity, TaskKind } from "./types";
 
-const translations: Record<"de" | "en", Record<string, string>> = {
+export type SupportedLanguage = "de" | "en";
+
+const translations: Record<SupportedLanguage, Record<string, string>> = {
   de: {
     "card.default_name": "Saugroboter",
     "card.default_dock_name": "Saugroboter-Station",
@@ -16,6 +18,8 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "state.paused": "Pausiert",
     "state.returning": "Fährt zur Station",
     "state.unknown": "Status unbekannt",
+    "state.unknown_raw": "Status unbekannt ({state})",
+    "state.error_detail": "Fehler: {detail}",
     "task.vacuum": "Saugt",
     "task.mop": "Wischt",
     "task.combo": "Saugt und wischt",
@@ -27,7 +31,10 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "action.return": "Zur Station",
     "action.locate": "Orten",
     "action.programs": "Programm wählen",
+    "action.programs_close": "Programme schließen",
     "action.confirm": "Starten",
+    "action.switch_on": "Einschalten",
+    "action.switch_off": "Ausschalten",
     "action.cancel": "Abbrechen",
     "action.close": "Schließen",
     "action.details": "Details",
@@ -69,8 +76,14 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "command.failed": "Der Befehl konnte nicht ausgeführt werden.",
     "command.sent": "Befehl wurde gesendet.",
     "dock.ready": "Station bereit",
-    "dock.details": "Stationsdetails",
-    "dock.drying": "Mopp wird getrocknet",
+    "dock.status_ready": "Bereit",
+    "dock.status_tanks_ok": "Bereit · Tanks in Ordnung",
+    "dock.clean_water_tank": "Frischwasser",
+    "dock.dirty_water_tank": "Schmutzwasser",
+    "dock.cleaning_solution": "Reiniger",
+    "dock.drying": "Mopp trocknet",
+    "dock.mop_drying": "Mopp-Trocknung",
+    "dock.remaining": "noch {value}",
     "dock.error": "Stationsfehler",
     "dock.unknown": "Status prüfen",
     "dock.unavailable": "Station nicht verfügbar",
@@ -80,6 +93,7 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "binary.check": "Prüfen",
     "binary.installed": "Vorhanden",
     "binary.missing": "Fehlt",
+    "alert.since": "seit {time}",
     "alert.robot_unavailable": "Roboter nicht verfügbar",
     "alert.robot_offline": "Roboter offline",
     "alert.vacuum_error": "Roboterfehler",
@@ -94,19 +108,23 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "setting.volume": "Lautstärke",
     "setting.emptying_mode": "Entleerungsmodus",
     "setting.child_lock": "Kindersicherung",
-    "diagnostic.switch_aria": "{name}: {action}",
     "diagnostic.raw_state": "Rohzustand",
     "diagnostic.last_changed": "Geändert",
-    "action.turn_on": "einschalten",
-    "action.turn_off": "ausschalten",
     "config.warning.duplicate_program": "Das doppelte Programm „{value}“ wurde nur einmal übernommen.",
     "config.warning.duplicate_section": "Der doppelte Abschnitt „{value}“ wurde nur einmal übernommen.",
     "maintenance.remaining": "Verbleibend",
-    "maintenance.alert_summary": "{count} Wartungshinweise",
-    "maintenance.most_urgent": "Am dringendsten: {name} · {value}",
+    "maintenance.due_soon": "{name} bald fällig",
+    "maintenance.due": "{name} fällig",
+    "maintenance.is_overdue": "{name} überfällig",
+    "maintenance.alert_summary": "{count} Wartungs\u00adhinweise",
+    "maintenance.most_urgent": "Am dringendsten: {name}, {value}",
+    "maintenance.overdue": "überfällig",
+    "maintenance.hours": "{value} Betriebs\u00adstunden",
+    "maintenance.hour": "1 Betriebs\u00adstunde",
+    "maintenance.under_one_hour": "weniger als 1 Betriebs\u00adstunde",
+    "maintenance.next": "{name}, {value}",
     "common.unknown": "Unbekannt",
     "common.unavailable": "Nicht verfügbar",
-    "common.warning": "Warnung",
     "common.critical": "Kritisch",
   },
   en: {
@@ -124,6 +142,8 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "state.paused": "Paused",
     "state.returning": "Returning to dock",
     "state.unknown": "Status unknown",
+    "state.unknown_raw": "Status unknown ({state})",
+    "state.error_detail": "Error: {detail}",
     "task.vacuum": "Vacuuming",
     "task.mop": "Mopping",
     "task.combo": "Vacuuming and mopping",
@@ -135,7 +155,10 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "action.return": "Return to dock",
     "action.locate": "Locate",
     "action.programs": "Choose program",
+    "action.programs_close": "Close programs",
     "action.confirm": "Start",
+    "action.switch_on": "Turn on",
+    "action.switch_off": "Turn off",
     "action.cancel": "Cancel",
     "action.close": "Close",
     "action.details": "Details",
@@ -177,8 +200,14 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "command.failed": "The command could not be performed.",
     "command.sent": "Command sent.",
     "dock.ready": "Dock ready",
-    "dock.details": "Dock details",
-    "dock.drying": "Mop is drying",
+    "dock.status_ready": "Ready",
+    "dock.status_tanks_ok": "Ready · Tanks OK",
+    "dock.clean_water_tank": "Clean water",
+    "dock.dirty_water_tank": "Dirty water",
+    "dock.cleaning_solution": "Detergent",
+    "dock.drying": "Mop drying",
+    "dock.mop_drying": "Mop drying",
+    "dock.remaining": "{value} left",
     "dock.error": "Dock error",
     "dock.unknown": "Check status",
     "dock.unavailable": "Dock unavailable",
@@ -188,6 +217,7 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "binary.check": "Check",
     "binary.installed": "Installed",
     "binary.missing": "Missing",
+    "alert.since": "since {time}",
     "alert.robot_unavailable": "Robot unavailable",
     "alert.robot_offline": "Robot offline",
     "alert.vacuum_error": "Robot error",
@@ -202,25 +232,39 @@ const translations: Record<"de" | "en", Record<string, string>> = {
     "setting.volume": "Volume",
     "setting.emptying_mode": "Emptying mode",
     "setting.child_lock": "Child lock",
-    "diagnostic.switch_aria": "{name}: {action}",
     "diagnostic.raw_state": "Raw state",
     "diagnostic.last_changed": "Changed",
-    "action.turn_on": "turn on",
-    "action.turn_off": "turn off",
     "config.warning.duplicate_program": "The duplicate program “{value}” was included only once.",
     "config.warning.duplicate_section": "The duplicate section “{value}” was included only once.",
     "maintenance.remaining": "Remaining",
+    "maintenance.due_soon": "{name} due soon",
+    "maintenance.due": "{name} due",
+    "maintenance.is_overdue": "{name} overdue",
     "maintenance.alert_summary": "{count} maintenance notices",
-    "maintenance.most_urgent": "Most urgent: {name} · {value}",
+    "maintenance.most_urgent": "Most urgent: {name}, {value}",
+    "maintenance.overdue": "overdue",
+    "maintenance.hours": "{value} operating hours",
+    "maintenance.hour": "1 operating hour",
+    "maintenance.under_one_hour": "less than 1 operating hour",
+    "maintenance.next": "{name}, {value}",
     "common.unknown": "Unknown",
     "common.unavailable": "Unavailable",
-    "common.warning": "Warning",
     "common.critical": "Critical",
   },
 };
 
-export function languageOf(hass?: HomeAssistant): "de" | "en" {
-  const requested = hass?.locale?.language ?? hass?.language ?? "en";
+/**
+ * Home Assistant calls `setConfig` before it assigns `hass`. The frontend
+ * mirrors the profile language on `<html lang>`, so messages that are created
+ * that early still follow the user's language.
+ */
+export function languageOf(hass?: HomeAssistant): SupportedLanguage {
+  const requested =
+    hass?.locale?.language ||
+    hass?.language ||
+    globalThis.document?.documentElement.lang ||
+    globalThis.navigator?.language ||
+    "en";
   return requested.toLowerCase().startsWith("de") ? "de" : "en";
 }
 

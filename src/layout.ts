@@ -1,7 +1,7 @@
 import type { NormalizedVacuumCardConfig, OverviewItem } from "./types";
 
 export interface LayoutProfile {
-  rows: number;
+  rows: number | "auto";
   columns: number;
   min_rows: number;
   min_columns: number;
@@ -34,36 +34,14 @@ function hasVisibleSection(
   return true;
 }
 
-function additionalControlRows(config: NormalizedVacuumCardConfig): number {
-  if (!hasVisibleSection(config, "controls")) return 0;
-  const visibleControls = [
-    config.controls.start_pause,
-    config.controls.stop,
-    config.controls.return_home,
-    config.controls.locate,
-  ].filter((setting) => setting !== false).length;
-
-  const controlsPerRow = 4;
-  // The baseline already includes the first responsive row.
-  return Math.max(0, Math.ceil(visibleControls / controlsPerRow) - 1);
-}
-
-function additionalOverviewRows(config: NormalizedVacuumCardConfig): number {
-  if (!hasVisibleSection(config, "activity")) return 0;
-  const configuredItems = config.overview.items.filter(
+function configuredOverviewItems(
+  config: NormalizedVacuumCardConfig,
+): Exclude<OverviewItem, "battery">[] {
+  if (!hasVisibleSection(config, "activity")) return [];
+  return config.overview.items.filter(
     (item): item is Exclude<OverviewItem, "battery"> =>
       item !== "battery" && Boolean(config.entities[item]),
   );
-  return Math.ceil(new Set(configuredItems).size / 3);
-}
-
-function additionalProgramRows(config: NormalizedVacuumCardConfig): number {
-  if (!hasVisibleSection(config, "programs")) return 0;
-  const visiblePrograms = config.programs.items.filter(
-    (program) => !program.hidden,
-  ).length;
-  const programsPerRow = config.density === "compact" ? 3 : 2;
-  return Math.ceil(visiblePrograms / programsPerRow);
 }
 
 function visibleProgramCount(config: NormalizedVacuumCardConfig): number {
@@ -71,110 +49,192 @@ function visibleProgramCount(config: NormalizedVacuumCardConfig): number {
   return config.programs.items.filter((program) => !program.hidden).length;
 }
 
-function configuredOverviewCount(config: NormalizedVacuumCardConfig): number {
-  if (!hasVisibleSection(config, "activity")) return 0;
-  return config.overview.items.filter(
-    (item) => item !== "battery" && Boolean(config.entities[item]),
-  ).length;
+function hasVisibleControls(config: NormalizedVacuumCardConfig): boolean {
+  return hasVisibleSection(config, "controls") && [
+    config.controls.start_pause,
+    config.controls.stop,
+    config.controls.return_home,
+    config.controls.locate,
+  ].some((setting) => setting !== false);
 }
 
-function expandedContentRows(itemCount: number): number {
-  return Math.ceil(itemCount / 3);
+interface OptionalSection {
+  /** Height in px without any interaction. */
+  height: number;
+  expanded: boolean;
 }
 
-function configuredDockRows(config: NormalizedVacuumCardConfig): number {
-  if (!hasVisibleSection(config, "dock")) return 0;
-  if (config.dock.display === "hidden" && config.view !== "dock") return 0;
-  const entityCount = Object.values(config.dock.entities).filter(Boolean).length;
-  if (entityCount === 0) return 0;
+/** Sections whose height depends on user interaction or on live state. */
+function optionalSections(config: NormalizedVacuumCardConfig): OptionalSection[] {
+  const sections: OptionalSection[] = [];
+  const add = (count: number, expanded: boolean) => {
+    if (count === 0) return;
+    sections.push({ height: OPTIONAL_SUMMARY + (expanded ? count * OPTIONAL_ITEM : 0), expanded });
+  };
 
-  const expanded = config.dock.display === "expanded" || config.view === "dock";
-  return 1 + (expanded ? expandedContentRows(entityCount) : 0);
-}
-
-function configuredDetailsRows(config: NormalizedVacuumCardConfig): number {
-  if (!hasVisibleSection(config, "details")) return 0;
-  const entityCount = [
-    config.entities.last_start,
-    config.entities.last_end,
-    config.entities.vacuum_mode,
-    config.entities.mop_mode,
-    config.entities.mop_intensity,
-    config.entities.volume,
-  ].filter(Boolean).length;
-  if (entityCount === 0) return 0;
-
-  return 1 + (config.density === "detailed" ? expandedContentRows(entityCount) : 0);
-}
-
-function configuredMaintenanceRows(config: NormalizedVacuumCardConfig): number {
-  if (!hasVisibleSection(config, "maintenance")) return 0;
-  if (config.maintenance.display === "hidden") return 0;
-  const items = config.view === "dock"
-    ? config.maintenance.items.filter((item) => item.kind?.startsWith("dock"))
-    : config.maintenance.items;
-  if (items.length === 0) return 0;
-
-  return 1 + (
-    config.maintenance.display === "expanded"
-      ? expandedContentRows(items.length)
-      : 0
-  );
-}
-
-function configuredMapRows(config: NormalizedVacuumCardConfig): number {
-  return hasVisibleSection(config, "map") && Boolean(config.entities.map) ? 1 : 0;
-}
-
-function configuredDiagnosticsRows(config: NormalizedVacuumCardConfig): number {
-  if (!hasVisibleSection(config, "diagnostics")) return 0;
-  if (config.diagnostics.display === "hidden" || config.diagnostics.items.length === 0) {
-    return 0;
+  if (
+    hasVisibleSection(config, "dock") &&
+    (config.dock.display !== "hidden" || config.view === "dock")
+  ) {
+    const { clean_water_tank, dirty_water_tank, cleaning_solution, ...other } = config.dock.entities;
+    const tanks = [clean_water_tank, dirty_water_tank, cleaning_solution].some(Boolean);
+    // The remaining drying time is part of the drying row.
+    const rows = [other.error, other.mop_drying, other.emptying_mode, other.child_lock]
+      .filter(Boolean).length;
+    if (tanks || Object.values(other).some(Boolean)) {
+      const expanded = config.dock.display === "expanded" || config.view === "dock";
+      sections.push({
+        height: (config.view === "dock" ? 0 : DOCK_SUMMARY) +
+          (expanded ? (tanks ? DOCK_TANKS : 0) + rows * OPTIONAL_ITEM : 0),
+        expanded,
+      });
+    }
   }
-
-  return 1 + (
-    config.diagnostics.display === "expanded"
-      ? expandedContentRows(config.diagnostics.items.length)
-      : 0
-  );
+  if (hasVisibleSection(config, "details")) {
+    add(
+      [
+        config.entities.last_start,
+        config.entities.last_end,
+        config.entities.vacuum_mode,
+        config.entities.mop_mode,
+        config.entities.mop_intensity,
+        config.entities.volume,
+      ].filter(Boolean).length,
+      config.density === "detailed",
+    );
+  }
+  if (hasVisibleSection(config, "maintenance") && config.maintenance.display !== "hidden") {
+    const items = config.view === "dock"
+      ? config.maintenance.items.filter((item) => item.kind?.startsWith("dock"))
+      : config.maintenance.items;
+    add(items.length, config.maintenance.display === "expanded");
+  }
+  if (hasVisibleSection(config, "map")) {
+    add(config.entities.map ? 1 : 0, false);
+  }
+  if (hasVisibleSection(config, "diagnostics") && config.diagnostics.display !== "hidden") {
+    add(config.diagnostics.items.length, config.diagnostics.display === "expanded");
+  }
+  return sections;
 }
 
-function configuredOptionalSectionRows(config: NormalizedVacuumCardConfig): number {
-  return configuredDockRows(config) +
-    configuredDetailsRows(config) +
-    configuredMaintenanceRows(config) +
-    configuredMapRows(config) +
-    configuredDiagnosticsRows(config);
+// Home Assistant's Sections grid: 56 px rows with an 8 px gap.
+const GRID_ROW = 64;
+const GRID_GAP = 8;
+
+// Heights in px as defined in styles.ts. In the compact presentation every
+// content row including its gap is exactly one grid row high.
+const COMPACT = {
+  frame: 22, header: 44, gap: 6, controls: 44, progress: 58, metrics: 58, progressAndMetrics: 58,
+  programRow: 58, programsPerRow: 3, programGap: 6, programHeading: 0,
+};
+const REGULAR = {
+  frame: 34, header: 44, gap: 16, controls: 48, progress: 24, metrics: 44, progressAndMetrics: 80,
+  programRow: 48, programsPerRow: 2, programGap: 8, programHeading: 28,
+};
+// Optional sections are plain list rows below one shared divider.
+const ROWS_DIVIDER = 9;
+const OPTIONAL_SUMMARY = 44;
+const OPTIONAL_ITEM = 48;
+// The dock has an area of its own with the tanks side by side.
+const DOCK_SUMMARY = 68;
+const DOCK_TANKS = 112;
+
+/**
+ * Whether a compact card can shrink to a single grid row: status, one main
+ * action and progress fit there, additional content does not.
+ */
+export function supportsSingleRow(config: NormalizedVacuumCardConfig): boolean {
+  return config.density === "compact" &&
+    config.view !== "dock" &&
+    visibleProgramCount(config) === 0 &&
+    configuredOverviewItems(config).every((item) => item === "progress") &&
+    optionalSections(config).length === 0 &&
+    config.configurationWarnings.length === 0;
+}
+
+/** True when the user resized a suitable compact card to one grid row. */
+export function usesSingleRow(config: NormalizedVacuumCardConfig): boolean {
+  return config.grid_options?.rows === 1 && supportsSingleRow(config);
 }
 
 /**
- * Computes deterministic Home Assistant grid dimensions from configuration
- * alone. Live entity states deliberately cannot make the card resize itself.
+ * Estimates the natural card height in px from the configuration alone. Live
+ * entity states deliberately cannot change the result.
+ */
+export function estimateCardHeight(config: NormalizedVacuumCardConfig): number {
+  const size = config.density === "compact" ? COMPACT : REGULAR;
+  const blocks: number[] = [size.header];
+
+  const overview = configuredOverviewItems(config);
+  if (overview.length > 0) {
+    const progress = overview.includes("progress");
+    blocks.push(
+      !progress
+        ? size.metrics
+        : overview.length === 1
+          ? size.progress
+          : size.progressAndMetrics,
+    );
+  }
+  if (hasVisibleControls(config)) blocks.push(size.controls);
+  const programRows = Math.ceil(visibleProgramCount(config) / size.programsPerRow);
+  if (programRows > 0) {
+    blocks.push(
+      size.programHeading + programRows * size.programRow + (programRows - 1) * size.programGap,
+    );
+  }
+  const sections = optionalSections(config);
+  if (sections.length > 0) {
+    blocks.push(sections.reduce(
+      (sum, section) => sum + section.height,
+      ROWS_DIVIDER,
+    ));
+  }
+
+  return size.frame +
+    blocks.reduce((sum, block) => sum + block, 0) +
+    (blocks.length - 1) * size.gap;
+}
+
+/**
+ * Computes the Home Assistant grid options from the configuration alone.
+ *
+ * A numeric row count gives the card a fixed height, so content that appears
+ * later (notices, opened sections) would overlap the cards below. Only compact
+ * cards without such content are fixed, which keeps them aligned with
+ * neighbouring tiles. Every other card lets the grid follow its content.
  */
 export function computeLayoutProfile(
   config: NormalizedVacuumCardConfig,
 ): LayoutProfile {
-  const contentRows = additionalControlRows(config) +
-    additionalOverviewRows(config) +
-    additionalProgramRows(config) +
-    configuredOptionalSectionRows(config);
   const compact = config.density === "compact";
-  const rows = (compact ? 2 : 6) + contentRows;
+  const sections = optionalSections(config);
+  const minRows = Math.max(
+    2,
+    Math.ceil((estimateCardHeight(config) + GRID_GAP) / GRID_ROW),
+  );
+  const fixedHeight = compact &&
+    sections.length === 0 &&
+    config.configurationWarnings.length === 0;
+  const hasExpandedSection = sections.some((section) => section.expanded);
   const minColumns = compact
     ? 6
     : config.density === "detailed"
       ? 12
       : config.density === "comfortable" ||
           visibleProgramCount(config) >= 2 ||
-          configuredOverviewCount(config) >= 2 ||
-          configuredOptionalSectionRows(config) >= 2
+          configuredOverviewItems(config).length >= 2 ||
+          sections.length >= 2 ||
+          hasExpandedSection
         ? 9
         : 6;
 
   return {
-    rows,
+    rows: fixedHeight ? minRows : "auto",
     columns: compact ? 6 : 12,
-    min_rows: rows,
+    // The user may shrink a simple compact card to one row (see usesSingleRow).
+    min_rows: supportsSingleRow(config) ? 1 : minRows,
     min_columns: minColumns,
   };
 }

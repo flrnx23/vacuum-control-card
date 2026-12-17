@@ -8,6 +8,8 @@ import {
   mapTaskKind,
   parseFiniteNumber,
   parsePercentage,
+  maintenanceLimits,
+  maintenanceValue,
 } from "../src/state";
 import type {
   HassEntity,
@@ -180,6 +182,47 @@ describe("buildViewModel", () => {
 
     expect(viewModel.battery).toBe(46.5);
     expect(viewModel.progress).toBe(100);
+  });
+
+  it("finds the battery sensor of the same device without configuration", () => {
+    const states = [
+      entity("vacuum.robot", "idle"),
+      entity("sensor.robot_battery", "71", { device_class: "battery" }),
+      entity("sensor.robot_area", "12"),
+      entity("sensor.phone_battery", "15", { device_class: "battery" }),
+    ];
+    const snapshot = {
+      ...hass(...states),
+      entities: {
+        "vacuum.robot": { entity_id: "vacuum.robot", device_id: "robot" },
+        "sensor.robot_area": { entity_id: "sensor.robot_area", device_id: "robot" },
+        "sensor.robot_battery": { entity_id: "sensor.robot_battery", device_id: "robot" },
+        "sensor.phone_battery": { entity_id: "sensor.phone_battery", device_id: "phone" },
+      },
+    };
+
+    expect(buildViewModel(snapshot, {
+      type: "custom:vacuum-control-card",
+      entity: "vacuum.robot",
+    }).battery).toBe(71);
+  });
+
+  it("never guesses a battery when the vacuum has no device", () => {
+    const snapshot = {
+      ...hass(
+        entity("vacuum.robot", "idle"),
+        entity("sensor.phone_battery", "15", { device_class: "battery" }),
+      ),
+      entities: {
+        "vacuum.robot": { entity_id: "vacuum.robot" },
+        "sensor.phone_battery": { entity_id: "sensor.phone_battery" },
+      },
+    };
+
+    expect(buildViewModel(snapshot, {
+      type: "custom:vacuum-control-card",
+      entity: "vacuum.robot",
+    }).battery).toBeUndefined();
   });
 
   it("falls back to the primary battery attribute when the configured sensor is invalid", () => {
@@ -418,5 +461,76 @@ describe("buildViewModel", () => {
         "maintenance:sensor.filter_remaining",
       ]),
     );
+  });
+
+  it("applies user-selected severities to direct and per-item maintenance notices", () => {
+    const config: VacuumCardConfig = {
+      ...minimalConfig,
+      entities: { water_shortage: "binary_sensor.water_shortage" },
+      alerts: {
+        severities: {
+          water_shortage: "info",
+          maintenance_critical: "warning",
+        },
+      },
+      maintenance: {
+        items: [
+          {
+            entity: "sensor.filter_remaining",
+            warning_below: 14,
+            critical_below: 3,
+            critical_severity: "info",
+          },
+        ],
+      },
+    };
+    const viewModel = buildViewModel(
+      hass(
+        entity("vacuum.robot", "idle"),
+        entity("binary_sensor.water_shortage", "on"),
+        entity("sensor.filter_remaining", "2"),
+      ),
+      config,
+    );
+
+    expect(viewModel.alerts).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: "water_shortage", severity: "info" }),
+      expect.objectContaining({
+        key: "maintenance:sensor.filter_remaining",
+        severity: "info",
+      }),
+    ]));
+  });
+});
+
+describe("maintenance limits", () => {
+  const counter = (state: string, unit: string) => {
+    const sensor = entity("sensor.filter_remaining", state);
+    return { ...sensor, attributes: { ...sensor.attributes, unit_of_measurement: unit } };
+  };
+
+  it.each([
+    ["36000", "s", 10],
+    ["600", "min", 10],
+    ["10", "h", 10],
+    ["0.5", "d", 12],
+    ["40", "%", 40],
+  ])("reads %s %s in the unit of the limits", (state, unit, expected) => {
+    expect(maintenanceValue(counter(state, unit), undefined)).toBeCloseTo(expected);
+    expect(maintenanceValue(counter(state, unit), { time_unit: "sensor" })).toBe(Number(state));
+  });
+
+  it("ignores counters without a reading", () => {
+    expect(maintenanceValue(counter("unknown", "h"), undefined)).toBeUndefined();
+    expect(maintenanceValue(undefined, undefined)).toBeUndefined();
+  });
+
+  it("keeps both limits in order if only one is configured", () => {
+    const item = { entity: "sensor.filter_remaining" };
+    expect(maintenanceLimits(item, undefined)).toEqual({ warning: 20, critical: 5 });
+    expect(maintenanceLimits({ ...item, warning_below: 3 }, undefined))
+      .toEqual({ warning: 3, critical: 3 });
+    expect(maintenanceLimits({ ...item, critical_below: 30 }, undefined))
+      .toEqual({ warning: 30, critical: 30 });
   });
 });

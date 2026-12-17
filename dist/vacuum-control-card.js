@@ -57,11 +57,11 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
 	return a(t);
-})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: ee, getPrototypeOf: te } = Object, p = globalThis, m = p.trustedTypes, h = m ? m.emptyScript : "", ne = p.reactiveElementPolyfillSupport, re = (e, t) => e, ie = {
+})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: ee, getPrototypeOf: te } = Object, p = globalThis, ne = p.trustedTypes, m = ne ? ne.emptyScript : "", re = p.reactiveElementPolyfillSupport, ie = (e, t) => e, ae = {
 	toAttribute(e, t) {
 		switch (t) {
 			case Boolean:
-				e = e ? h : null;
+				e = e ? m : null;
 				break;
 			case Object:
 			case Array: e = e == null ? e : JSON.stringify(e);
@@ -86,23 +86,23 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, ae = (e, t) => !l(e, t), oe = {
+}, oe = (e, t) => !l(e, t), se = {
 	attribute: !0,
 	type: String,
-	converter: ie,
+	converter: ae,
 	reflect: !1,
 	useDefault: !1,
-	hasChanged: ae
+	hasChanged: oe
 };
 Symbol.metadata ??= Symbol("metadata"), p.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var g = class extends HTMLElement {
+var h = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = oe) {
+	static createProperty(e, t = se) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -128,16 +128,16 @@ var g = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? oe;
+		return this.elementProperties.get(e) ?? se;
 	}
 	static _$Ei() {
-		if (this.hasOwnProperty(re("elementProperties"))) return;
+		if (this.hasOwnProperty(ie("elementProperties"))) return;
 		let e = te(this);
 		e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
 	}
 	static finalize() {
-		if (this.hasOwnProperty(re("finalized"))) return;
-		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(re("properties"))) {
+		if (this.hasOwnProperty(ie("finalized"))) return;
+		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(ie("properties"))) {
 			let e = this.properties, t = [...f(e), ...ee(e)];
 			for (let n of t) this.createProperty(n, e[n]);
 		}
@@ -199,14 +199,14 @@ var g = class extends HTMLElement {
 	_$ET(e, t) {
 		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
 		if (r !== void 0 && !0 === n.reflect) {
-			let i = (n.converter?.toAttribute === void 0 ? ie : n.converter).toAttribute(t, n.type);
+			let i = (n.converter?.toAttribute === void 0 ? ae : n.converter).toAttribute(t, n.type);
 			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
 		}
 	}
 	_$AK(e, t) {
 		let n = this.constructor, r = n._$Eh.get(e);
 		if (r !== void 0 && this._$Em !== r) {
-			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? ie : e.converter;
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? ae : e.converter;
 			this._$Em = r;
 			let a = i.fromAttribute(t, e.type);
 			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
@@ -215,7 +215,7 @@ var g = class extends HTMLElement {
 	requestUpdate(e, t, n, r = !1, i) {
 		if (e !== void 0) {
 			let a = this.constructor;
-			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? ae)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? oe)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
 			this.C(e, t, n);
 		}
 		!1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -279,89 +279,89 @@ var g = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-g.elementStyles = [], g.shadowRootOptions = { mode: "open" }, g[re("elementProperties")] = /* @__PURE__ */ new Map(), g[re("finalized")] = /* @__PURE__ */ new Map(), ne?.({ ReactiveElement: g }), (p.reactiveElementVersions ??= []).push("2.1.2");
+h.elementStyles = [], h.shadowRootOptions = { mode: "open" }, h[ie("elementProperties")] = /* @__PURE__ */ new Map(), h[ie("finalized")] = /* @__PURE__ */ new Map(), re?.({ ReactiveElement: h }), (p.reactiveElementVersions ??= []).push("2.1.2");
 //#endregion
 //#region node_modules/lit-html/lit-html.js
-var se = globalThis, ce = (e) => e, le = se.trustedTypes, ue = le ? le.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, de = "$lit$", _ = `lit$${Math.random().toFixed(9).slice(2)}$`, fe = "?" + _, pe = `<${fe}>`, v = document, y = () => v.createComment(""), b = (e) => e === null || typeof e != "object" && typeof e != "function", me = Array.isArray, he = (e) => me(e) || typeof e?.[Symbol.iterator] == "function", ge = "[ 	\n\f\r]", x = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, _e = /-->/g, ve = />/g, S = RegExp(`>|${ge}(?:([^\\s"'>=/]+)(${ge}*=${ge}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), ye = /'/g, be = /"/g, xe = /^(?:script|style|textarea|title)$/i, C = ((e) => (t, ...n) => ({
+var ce = globalThis, le = (e) => e, ue = ce.trustedTypes, de = ue ? ue.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, fe = "$lit$", g = `lit$${Math.random().toFixed(9).slice(2)}$`, pe = "?" + g, me = `<${pe}>`, _ = document, he = () => _.createComment(""), ge = (e) => e === null || typeof e != "object" && typeof e != "function", _e = Array.isArray, ve = (e) => _e(e) || typeof e?.[Symbol.iterator] == "function", ye = "[ 	\n\f\r]", be = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, xe = /-->/g, Se = />/g, v = RegExp(`>|${ye}(?:([^\\s"'>=/]+)(${ye}*=${ye}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), Ce = /'/g, we = /"/g, Te = /^(?:script|style|textarea|title)$/i, y = ((e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}))(1), w = Symbol.for("lit-noChange"), T = Symbol.for("lit-nothing"), Se = /* @__PURE__ */ new WeakMap(), E = v.createTreeWalker(v, 129);
-function Ce(e, t) {
-	if (!me(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return ue === void 0 ? t : ue.createHTML(t);
+}))(1), b = Symbol.for("lit-noChange"), x = Symbol.for("lit-nothing"), Ee = /* @__PURE__ */ new WeakMap(), S = _.createTreeWalker(_, 129);
+function De(e, t) {
+	if (!_e(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return de === void 0 ? t : de.createHTML(t);
 }
-var we = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = x;
+var Oe = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = be;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === x ? c[1] === "!--" ? o = _e : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = S) : (xe.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = S) : o = ve : o === S ? c[0] === ">" ? (o = i ?? x, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? S : c[3] === "\"" ? be : ye) : o === be || o === ye ? o = S : o === _e || o === ve ? o = x : (o = S, i = void 0);
-		let d = o === S && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === x ? n + pe : l >= 0 ? (r.push(s), n.slice(0, l) + de + n.slice(l) + _ + d) : n + _ + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === be ? c[1] === "!--" ? o = xe : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = v) : (Te.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = v) : o = Se : o === v ? c[0] === ">" ? (o = i ?? be, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? v : c[3] === "\"" ? we : Ce) : o === we || o === Ce ? o = v : o === xe || o === Se ? o = be : (o = v, i = void 0);
+		let d = o === v && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === be ? n + me : l >= 0 ? (r.push(s), n.slice(0, l) + fe + n.slice(l) + g + d) : n + g + (l === -2 ? t : d);
 	}
-	return [Ce(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, Te = class e {
+	return [De(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, ke = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = we(t, n);
-		if (this.el = e.createElement(l, r), E.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = Oe(t, n);
+		if (this.el = e.createElement(l, r), S.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = E.nextNode()) !== null && c.length < s;) {
+		for (; (i = S.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(de)) {
-					let t = u[o++], n = i.getAttribute(e).split(_), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(fe)) {
+					let t = u[o++], n = i.getAttribute(e).split(g), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? ke : r[1] === "?" ? Ae : r[1] === "@" ? je : Oe
+						ctor: r[1] === "." ? Ne : r[1] === "?" ? Pe : r[1] === "@" ? Fe : Me
 					}), i.removeAttribute(e);
-				} else e.startsWith(_) && (c.push({
+				} else e.startsWith(g) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (xe.test(i.tagName)) {
-					let e = i.textContent.split(_), t = e.length - 1;
+				if (Te.test(i.tagName)) {
+					let e = i.textContent.split(g), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = le ? le.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], y()), E.nextNode(), c.push({
+						i.textContent = ue ? ue.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], he()), S.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], y());
+						i.append(e[t], he());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === fe) c.push({
+				if (i.data === pe) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(_, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(g, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += _.length - 1;
+					}), e += g.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = v.createElement("template");
+		let n = _.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
-function D(e, t, n = e, r) {
-	if (t === w) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = b(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = D(e, i._$AS(e, t.values), i, r)), t;
+function C(e, t, n = e, r) {
+	if (t === b) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = ge(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = C(e, i._$AS(e, t.values), i, r)), t;
 }
-var Ee = class {
+var Ae = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -372,28 +372,28 @@ var Ee = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? v).importNode(t, !0);
-		E.currentNode = r;
-		let i = E.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? _).importNode(t, !0);
+		S.currentNode = r;
+		let i = S.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new De(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new Me(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new je(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new Ie(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = E.nextNode(), a++);
+			a !== s?.index && (i = S.nextNode(), a++);
 		}
-		return E.currentNode = v, r;
+		return S.currentNode = _, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, De = class e {
+}, je = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = T, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = x, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -406,7 +406,7 @@ var Ee = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = D(this, e, t), b(e) ? e === T || e == null || e === "" ? (this._$AH !== T && this._$AR(), this._$AH = T) : e !== this._$AH && e !== w && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? he(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = C(this, e, t), ge(e) ? e === x || e == null || e === "" ? (this._$AH !== x && this._$AR(), this._$AH = x) : e !== this._$AH && e !== b && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ve(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -415,36 +415,36 @@ var Ee = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== T && b(this._$AH) ? this._$AA.nextSibling.data = e : this.T(v.createTextNode(e)), this._$AH = e;
+		this._$AH !== x && ge(this._$AH) ? this._$AA.nextSibling.data = e : this.T(_.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = Te.createElement(Ce(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = ke.createElement(De(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new Ee(r, this), n = e.u(this.options);
+			let e = new Ae(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = Se.get(e.strings);
-		return t === void 0 && Se.set(e.strings, t = new Te(e)), t;
+		let t = Ee.get(e.strings);
+		return t === void 0 && Ee.set(e.strings, t = new ke(e)), t;
 	}
 	k(t) {
-		me(this._$AH) || (this._$AH = [], this._$AR());
+		_e(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(y()), this.O(y()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(he()), this.O(he()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = ce(e).nextSibling;
-			ce(e).remove(), e = t;
+			let t = le(e).nextSibling;
+			le(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, Oe = class {
+}, Me = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -452,47 +452,47 @@ var Ee = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = T, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = T;
+		this.type = 1, this._$AH = x, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = x;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = D(this, e, t, 0), a = !b(e) || e !== this._$AH && e !== w, a && (this._$AH = e);
+		if (i === void 0) e = C(this, e, t, 0), a = !ge(e) || e !== this._$AH && e !== b, a && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) s = D(this, r[n + o], t, o), s === w && (s = this._$AH[o]), a ||= !b(s) || s !== this._$AH[o], s === T ? e = T : e !== T && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) s = C(this, r[n + o], t, o), s === b && (s = this._$AH[o]), a ||= !ge(s) || s !== this._$AH[o], s === x ? e = x : e !== x && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === T ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === x ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, ke = class extends Oe {
+}, Ne = class extends Me {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === T ? void 0 : e;
+		this.element[this.name] = e === x ? void 0 : e;
 	}
-}, Ae = class extends Oe {
+}, Pe = class extends Me {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== T);
+		this.element.toggleAttribute(this.name, !!e && e !== x);
 	}
-}, je = class extends Oe {
+}, Fe = class extends Me {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = D(this, e, t, 0) ?? T) === w) return;
-		let n = this._$AH, r = e === T && n !== T || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== T && (n === T || r);
+		if ((e = C(this, e, t, 0) ?? x) === b) return;
+		let n = this._$AH, r = e === x && n !== x || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== x && (n === x || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, Me = class {
+}, Ie = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -500,33 +500,33 @@ var Ee = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		D(this, e);
+		C(this, e);
 	}
-}, Ne = {
-	M: de,
-	P: _,
-	A: fe,
+}, Le = {
+	M: fe,
+	P: g,
+	A: pe,
 	C: 1,
-	L: we,
-	R: Ee,
-	D: he,
-	V: D,
-	I: De,
-	H: Oe,
-	N: Ae,
-	U: je,
-	B: ke,
-	F: Me
-}, Pe = se.litHtmlPolyfillSupport;
-Pe?.(Te, De), (se.litHtmlVersions ??= []).push("3.3.3");
-var Fe = (e, t, n) => {
+	L: Oe,
+	R: Ae,
+	D: ve,
+	V: C,
+	I: je,
+	H: Me,
+	N: Pe,
+	U: Fe,
+	B: Ne,
+	F: Ie
+}, Re = ce.litHtmlPolyfillSupport;
+Re?.(ke, je), (ce.litHtmlVersions ??= []).push("3.3.3");
+var ze = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new De(t.insertBefore(y(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new je(t.insertBefore(he(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, Ie = globalThis, O = class extends g {
+}, Be = globalThis, w = class extends h {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -536,7 +536,7 @@ var Fe = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Fe(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ze(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -545,45 +545,786 @@ var Fe = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return w;
+		return b;
 	}
 };
-O._$litElement$ = !0, O.finalized = !0, Ie.litElementHydrateSupport?.({ LitElement: O });
-var Le = Ie.litElementPolyfillSupport;
-Le?.({ LitElement: O }), (Ie.litElementVersions ??= []).push("4.2.2");
+w._$litElement$ = !0, w.finalized = !0, Be.litElementHydrateSupport?.({ LitElement: w });
+var Ve = Be.litElementPolyfillSupport;
+Ve?.({ LitElement: w }), (Be.litElementVersions ??= []).push("4.2.2");
+//#endregion
+//#region src/localize.ts
+var He = {
+	de: {
+		"card.default_name": "Saugroboter",
+		"card.default_dock_name": "Saugroboter-Station",
+		"card.dock_name": "{name} – Station",
+		"state.unavailable": "Nicht verfügbar",
+		"state.offline": "Offline",
+		"state.error": "Fehler",
+		"state.idle": "Bereit",
+		"state.docked": "An der Station",
+		"state.charging": "Lädt",
+		"state.charged": "Voll geladen",
+		"state.cleaning": "Reinigt",
+		"state.paused": "Pausiert",
+		"state.returning": "Fährt zur Station",
+		"state.unknown": "Status unbekannt",
+		"state.unknown_raw": "Status unbekannt ({state})",
+		"state.error_detail": "Fehler: {detail}",
+		"task.vacuum": "Saugt",
+		"task.mop": "Wischt",
+		"task.combo": "Saugt und wischt",
+		"task.unknown": "Reinigt",
+		"action.start": "Starten",
+		"action.pause": "Pause",
+		"action.resume": "Fortsetzen",
+		"action.stop": "Stoppen",
+		"action.return": "Zur Station",
+		"action.locate": "Orten",
+		"action.programs": "Programm wählen",
+		"action.programs_close": "Programme schließen",
+		"action.confirm": "Starten",
+		"action.switch_on": "Einschalten",
+		"action.switch_off": "Ausschalten",
+		"action.cancel": "Abbrechen",
+		"action.close": "Schließen",
+		"action.details": "Details",
+		"action.more_info": "Mehr Informationen",
+		"section.activity": "Aktuelle Reinigung",
+		"section.last_cleaning": "Letzte Reinigung",
+		"section.controls": "Steuerung",
+		"section.programs": "Programme",
+		"section.alerts": "Hinweise",
+		"section.dock": "Station",
+		"section.details": "Robotereinstellungen",
+		"section.maintenance": "Wartung",
+		"section.map": "Karte",
+		"section.diagnostics": "Technische Diagnose",
+		"metric.battery": "Batterie",
+		"metric.progress": "Fortschritt",
+		"metric.area": "Fläche",
+		"metric.duration": "Dauer",
+		"metric.last_start": "Letzter Beginn",
+		"metric.last_end": "Letztes Ende",
+		"compact.alert_count": "{count} Hinweise",
+		"compact.dock_active": "Station aktiv",
+		"program.confirm_title": "Programm starten?",
+		"program.confirm_text": "„{name}“ wirklich auf „{robot}“ starten?",
+		"program.sent": "Anfrage für „{name}“ gesendet.",
+		"program.started": "„{name}“ wurde gestartet.",
+		"program.unconfirmed": "Anfrage gesendet, Start von „{name}“ nicht bestätigt.",
+		"program.failed": "„{name}“ konnte nicht gestartet werden.",
+		"program.pending": "Start wird angefordert …",
+		"program.unavailable": "Programm ist nicht verfügbar.",
+		"program.busy": "Während der aktuellen Aktivität kann kein anderes Programm gestartet werden.",
+		"program.requirement_failed": "Voraussetzung „{name}“ ist nicht erfüllt.",
+		"program.no_items": "Keine Programme konfiguriert.",
+		"confirm.stop_title": "Reinigung stoppen?",
+		"confirm.stop_text": "Die aktuelle Reinigung wird beendet und nicht automatisch fortgesetzt.",
+		"confirm.return_title": "Zur Station zurückkehren?",
+		"confirm.return_text": "Die aktuelle Reinigung wird für die Rückfahrt unterbrochen.",
+		"confirm.switch_title": "Schalter ändern?",
+		"command.failed": "Der Befehl konnte nicht ausgeführt werden.",
+		"command.sent": "Befehl wurde gesendet.",
+		"dock.ready": "Station bereit",
+		"dock.status_ready": "Bereit",
+		"dock.status_tanks_ok": "Bereit · Tanks in Ordnung",
+		"dock.clean_water_tank": "Frischwasser",
+		"dock.dirty_water_tank": "Schmutzwasser",
+		"dock.cleaning_solution": "Reiniger",
+		"dock.drying": "Mopp trocknet",
+		"dock.mop_drying": "Mopp-Trocknung",
+		"dock.remaining": "noch {value}",
+		"dock.error": "Stationsfehler",
+		"dock.unknown": "Status prüfen",
+		"dock.unavailable": "Station nicht verfügbar",
+		"dock.on": "Ein",
+		"dock.off": "Aus",
+		"binary.ok": "In Ordnung",
+		"binary.check": "Prüfen",
+		"binary.installed": "Vorhanden",
+		"binary.missing": "Fehlt",
+		"alert.since": "seit {time}",
+		"alert.robot_unavailable": "Roboter nicht verfügbar",
+		"alert.robot_offline": "Roboter offline",
+		"alert.vacuum_error": "Roboterfehler",
+		"alert.dock_error": "Stationsfehler",
+		"alert.water_shortage": "Wasserknappheit",
+		"alert.dock_clean_water_tank": "Frischwassertank prüfen",
+		"alert.dock_dirty_water_tank": "Schmutzwassertank prüfen",
+		"alert.dock_cleaning_solution": "Reinigungsflüssigkeit prüfen",
+		"setting.vacuum_mode": "Reinigungsmodus",
+		"setting.mop_mode": "Wischmodus",
+		"setting.mop_intensity": "Wischintensität",
+		"setting.volume": "Lautstärke",
+		"setting.emptying_mode": "Entleerungsmodus",
+		"setting.child_lock": "Kindersicherung",
+		"diagnostic.raw_state": "Rohzustand",
+		"diagnostic.last_changed": "Geändert",
+		"config.warning.duplicate_program": "Das doppelte Programm „{value}“ wurde nur einmal übernommen.",
+		"config.warning.duplicate_section": "Der doppelte Abschnitt „{value}“ wurde nur einmal übernommen.",
+		"maintenance.remaining": "Verbleibend",
+		"maintenance.due_soon": "{name} bald fällig",
+		"maintenance.due": "{name} fällig",
+		"maintenance.is_overdue": "{name} überfällig",
+		"maintenance.alert_summary": "{count} Wartungs­hinweise",
+		"maintenance.most_urgent": "Am dringendsten: {name}, {value}",
+		"maintenance.overdue": "überfällig",
+		"maintenance.hours": "{value} Betriebs­stunden",
+		"maintenance.hour": "1 Betriebs­stunde",
+		"maintenance.under_one_hour": "weniger als 1 Betriebs­stunde",
+		"maintenance.next": "{name}, {value}",
+		"common.unknown": "Unbekannt",
+		"common.unavailable": "Nicht verfügbar",
+		"common.critical": "Kritisch"
+	},
+	en: {
+		"card.default_name": "Vacuum",
+		"card.default_dock_name": "Vacuum dock",
+		"card.dock_name": "{name} – Dock",
+		"state.unavailable": "Unavailable",
+		"state.offline": "Offline",
+		"state.error": "Error",
+		"state.idle": "Ready",
+		"state.docked": "Docked",
+		"state.charging": "Charging",
+		"state.charged": "Fully charged",
+		"state.cleaning": "Cleaning",
+		"state.paused": "Paused",
+		"state.returning": "Returning to dock",
+		"state.unknown": "Status unknown",
+		"state.unknown_raw": "Status unknown ({state})",
+		"state.error_detail": "Error: {detail}",
+		"task.vacuum": "Vacuuming",
+		"task.mop": "Mopping",
+		"task.combo": "Vacuuming and mopping",
+		"task.unknown": "Cleaning",
+		"action.start": "Start",
+		"action.pause": "Pause",
+		"action.resume": "Resume",
+		"action.stop": "Stop",
+		"action.return": "Return to dock",
+		"action.locate": "Locate",
+		"action.programs": "Choose program",
+		"action.programs_close": "Close programs",
+		"action.confirm": "Start",
+		"action.switch_on": "Turn on",
+		"action.switch_off": "Turn off",
+		"action.cancel": "Cancel",
+		"action.close": "Close",
+		"action.details": "Details",
+		"action.more_info": "More information",
+		"section.activity": "Current cleaning",
+		"section.last_cleaning": "Last cleaning",
+		"section.controls": "Controls",
+		"section.programs": "Programs",
+		"section.alerts": "Notices",
+		"section.dock": "Dock",
+		"section.details": "Robot settings",
+		"section.maintenance": "Maintenance",
+		"section.map": "Map",
+		"section.diagnostics": "Technical diagnostics",
+		"metric.battery": "Battery",
+		"metric.progress": "Progress",
+		"metric.area": "Area",
+		"metric.duration": "Duration",
+		"metric.last_start": "Last start",
+		"metric.last_end": "Last end",
+		"compact.alert_count": "{count} notices",
+		"compact.dock_active": "Dock active",
+		"program.confirm_title": "Start program?",
+		"program.confirm_text": "Start “{name}” on “{robot}” now?",
+		"program.sent": "Request for “{name}” sent.",
+		"program.started": "“{name}” started.",
+		"program.unconfirmed": "Request sent, but start of “{name}” was not confirmed.",
+		"program.failed": "“{name}” could not be started.",
+		"program.pending": "Requesting start …",
+		"program.unavailable": "Program is unavailable.",
+		"program.busy": "Another program cannot be started during the current activity.",
+		"program.requirement_failed": "Requirement “{name}” is not met.",
+		"program.no_items": "No programs configured.",
+		"confirm.stop_title": "Stop cleaning?",
+		"confirm.stop_text": "The current cleaning will end and will not resume automatically.",
+		"confirm.return_title": "Return to dock?",
+		"confirm.return_text": "The current cleaning will be interrupted for the return trip.",
+		"confirm.switch_title": "Change switch?",
+		"command.failed": "The command could not be performed.",
+		"command.sent": "Command sent.",
+		"dock.ready": "Dock ready",
+		"dock.status_ready": "Ready",
+		"dock.status_tanks_ok": "Ready · Tanks OK",
+		"dock.clean_water_tank": "Clean water",
+		"dock.dirty_water_tank": "Dirty water",
+		"dock.cleaning_solution": "Detergent",
+		"dock.drying": "Mop drying",
+		"dock.mop_drying": "Mop drying",
+		"dock.remaining": "{value} left",
+		"dock.error": "Dock error",
+		"dock.unknown": "Check status",
+		"dock.unavailable": "Dock unavailable",
+		"dock.on": "On",
+		"dock.off": "Off",
+		"binary.ok": "OK",
+		"binary.check": "Check",
+		"binary.installed": "Installed",
+		"binary.missing": "Missing",
+		"alert.since": "since {time}",
+		"alert.robot_unavailable": "Robot unavailable",
+		"alert.robot_offline": "Robot offline",
+		"alert.vacuum_error": "Robot error",
+		"alert.dock_error": "Dock error",
+		"alert.water_shortage": "Water shortage",
+		"alert.dock_clean_water_tank": "Check clean-water tank",
+		"alert.dock_dirty_water_tank": "Check dirty-water tank",
+		"alert.dock_cleaning_solution": "Check cleaning solution",
+		"setting.vacuum_mode": "Cleaning mode",
+		"setting.mop_mode": "Mop mode",
+		"setting.mop_intensity": "Mop intensity",
+		"setting.volume": "Volume",
+		"setting.emptying_mode": "Emptying mode",
+		"setting.child_lock": "Child lock",
+		"diagnostic.raw_state": "Raw state",
+		"diagnostic.last_changed": "Changed",
+		"config.warning.duplicate_program": "The duplicate program “{value}” was included only once.",
+		"config.warning.duplicate_section": "The duplicate section “{value}” was included only once.",
+		"maintenance.remaining": "Remaining",
+		"maintenance.due_soon": "{name} due soon",
+		"maintenance.due": "{name} due",
+		"maintenance.is_overdue": "{name} overdue",
+		"maintenance.alert_summary": "{count} maintenance notices",
+		"maintenance.most_urgent": "Most urgent: {name}, {value}",
+		"maintenance.overdue": "overdue",
+		"maintenance.hours": "{value} operating hours",
+		"maintenance.hour": "1 operating hour",
+		"maintenance.under_one_hour": "less than 1 operating hour",
+		"maintenance.next": "{name}, {value}",
+		"common.unknown": "Unknown",
+		"common.unavailable": "Unavailable",
+		"common.critical": "Critical"
+	}
+};
+function Ue(e) {
+	return (e?.locale?.language || e?.language || globalThis.document?.documentElement.lang || globalThis.navigator?.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+}
+function T(e, t, n) {
+	let r = He[Ue(e)][t] ?? He.en[t] ?? t;
+	for (let [e, t] of Object.entries(n ?? {})) r = r.replaceAll(`{${e}}`, String(t));
+	return r;
+}
+function We(e, t) {
+	return T(e, `state.${t}`);
+}
+function Ge(e, t) {
+	return T(e, `task.${t}`);
+}
+//#endregion
+//#region src/ha.ts
+var Ke = {
+	PAUSE: 4,
+	STOP: 8,
+	RETURN_HOME: 16,
+	LOCATE: 512,
+	START: 8192
+};
+function qe(e, t) {
+	if (!e) return !1;
+	let n = Number(e.attributes.supported_features ?? 0);
+	return Number.isFinite(n) && (n & t) !== 0;
+}
+function Je(e, ...t) {
+	return !!(e && t.includes(e.state.toLowerCase()));
+}
+function E(e, t) {
+	if (!t) return "";
+	if (e.formatEntityName) try {
+		return e.formatEntityName(t, { type: "entity" });
+	} catch {}
+	return t.attributes.friendly_name ?? t.entity_id;
+}
+function D(e, t, n) {
+	if (!t) return "";
+	if (e.formatEntityState) try {
+		return n === void 0 ? e.formatEntityState(t) : e.formatEntityState(t, n);
+	} catch {}
+	let r = t.attributes.unit_of_measurement, i = n ?? t.state;
+	return r ? `${i} ${r}` : i;
+}
+function Ye(e, t, n = /* @__PURE__ */ new Date()) {
+	let r = new Date(t ?? "");
+	if (Number.isNaN(r.getTime())) return;
+	let { language: i, time_format: a, time_zone: o } = e.locale ?? {}, s = { ...o === "server" && e.config?.time_zone ? { timeZone: e.config.time_zone } : {} }, c = {
+		...s,
+		hour: "numeric",
+		minute: "2-digit",
+		...a === "12" || a === "24" ? { hourCycle: a === "12" ? "h12" : "h23" } : {}
+	}, l = (t, n) => new Intl.DateTimeFormat(a === "system" ? void 0 : i ?? e.language, t).format(n);
+	try {
+		let e = {
+			...s,
+			dateStyle: "short"
+		};
+		return l(e, r) === l(e, n) ? l(c, r) : l({
+			...c,
+			day: "numeric",
+			month: "short"
+		}, r);
+	} catch {
+		return;
+	}
+}
+var O = {
+	s: 1 / 60,
+	min: 1,
+	h: 60,
+	d: 1440
+};
+function Xe(e, t) {
+	let n = O[t.attributes.unit_of_measurement ?? ""], r = t.state.trim() === "" ? NaN : Number(t.state);
+	if (!n || !Number.isFinite(r) || r <= 0) return;
+	let i = e.locale?.language ?? e.language, a = (e, t, n = 0) => new Intl.NumberFormat(i, {
+		style: "unit",
+		unit: t,
+		unitDisplay: "long",
+		maximumFractionDigits: n
+	}).format(e), o = Math.max(1, Math.round(r * n));
+	try {
+		if (o >= 2 * O.d) {
+			let e = o / O.d;
+			return a(e, "day", +(e < 10));
+		}
+		if (o >= 3 * O.h) return a(o / O.h, "hour");
+		let e = Math.floor(o / O.h), t = o % O.h;
+		return [e > 0 ? a(e, "hour") : "", t > 0 || e === 0 ? a(t, "minute") : ""].filter(Boolean).join(" ");
+	} catch {
+		return;
+	}
+}
+function Ze(e, t) {
+	let n = Math.round(t * 10) / 10, r = n < 10 ? n : Math.ceil(n);
+	if (r < 1) return T(e, "maintenance.under_one_hour");
+	if (r === 1) return T(e, "maintenance.hour");
+	let i = String(r);
+	try {
+		i = new Intl.NumberFormat(e.locale?.language ?? e.language).format(r);
+	} catch {}
+	return T(e, "maintenance.hours", { value: i });
+}
+function k(e, t) {
+	e.dispatchEvent(new CustomEvent("hass-more-info", {
+		bubbles: !0,
+		composed: !0,
+		detail: { entityId: t }
+	}));
+}
+function Qe(e, t, n) {
+	e.dispatchEvent(new CustomEvent("hass-action", {
+		bubbles: !0,
+		composed: !0,
+		detail: {
+			config: {
+				...n ? { entity: n } : {},
+				tap_action: t
+			},
+			action: "tap"
+		}
+	}));
+}
+function $e(e, t) {
+	let n = t.attributes.entity_picture;
+	if (n) {
+		if (t.entity_id.startsWith("image.")) {
+			let e = n.includes("?") ? "&" : "?";
+			n = `${n}${e}state=${encodeURIComponent(t.state)}`;
+		}
+		return /^https?:\/\//i.test(n) ? n : e.hassUrl ? e.hassUrl(n) : n;
+	}
+}
+function A(e) {
+	if (!(!e || Je(e, "unknown", "unavailable"))) {
+		if (Je(e, "on", "true", "yes", "1", "active", "connected", "home")) return !0;
+		if (Je(e, "off", "false", "no", "0", "inactive", "disconnected", "not_home")) return !1;
+	}
+}
+//#endregion
+//#region src/state.ts
+var j = [
+	"0",
+	"none",
+	"ok",
+	"no_error"
+], et = /* @__PURE__ */ new Set(["unavailable"]), tt = /* @__PURE__ */ new Set(["unknown", "unavailable"]), nt = /* @__PURE__ */ new Set([
+	"on",
+	"true",
+	"1"
+]), rt = /* @__PURE__ */ new Set([
+	"off",
+	"false",
+	"0"
+]), it = [
+	"unavailable",
+	"offline",
+	"error",
+	"cleaning",
+	"paused",
+	"returning",
+	"charging",
+	"docked",
+	"idle",
+	"unknown"
+], at = [
+	"error",
+	"offline",
+	"unavailable",
+	"cleaning",
+	"paused",
+	"returning",
+	"charging",
+	"docked",
+	"idle",
+	"unknown"
+], ot = [
+	"combo",
+	"mop",
+	"vacuum",
+	"unknown"
+], st = {
+	unavailable: "unavailable",
+	offline: "offline",
+	error: "error",
+	cleaning: "cleaning",
+	vacuuming: "cleaning",
+	mopping: "cleaning",
+	sweeping: "cleaning",
+	paused: "paused",
+	pause: "paused",
+	returning: "returning",
+	returning_home: "returning",
+	"returning home": "returning",
+	going_home: "returning",
+	charging: "charging",
+	docked: "docked",
+	at_base: "docked",
+	"at base": "docked",
+	charging_complete: "docked",
+	idle: "idle",
+	ready: "idle",
+	standby: "idle",
+	unknown: "unknown"
+};
+function M(e) {
+	if (typeof e != "string" && typeof e != "number") return;
+	let t = String(e).trim().toLocaleLowerCase("en-US");
+	return t.length > 0 ? t : void 0;
+}
+function N(e, t) {
+	if (t) return e.states[t];
+}
+function ct(e) {
+	if (!e) return !0;
+	let t = M(e.state);
+	return t === void 0 || et.has(t);
+}
+function P(e) {
+	let t = M(e?.state);
+	return t !== void 0 && !tt.has(t);
+}
+function F(e) {
+	let t = M(e?.state);
+	return t !== void 0 && nt.has(t);
+}
+function lt(e) {
+	let t = M(e?.state);
+	return t !== void 0 && rt.has(t);
+}
+function ut(e) {
+	if (typeof e == "number") return Number.isFinite(e) ? e : void 0;
+	if (typeof e != "string") return;
+	let t = e.trim();
+	if (t.length === 0 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu.test(t)) return;
+	let n = Number(t);
+	return Number.isFinite(n) ? n : void 0;
+}
+function dt(e) {
+	let t = ut(e);
+	if (t !== void 0) return Math.min(100, Math.max(0, t));
+}
+function ft(e) {
+	if (P(e)) return dt(e?.state);
+}
+function pt(e, t = j) {
+	let n = M(e);
+	return n === void 0 || t.some((e) => {
+		let t = M(e);
+		return t !== void 0 && t === n;
+	});
+}
+function mt(e, t = j) {
+	return P(e) ? !pt(e?.state, t) : !1;
+}
+function ht(e, t) {
+	let n = M(e), r = M(t);
+	return n !== void 0 && r !== void 0 && n === r;
+}
+function gt(e, t) {
+	let n = t?.activity;
+	if (!(!n || M(e) === void 0)) for (let t of it) {
+		let r = n[t];
+		if (Array.isArray(r) && r.some((t) => ht(e, t))) return t;
+	}
+}
+function _t(e) {
+	let t = M(e);
+	return t === void 0 ? void 0 : st[t];
+}
+function vt(e, t) {
+	if (e) return gt(e.state, t) ?? _t(e.state);
+}
+function yt(e) {
+	for (let t of at) if (e.includes(t)) return t;
+}
+function bt(e, t, n = j) {
+	let { primary: r, status: i, cleaning: a, charging: o, vacuumError: s } = e;
+	if (ct(r)) return "unavailable";
+	if (mt(s, n)) return "error";
+	let c = yt([vt(r, t), P(i) ? vt(i, t) : void 0]);
+	return c === "error" || c === "offline" || c === "unavailable" || c === "paused" || c === "returning" ? c : c === "cleaning" || F(a) ? "cleaning" : c === "charging" || F(o) ? "charging" : c ?? "unknown";
+}
+function xt(e, t) {
+	let n = t?.task_kind;
+	if (!(!n || M(e) === void 0)) for (let t of ot) {
+		let r = n[t];
+		if (Array.isArray(r) && r.some((t) => ht(e, t))) return t;
+	}
+}
+function St(e) {
+	return e === "vacuum" || e === "mop" || e === "combo" || e === "unknown";
+}
+function Ct(e, t, n, r) {
+	if (!t) return "unknown";
+	let i = [
+		e.status,
+		e.primary,
+		e.vacuumMode,
+		e.mopMode,
+		e.mopIntensity
+	];
+	for (let e of i) {
+		if (!P(e)) continue;
+		let t = xt(e?.state, n);
+		if (t !== void 0) return t;
+	}
+	return St(r) ? r : "unknown";
+}
+function wt(e) {
+	return typeof e == "string" ? {
+		entity: e,
+		on_is: "unknown"
+	} : e;
+}
+function I(e, t) {
+	let n = e?.attributes.friendly_name;
+	return typeof n == "string" && n.trim().length > 0 ? n : t;
+}
+function L(e, t, n, r) {
+	let i = {
+		key: e,
+		severity: t,
+		label: n
+	};
+	return r && (i.entityId = r.entity_id, i.rawState = r.state), i;
+}
+function R(e, t, n) {
+	return e.alerts?.severities?.[t] ?? n;
+}
+function Tt(e, t, n, r, i, a) {
+	let o = wt(r);
+	if (!o || o.on_is === "unknown" || !o.on_is) return;
+	let s = N(t, o.entity);
+	P(s) && ((o.on_is === "warning" || o.on_is === "missing") && F(s) || (o.on_is === "ok" || o.on_is === "installed") && lt(s)) && e.push(L(n, a, o.name ?? I(s, i), s));
+}
+var Et = {
+	s: 1 / 3600,
+	min: 1 / 60,
+	h: 1,
+	d: 24,
+	w: 168
+};
+function z(e, t) {
+	return t?.time_unit !== "sensor" && (e?.attributes.unit_of_measurement ?? "") in Et;
+}
+function B(e, t) {
+	let n = P(e) ? ut(e?.state) : void 0;
+	return n !== void 0 && z(e, t) ? n * Et[e.attributes.unit_of_measurement] : n;
+}
+function Dt(e, t) {
+	let n = t?.defaults?.warning_below ?? 20, r = e.warning_below ?? Math.max(n, e.critical_below ?? n);
+	return {
+		warning: r,
+		critical: e.critical_below ?? Math.min(t?.defaults?.critical_below ?? 5, r)
+	};
+}
+function Ot(e, t) {
+	let n = t.maintenance?.items ?? [], r = [];
+	for (let i of n) {
+		let n = N(e, i.entity), a = B(n, t.maintenance);
+		if (a === void 0) continue;
+		let o = Dt(i, t.maintenance), s = a <= o.critical ? i.critical_severity ?? R(t, "maintenance_critical", "critical") : a <= o.warning ? i.warning_severity ?? R(t, "maintenance_warning", "warning") : void 0;
+		s && r.push(L(`maintenance:${i.entity}`, s, i.name ?? I(n, "Maintenance required"), n));
+	}
+	return r;
+}
+function kt(e, t, n) {
+	let r = t.error_handling?.clear_states ?? j, i = [], a = N(e, t.entity), o = N(e, t.entities?.vacuum_error), s = N(e, t.dock?.entities?.error);
+	if (n === "unavailable" ? i.push(L("robot_unavailable", R(t, "robot_unavailable", "critical"), "Vacuum unavailable", a)) : n === "offline" && i.push(L("robot_offline", R(t, "robot_offline", "critical"), "Vacuum offline", a)), mt(o, r)) i.push(L("vacuum_error", R(t, "vacuum_error", "critical"), I(o, "Vacuum error"), o));
+	else if (n === "error") {
+		let n = N(e, t.entities?.status), r = _t(a?.state) === "error" ? a : n;
+		i.push(L("vacuum_error", R(t, "vacuum_error", "critical"), I(r, "Vacuum error"), r));
+	}
+	mt(s, r) && i.push(L("dock_error", R(t, "dock_error", "critical"), I(s, "Dock error"), s));
+	let c = N(e, t.entities?.water_shortage);
+	F(c) && i.push(L("water_shortage", R(t, "water_shortage", "warning"), I(c, "Water shortage"), c));
+	let l = t.dock?.entities;
+	Tt(i, e, "dock_clean_water_tank", l?.clean_water_tank, "Clean-water tank", R(t, "dock_clean_water_tank", "warning")), Tt(i, e, "dock_dirty_water_tank", l?.dirty_water_tank, "Dirty-water tank", R(t, "dock_dirty_water_tank", "warning")), Tt(i, e, "dock_cleaning_solution", l?.cleaning_solution, "Cleaning solution", R(t, "dock_cleaning_solution", "warning")), t.alerts?.maintenance !== !1 && i.push(...Ot(e, t));
+	let u = {
+		critical: 0,
+		warning: 1,
+		info: 2
+	};
+	return i.sort((e, t) => u[e.severity] - u[t.severity]);
+}
+function At(e) {
+	return Object.values(e.dock?.entities ?? {}).some(Boolean);
+}
+function jt(e, t, n = []) {
+	let r = t.dock?.entities;
+	if (!r || !At(t)) return [];
+	let i = [], a = N(e, r.mop_drying), o = N(e, r.error);
+	return mt(o, t.error_handling?.clear_states ?? j) && i.push("error"), F(a) && i.push("mop_drying"), n.some((e) => e.key.startsWith("maintenance:") && t.maintenance?.items?.some((t) => t.entity === e.entityId && t.kind?.startsWith("dock") === !0)) && i.push("maintenance_required"), i.length > 0 ? i : P(a) || P(o) ? ["idle"] : [];
+}
+function Mt(e) {
+	return P(e) ? e : void 0;
+}
+var Nt = /* @__PURE__ */ new WeakMap();
+function Pt(e, t) {
+	let n = e?.[t]?.device_id;
+	if (!e || !n) return [];
+	let r = Nt.get(e);
+	r || (r = /* @__PURE__ */ new Map(), Nt.set(e, r));
+	let i = r.get(t);
+	return i || (i = Object.keys(e).filter((t) => t.startsWith("sensor.") && e[t]?.device_id === n).sort(), r.set(t, i)), i;
+}
+function Ft(e, t) {
+	return Pt(e.entities, t).filter((t) => e.states[t]?.attributes.device_class === "battery");
+}
+function It(e, t, n) {
+	let r = ft(n);
+	if (r !== void 0) return r;
+	if (t) for (let n of Ft(e, t.entity_id)) {
+		let t = ft(e.states[n]);
+		if (t !== void 0) return t;
+	}
+	return dt(t?.attributes.battery_level);
+}
+function Lt(e, t, n) {
+	let r = N(e, t.entity), i = t.entities ?? {}, a = N(e, i.status), o = N(e, i.cleaning), s = N(e, i.charging), c = N(e, i.vacuum_error), l = t.error_handling?.clear_states ?? j, u = bt({
+		primary: r,
+		status: a,
+		cleaning: o,
+		charging: s,
+		vacuumError: c
+	}, t.state_map, l), d = r !== void 0 && u !== "unavailable" && u !== "offline", f = d && F(o), ee = d && u !== "error" && (f || u === "cleaning" || u === "paused"), te = d && (u === "charging" || F(s)), p = Ct({
+		primary: r,
+		status: a,
+		vacuumMode: N(e, i.vacuum_mode),
+		mopMode: N(e, i.mop_mode),
+		mopIntensity: N(e, i.mop_intensity)
+	}, ee, t.state_map, n), ne = kt(e, t, u), m = d;
+	return {
+		primary: r,
+		activity: u,
+		taskKind: p,
+		sessionActive: ee,
+		battery: m ? It(e, r, N(e, i.battery)) : void 0,
+		charging: te,
+		progress: m ? ft(N(e, i.progress)) : void 0,
+		area: m ? Mt(N(e, i.area)) : void 0,
+		duration: m ? Mt(N(e, i.duration)) : void 0,
+		status: m ? Mt(a) ?? Mt(r) : void 0,
+		dockActivities: jt(e, t, ne),
+		alerts: ne
+	};
+}
+function Rt(e) {
+	let t = /* @__PURE__ */ new Set([e.entity]), n = (e) => {
+		e && t.add(e);
+	};
+	return Object.values(e.entities).forEach(n), e.programs.items.forEach((e) => n(e.entity)), Object.values(e.dock.entities).forEach((e) => n(wt(e)?.entity)), e.maintenance.items.forEach((e) => n(e.entity)), e.diagnostics.items.forEach((e) => n(e.entity)), [...t];
+}
+function zt(e, t, n, r) {
+	if (e.language !== t.language || e.locale !== t.locale || e.entities !== t.entities || e.devices !== t.devices || e.formatEntityState !== t.formatEntityState || e.formatEntityName !== t.formatEntityName) return !0;
+	if (e.states === t.states) return !1;
+	let i = (n) => e.states[n] !== t.states[n];
+	return n.some(i) || Ft(t, r).some(i);
+}
 //#endregion
 //#region src/editor.ts
-var Re = [
+var Bt = [
 	"combined",
 	"robot",
 	"dock"
-], ze = [
+], Vt = [
 	"auto",
 	"compact",
 	"comfortable",
 	"detailed"
-], Be = ["adaptive", "accent"], Ve = [
+], Ht = ["adaptive", "accent"], Ut = [
+	"info",
+	"warning",
+	"critical"
+], Wt = {
+	robot_unavailable: "critical",
+	robot_offline: "critical",
+	vacuum_error: "critical",
+	dock_error: "critical",
+	water_shortage: "warning",
+	dock_clean_water_tank: "warning",
+	dock_dirty_water_tank: "warning",
+	dock_cleaning_solution: "warning",
+	maintenance_warning: "warning",
+	maintenance_critical: "critical"
+}, Gt = [
+	"robot_unavailable",
+	"robot_offline",
+	"vacuum_error",
+	"dock_error",
+	"water_shortage",
+	"dock_clean_water_tank",
+	"dock_dirty_water_tank",
+	"dock_cleaning_solution",
+	"maintenance_warning",
+	"maintenance_critical"
+], Kt = [
 	"expanded",
 	"collapsed",
 	"hidden"
-], He = [
+], qt = [
 	"unknown",
 	"ok",
 	"warning",
 	"active",
 	"installed",
 	"missing"
-], Ue = [
+], Jt = [
 	"vacuum",
 	"mop",
 	"combo",
 	"unknown"
-], We = [
+], Yt = [
 	"battery",
 	"progress",
 	"area",
 	"duration"
-], Ge = [
+], Xt = [
 	"activity",
 	"controls",
 	"programs",
@@ -593,23 +1334,23 @@ var Re = [
 	"maintenance",
 	"map",
 	"diagnostics"
-], Ke = [
+], Zt = [
 	"activity",
 	"controls",
 	"programs",
 	"alerts",
 	"dock"
-], qe = [
+], Qt = [
 	"activity",
 	"controls",
 	"programs",
 	"alerts"
-], Je = [
+], $t = [
 	"alerts",
 	"dock",
 	"maintenance",
 	"diagnostics"
-], Ye = [
+], en = [
 	"activity",
 	"controls",
 	"programs",
@@ -619,7 +1360,7 @@ var Re = [
 	"maintenance",
 	"map",
 	"diagnostics"
-], Xe = [
+], tn = [
 	{
 		key: "status",
 		domains: ["sensor"]
@@ -692,11 +1433,9 @@ var Re = [
 		key: "vacuum_error",
 		domains: ["sensor"]
 	}
-], Ze = {
+], V = {
 	de: {
-		title: "Vacuum Control Card",
 		basic: "Basis",
-		basicHint: "Roboter, Kartenansicht und Informationsdichte festlegen.",
 		robot: "Saugroboter",
 		name: "Name (optional)",
 		view: "Ansicht",
@@ -704,16 +1443,17 @@ var Re = [
 		appearance: "Design",
 		entities: "Entitäten",
 		entitiesHint: "Optionale Quellen für Status, Fortschritt, Wischen und Karte.",
+		selectedSummary: "{count} von {total} ausgewählt",
 		programs: "Programme",
 		programsHint: "Reinigungsprogramme und Routinen werden als Button-Entitäten hinzugefügt. Vor jedem Start fragt die Karte immer nach einer Bestätigung.",
-		noPrograms: "Noch keine Programme ausgewählt.",
+		noPrograms: "Noch keine ausgewählt",
+		programsSummary: "{count} ausgewählt",
 		chooseButton: "Button-Entität auswählen",
 		add: "Hinzufügen",
 		remove: "Entfernen",
 		program: "Programm",
 		programName: "Anzeigename (optional)",
 		kind: "Reinigungsart",
-		confirmation: "Start immer bestätigen",
 		duplicateProgram: "Dieses Programm wurde bereits hinzugefügt.",
 		missingRobot: "Bitte eine vacuum-Entität auswählen.",
 		unknownValue: "Unbekannter Wert",
@@ -725,19 +1465,57 @@ var Re = [
 		densityComfortable: "Komfortabel",
 		densityDetailed: "Detailliert",
 		appearanceAdaptive: "An Dashboard/Theme angepasst (empfohlen)",
-		appearanceAccent: "Akzentreich",
+		appearanceAccent: "Dynamisch und farbig",
 		quickInfo: "Schnellinformationen",
-		quickInfoHint: "Wähle die kompakten Werte unter dem Status. Name und Status bleiben immer sichtbar.",
+		quickInfoHint: "Werte unter dem Status. Name und Status bleiben immer sichtbar.",
+		content: "Inhalte",
 		visibleSections: "Sichtbare Bereiche",
-		visibleSectionsHint: "Wähle, welche Bereiche die Karte anzeigen soll.",
-		alertsOptional: "Hinweise sind optional. Kritische Roboterfehler bleiben weiterhin im Hauptstatus erkennbar.",
+		noSections: "Nur Name und Status",
+		alertsOptional: "Hinweise sind optional. Ohne sie meldet die Karte weder Störungen noch fällige Wartung.",
+		alertSettings: "Hinweise",
+		alertSummary: "{count} Quellen",
+		alertSettingsHint: "Lege für jede verwendete Quelle fest, wie wichtig ihr Hinweis dargestellt wird.",
+		severityInfo: "Information",
+		severityWarning: "Warnung",
+		severityCritical: "Kritisch",
+		alert_robot_unavailable: "Roboter nicht verfügbar",
+		alert_robot_offline: "Roboter offline",
+		alert_vacuum_error: "Roboterfehler",
+		alert_dock_error: "Stationsfehler",
+		alert_water_shortage: "Wassermangel",
+		alert_dock_clean_water_tank: "Frischwassertank",
+		alert_dock_dirty_water_tank: "Schmutzwassertank",
+		alert_dock_cleaning_solution: "Reinigungsflüssigkeit",
+		alert_maintenance_warning: "Wartung fällig",
+		alert_maintenance_critical: "Wartung dringend",
+		maintenanceSettings: "Wartung",
+		maintenanceSettingsHint: "Ein Hinweis erscheint, sobald der Rest die eingestellte Grenze erreicht oder unterschreitet.",
+		maintenanceSummary: "{count} Punkte",
+		maintenanceDue: "{count} fällig",
+		maintenanceHoursHint: "Betriebsstunden laufen nur weiter, während das Gerät arbeitet. Im Alltag dauert es also deutlich länger.",
+		maintenanceTime: "Zeiten angeben in",
+		maintenanceTimeHours: "Betriebsstunden (empfohlen)",
+		maintenanceTimeSensor: "Einheit des Sensors",
+		maintenanceNoticeOff: "Hinweise auf fällige Wartung sind unter „Inhalte“ ausgeschaltet.",
+		remaining: "noch {value}",
+		overdue: "überfällig",
+		noValue: "kein Messwert",
+		warningBelow: "Hinweis unter",
+		criticalBelow: "Dringend unter",
+		warningSeverity: "Hinweis als",
+		criticalSeverity: "Dringend als",
+		unit_d: "Tage",
+		unit_h: "Stunden",
+		unit_min: "Minuten",
+		unit_s: "Sekunden",
 		sectionActivity: "Aktivität",
 		sectionControls: "Steuerung",
 		sectionPrograms: "Programme",
 		sectionAlerts: "Hinweise",
 		sectionDock: "Station",
 		sectionDetails: "Robotereinstellungen",
-		sectionMaintenance: "Wartung",
+		sectionMaintenance: "Wartungsliste",
+		sectionDueMaintenance: "Fällige Wartung",
 		sectionMap: "Karte",
 		sectionDiagnostics: "Technische Diagnose",
 		kindVacuum: "Saugen",
@@ -777,7 +1555,7 @@ var Re = [
 		dirtyWaterTank: "Schmutzwassertank",
 		cleaningSolution: "Reinigungsflüssigkeit",
 		onMeaning: "Bedeutung des Zustands „on“",
-		onUnknown: "Unbekannt / neutral",
+		onUnknown: "Wie von Home Assistant gemeldet",
 		onOk: "In Ordnung",
 		onWarning: "Warnung",
 		onActive: "Aktiv",
@@ -785,9 +1563,7 @@ var Re = [
 		onMissing: "Fehlt"
 	},
 	en: {
-		title: "Vacuum Control Card",
 		basic: "Basics",
-		basicHint: "Choose the robot, card view, and information density.",
 		robot: "Vacuum robot",
 		name: "Name (optional)",
 		view: "View",
@@ -795,16 +1571,17 @@ var Re = [
 		appearance: "Design",
 		entities: "Entities",
 		entitiesHint: "Optional sources for status, progress, mopping, and the map.",
+		selectedSummary: "{count} of {total} selected",
 		programs: "Programs",
 		programsHint: "Cleaning programs and routines are added as button entities. The card always asks for confirmation before starting one.",
-		noPrograms: "No programs selected yet.",
+		noPrograms: "None selected yet",
+		programsSummary: "{count} selected",
 		chooseButton: "Choose button entity",
 		add: "Add",
 		remove: "Remove",
 		program: "Program",
 		programName: "Display name (optional)",
 		kind: "Cleaning type",
-		confirmation: "Always confirm start",
 		duplicateProgram: "This program has already been added.",
 		missingRobot: "Please select a vacuum entity.",
 		unknownValue: "Unknown value",
@@ -816,19 +1593,57 @@ var Re = [
 		densityComfortable: "Comfortable",
 		densityDetailed: "Detailed",
 		appearanceAdaptive: "Match dashboard/theme (recommended)",
-		appearanceAccent: "Accent-rich",
+		appearanceAccent: "Dynamic and colorful",
 		quickInfo: "Quick information",
-		quickInfoHint: "Choose the compact values shown below the status. Name and status always remain visible.",
+		quickInfoHint: "Values below the status. Name and status always remain visible.",
+		content: "Content",
 		visibleSections: "Visible sections",
-		visibleSectionsHint: "Choose which sections the card should display.",
-		alertsOptional: "Notices are optional. Critical robot errors remain visible in the main status.",
+		noSections: "Name and status only",
+		alertsOptional: "Notices are optional. Without them, the card reports neither problems nor due maintenance.",
+		alertSettings: "Notices",
+		alertSummary: "{count} sources",
+		alertSettingsHint: "Choose how prominently each configured notice source should be displayed.",
+		severityInfo: "Information",
+		severityWarning: "Warning",
+		severityCritical: "Critical",
+		alert_robot_unavailable: "Robot unavailable",
+		alert_robot_offline: "Robot offline",
+		alert_vacuum_error: "Robot error",
+		alert_dock_error: "Dock error",
+		alert_water_shortage: "Water shortage",
+		alert_dock_clean_water_tank: "Clean-water tank",
+		alert_dock_dirty_water_tank: "Dirty-water tank",
+		alert_dock_cleaning_solution: "Cleaning solution",
+		alert_maintenance_warning: "Maintenance due",
+		alert_maintenance_critical: "Maintenance urgent",
+		maintenanceSettings: "Maintenance",
+		maintenanceSettingsHint: "A notice appears as soon as the remaining amount reaches the limit or falls below it.",
+		maintenanceSummary: "{count} items",
+		maintenanceDue: "{count} due",
+		maintenanceHoursHint: "Operating hours only count while the device is working. In everyday life, it takes considerably longer.",
+		maintenanceTime: "Show times in",
+		maintenanceTimeHours: "Operating hours (recommended)",
+		maintenanceTimeSensor: "Unit of the sensor",
+		maintenanceNoticeOff: "Notices about due maintenance are turned off under “Content”.",
+		remaining: "{value} left",
+		overdue: "overdue",
+		noValue: "no reading",
+		warningBelow: "Notice below",
+		criticalBelow: "Urgent below",
+		warningSeverity: "Show notice as",
+		criticalSeverity: "Show urgent as",
+		unit_d: "days",
+		unit_h: "hours",
+		unit_min: "minutes",
+		unit_s: "seconds",
 		sectionActivity: "Activity",
 		sectionControls: "Controls",
 		sectionPrograms: "Programs",
 		sectionAlerts: "Notices",
 		sectionDock: "Dock",
 		sectionDetails: "Robot settings",
-		sectionMaintenance: "Maintenance",
+		sectionMaintenance: "Maintenance list",
+		sectionDueMaintenance: "Due maintenance",
 		sectionMap: "Map",
 		sectionDiagnostics: "Technical diagnostics",
 		kindVacuum: "Vacuum",
@@ -868,7 +1683,7 @@ var Re = [
 		dirtyWaterTank: "Dirty-water tank",
 		cleaningSolution: "Cleaning solution",
 		onMeaning: "Meaning of the “on” state",
-		onUnknown: "Unknown / neutral",
+		onUnknown: "As reported by Home Assistant",
 		onOk: "OK",
 		onWarning: "Warning",
 		onActive: "Active",
@@ -876,17 +1691,17 @@ var Re = [
 		onMissing: "Missing"
 	}
 };
-function k(e) {
-	if (Array.isArray(e)) return e.map((e) => k(e));
+function H(e) {
+	if (Array.isArray(e)) return e.map((e) => H(e));
 	if (typeof e == "object" && e) {
 		let t = {};
-		for (let [n, r] of Object.entries(e)) t[n] = k(r);
+		for (let [n, r] of Object.entries(e)) t[n] = H(r);
 		return t;
 	}
 	return e;
 }
-function Qe(e) {
-	let t = k(e);
+function nn(e) {
+	let t = H(e);
 	if (!t.programs) return t;
 	let n = (t.programs.items ?? []).map((e) => ({
 		...e,
@@ -901,7 +1716,7 @@ function Qe(e) {
 		}
 	};
 }
-function A(e) {
+function U(e) {
 	if (e instanceof CustomEvent) {
 		let t = e.detail;
 		if (typeof t?.value == "string") return t.value;
@@ -909,13 +1724,27 @@ function A(e) {
 	let t = e.currentTarget;
 	return typeof t?.value == "string" ? t.value : "";
 }
-var $e = class extends O {
+var rn = /* @__PURE__ */ new Map();
+function an(e) {
+	let t = e.join();
+	return rn.get(t) || (rn.set(t, e), e);
+}
+var on = 300, sn = 2;
+function cn() {
+	return new Promise((e) => {
+		let t = window.setTimeout(e, 100);
+		window.requestAnimationFrame(() => {
+			window.clearTimeout(t), window.setTimeout(e);
+		});
+	});
+}
+var ln = class extends w {
 	constructor(...e) {
-		super(...e), this._newProgramEntity = "", this._programMessage = "", this._addProgram = () => {
+		super(...e), this._newProgramEntity = "", this._programMessage = "", this._openBlocks = /* @__PURE__ */ new Set(["basic"]), this._previewFirst = !1, this._pickers = /* @__PURE__ */ new Set(), this._nextPickers = /* @__PURE__ */ new Set(), this._newPickers = 0, this._pickersWaiting = !1, this._sharedConfig = "", this._addProgram = () => {
 			let e = this._config, t = this._newProgramEntity;
 			if (!e || !t) return;
 			if ((e.programs?.items ?? []).some((e) => e.entity === t)) {
-				this._programMessage = Ze[this._language].duplicateProgram;
+				this._programMessage = V[this._language].duplicateProgram;
 				return;
 			}
 			let n = {
@@ -924,12 +1753,14 @@ var $e = class extends O {
 				kind: "unknown"
 			}, r = this.hass?.states[t]?.attributes.friendly_name;
 			r && (n.name = r);
-			let i = k(e);
+			let i = H(e);
 			i.programs = {
 				...i.programs ?? {},
 				guard: "confirm",
 				items: [...i.programs?.items ?? [], n]
 			}, this._newProgramEntity = "", this._programMessage = "", this._commit(i);
+		}, this._flushTyping = () => {
+			this._typingTimer !== void 0 && (window.clearTimeout(this._typingTimer), this._typingTimer = void 0, this._share());
 		};
 	}
 	static {
@@ -937,7 +1768,8 @@ var $e = class extends O {
 			hass: { attribute: !1 },
 			_config: { state: !0 },
 			_newProgramEntity: { state: !0 },
-			_programMessage: { state: !0 }
+			_programMessage: { state: !0 },
+			_openBlocks: { state: !0 }
 		};
 	}
 	static {
@@ -948,31 +1780,68 @@ var $e = class extends O {
       --editor-accent: var(--primary-color, #4f8f83);
     }
     * { box-sizing: border-box; }
-    .editor { display: grid; gap: 16px; }
-    h2, h3, p { margin: 0; }
-    h2 { font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; }
-    h3 { font-size: 1rem; font-weight: 650; }
+    .editor { display: grid; gap: 8px; }
+    h3, p { margin: 0; }
+    h3 { font: inherit; }
     .section {
-      display: grid;
-      gap: 12px;
-      padding: 16px;
       border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.24));
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--card-background-color, var(--ha-card-background, transparent));
     }
-    .section-heading { display: grid; gap: 4px; }
+    button.toggle {
+      width: 100%;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      background: transparent;
+      color: inherit;
+      font-weight: inherit;
+      text-align: start;
+    }
+    button.toggle:hover { background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); }
+    .toggle ha-icon { flex: none; color: var(--secondary-text-color); }
+    .toggle-copy { flex: 1; min-width: 0; }
+    .toggle-title, .toggle-summary { display: block; }
+    .toggle-title { font-size: 1rem; font-weight: 500; line-height: 1.4; }
+    .toggle-summary {
+      overflow: hidden;
+      color: var(--secondary-text-color);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .toggle-summary[data-tone="warning"], .toggle-summary[data-tone="critical"] {
+      color: var(--primary-text-color);
+      font-weight: 500;
+    }
+    .toggle-summary[data-tone]::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-inline-end: 6px;
+      border-radius: 50%;
+      background: var(--success-color, #43a047);
+    }
+    .toggle-summary[data-tone="info"]::before { background: var(--info-color, #039be5); }
+    .toggle-summary[data-tone="warning"]::before { background: var(--warning-color, #ffa600); }
+    .toggle-summary[data-tone="critical"]::before { background: var(--error-color, #db4437); }
+    .toggle .chevron { transition: transform 150ms ease-in-out; }
+    .toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    @media (prefers-reduced-motion: reduce) {
+      .toggle .chevron { transition: none; }
+    }
+    .content { display: grid; gap: 14px; padding: 4px 14px 16px; }
     .hint, .empty, .source-note {
       color: var(--secondary-text-color);
       font-size: 0.875rem;
       line-height: 1.4;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
     .field { display: grid; gap: 6px; min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
     label {
       color: var(--secondary-text-color);
       font-size: 0.79rem;
@@ -1038,24 +1907,31 @@ var $e = class extends O {
       accent-color: var(--editor-accent);
       cursor: pointer;
     }
-    .safety-note {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--warning-color, #ad6700) 10%, transparent);
-      color: var(--secondary-text-color);
-      font-size: 0.84rem;
-      line-height: 1.4;
-    }
-    .safety-note::before {
-      content: "⚠";
-      color: var(--warning-color, #ad6700);
-      font-weight: 700;
-    }
     ha-entity-picker { display: block; width: 100%; }
+    .picker-placeholder { min-height: 80px; color: var(--secondary-text-color); font-size: 0.875rem; }
     .program-list { display: grid; gap: 10px; }
+    .maintenance-config-list { display: grid; gap: 8px; }
+    .maintenance-config {
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--secondary-background-color, #f1f1f1) 60%, transparent);
+    }
+    .maintenance-config .toggle { min-height: 52px; padding-inline: 12px; }
+    .maintenance-config .toggle-title { font-size: 0.92rem; }
+    .maintenance-config .content { gap: 10px; padding-inline: 12px; }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+      gap: 10px;
+    }
+    .choice-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 150px);
+      align-items: center;
+      gap: 12px;
+    }
+    .choice-row label { color: var(--primary-text-color); font-size: 0.88rem; font-weight: 500; }
+    .choice-list { display: grid; gap: 8px; }
     .program {
       display: grid;
       gap: 12px;
@@ -1076,23 +1952,6 @@ var $e = class extends O {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .safe {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--success-color, #2e7d62);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .safe::before {
-      content: "✓";
-      display: inline-grid;
-      width: 18px;
-      height: 18px;
-      place-items: center;
-      border-radius: 50%;
-      background: color-mix(in srgb, currentColor 14%, transparent);
     }
     .add-row {
       display: grid;
@@ -1117,7 +1976,7 @@ var $e = class extends O {
       background: transparent;
       color: var(--error-color, #c62828);
     }
-    button:hover:not(:disabled) { filter: brightness(1.05); }
+    button:not(.toggle):hover:not(:disabled) { filter: brightness(1.05); }
     button:focus-visible { outline: 2px solid var(--editor-accent); outline-offset: 2px; }
     button:disabled { cursor: default; opacity: 0.45; }
     .warning { color: var(--warning-color, #ad6700); font-size: 0.84rem; }
@@ -1127,257 +1986,391 @@ var $e = class extends O {
   `;
 	}
 	setConfig(e) {
-		this._config = Qe(e), this._newProgramEntity = "", this._programMessage = "";
+		let t = nn(e), n = JSON.stringify(t);
+		this._typingTimer === void 0 && n !== this._sharedConfig && (this._sharedConfig = n, this._config = t, this._newProgramEntity = "", this._programMessage = "");
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), window.clearTimeout(this._typingTimer), this._typingTimer = void 0;
+	}
+	shouldUpdate(e) {
+		if (e.size !== 1 || !e.has("hass")) return !0;
+		let t = e.get("hass"), n = this.hass;
+		return !t || !n || !this._config || t.language !== n.language || t.locale !== n.locale || t.entities !== n.entities || t.devices !== n.devices || [...this._config.maintenance?.items ?? [], ...this._config.programs?.items ?? []].some(({ entity: e }) => e && t.states[e] !== n.states[e]);
+	}
+	async scheduleUpdate() {
+		this._previewFirst && (this._previewFirst = !1, await cn()), super.scheduleUpdate();
+	}
+	updated() {
+		this._pickers = this._nextPickers, this._pickersWaiting && cn().then(() => this.requestUpdate());
 	}
 	render() {
 		let e = this._config;
-		if (!e) return C``;
-		let t = Ze[this._language], n = e.programs?.items ?? [], r = new Set(this._effectiveOverviewItems(e)), i = new Set(this._effectiveSectionOrder(e)), a = e.view ?? "combined", o = this._sectionsForView(a), s = this._entityFieldsForContext(a, i), c = a !== "dock", l = a !== "robot" && i.has("dock"), u = a !== "dock" && i.has("programs"), d = {
-			activity: t.sectionActivity,
-			controls: t.sectionControls,
-			programs: t.sectionPrograms,
-			alerts: t.sectionAlerts,
-			dock: t.sectionDock,
-			details: t.sectionDetails,
-			maintenance: t.sectionMaintenance,
-			map: t.sectionMap,
-			diagnostics: t.sectionDiagnostics
-		};
-		return C`
+		if (!e) return y``;
+		this._nextPickers = /* @__PURE__ */ new Set(), this._newPickers = 0, this._pickersWaiting = !1;
+		let t = V[this._language], n = new Set(this._effectiveSectionOrder(e));
+		e.alerts?.enabled === !1 && n.delete("alerts"), e.alerts?.enabled === !0 && n.add("alerts");
+		let r = e.view ?? "combined", i = this._entityFieldsForContext(r, n), a = e.programs?.items ?? [], o = Gt.filter((t) => this._alertSourceConfigured(e, t)), s = (e.maintenance?.items ?? []).filter((e) => r !== "dock" || e.kind?.startsWith("dock")), c = s.filter((e) => this._maintenanceLevel(e)).length, l = this._sectionLabels(), u = this._sectionsForView(r).filter((e) => n.has(e)).map((e) => l[e]), d = {
+			combined: t.viewCombined,
+			robot: t.viewRobot,
+			dock: t.viewDock
+		}, f = Object.values(e.dock?.entities ?? {}).filter(Boolean).length;
+		return y`
       <div class="editor">
-        <h2>${t.title}</h2>
-        <section class="section" aria-labelledby="basic-heading">
-          <div class="section-heading">
-            <h3 id="basic-heading">${t.basic}</h3>
-            <p class="hint">${t.basicHint}</p>
+        ${this._block("basic", "mdi:robot-vacuum", t.basic, d[r] ?? r, () => this._renderBasics(e))}
+        ${this._block("visible-sections", "mdi:format-list-checks", t.content, u.join(", ") || t.noSections, () => this._renderContent(e, r, n))}
+        ${r !== "dock" && n.has("programs") ? this._block("programs", "mdi:playlist-play", t.programs, a.length > 0 ? t.programsSummary.replace("{count}", String(a.length)) : t.noPrograms, () => this._renderPrograms(a)) : x}
+        ${r !== "robot" && n.has("dock") ? this._block("dock", "mdi:home-map-marker", t.dock, this._selectedSummary(f, 8), () => this._renderDock(e, r)) : x}
+        ${n.has("alerts") ? this._block("alert-settings", "mdi:bell-outline", t.alertSettings, t.alertSummary.replace("{count}", String(o.length)), () => this._renderAlertSettings(e, o)) : x}
+        ${(n.has("alerts") || n.has("maintenance")) && s.length > 0 ? this._block("maintenance-settings", "mdi:wrench-clock", t.maintenanceSettings, [t.maintenanceSummary.replace("{count}", String(s.length)), c > 0 ? t.maintenanceDue.replace("{count}", String(c)) : ""].filter(Boolean).join(" · "), () => y`
+                <p class="hint">
+                  ${n.has("alerts") && e.alerts?.maintenance === !1 ? t.maintenanceNoticeOff : t.maintenanceSettingsHint}
+                  ${s.some((t) => z(this.hass?.states[t.entity], e.maintenance)) ? t.maintenanceHoursHint : x}
+                </p>
+                ${this._renderMaintenanceTime(e, s)}
+                <div class="maintenance-config-list">
+                  ${s.map((t) => this._renderMaintenanceConfig(t, (e.maintenance?.items ?? []).indexOf(t)))}
+                </div>`) : x}
+        ${i.length > 0 ? this._block("entities", "mdi:shape-outline", t.entities, this._selectedSummary(i.filter((t) => e.entities?.[t.key]).length, i.length), () => y`
+                <p class="hint">${t.entitiesHint}</p>
+                ${i.map((n) => this._entityPicker(e.entities?.[n.key] ?? "", n.domains, t[n.key], (e) => this._updateSemanticEntity(n.key, e)))}`) : x}
+      </div>
+    `;
+	}
+	_block(e, t, n, r, i) {
+		return y`<section class="section">
+      <h3 id="${e}-heading">${this._toggle(e, n, r, t)}</h3>
+      ${this._openBlocks.has(e) ? y`<div class="content" id="${e}-content">${i()}</div>` : x}
+    </section>`;
+	}
+	_toggle(e, t, n, r, i) {
+		let a = this._openBlocks.has(e);
+		return y`<button
+      class="toggle"
+      type="button"
+      data-block=${e}
+      aria-expanded=${String(a)}
+      aria-controls=${a ? `${e}-content` : x}
+      @click=${() => this._toggleBlock(e)}
+    >
+      ${r ? y`<ha-icon icon=${r} aria-hidden="true"></ha-icon>` : x}
+      <span class="toggle-copy">
+        <span class="toggle-title">${t}</span>
+        <span class="toggle-summary" data-tone=${i ?? x}>${n}</span>
+      </span>
+      <ha-icon class="chevron" icon="mdi:chevron-down" aria-hidden="true"></ha-icon>
+    </button>`;
+	}
+	_toggleBlock(e) {
+		let t = new Set(this._openBlocks);
+		t.delete(e) || t.add(e), this._openBlocks = t;
+	}
+	_selectedSummary(e, t) {
+		return V[this._language].selectedSummary.replace("{count}", String(e)).replace("{total}", String(Math.max(e, t)));
+	}
+	_sectionLabels() {
+		let e = V[this._language];
+		return {
+			activity: e.sectionActivity,
+			controls: e.sectionControls,
+			programs: e.sectionPrograms,
+			alerts: e.sectionAlerts,
+			dock: e.sectionDock,
+			details: e.sectionDetails,
+			maintenance: e.sectionMaintenance,
+			map: e.sectionMap,
+			diagnostics: e.sectionDiagnostics
+		};
+	}
+	_renderBasics(e) {
+		let t = V[this._language];
+		return y`
+      <div class="field">
+        ${this._entityPicker(e.entity ?? "", ["vacuum"], t.robot, (e) => this._updateTopLevel("entity", e))}
+        ${e.entity ? x : y`<span class="warning">${t.missingRobot}</span>`}
+      </div>
+      <div class="field">
+        <label for="card-name">${t.name}</label>
+        <input id="card-name" type="text" .value=${e.name ?? ""}
+          @change=${this._flushTyping}
+          @input=${(e) => this._updateTopLevel("name", U(e))} />
+      </div>
+      <div class="field">
+        <label for="card-view">${t.view}</label>
+        <select id="card-view" .value=${e.view ?? "combined"}
+          @change=${(e) => this._updateTopLevel("view", U(e))}>
+          ${this._unknownOption(e.view, Bt)}
+          <option value="combined">${t.viewCombined}</option>
+          <option value="robot">${t.viewRobot}</option>
+          <option value="dock">${t.viewDock}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="card-density">${t.density}</label>
+        <select id="card-density" .value=${e.density ?? "auto"}
+          @change=${(e) => this._updateTopLevel("density", U(e))}>
+          ${this._unknownOption(e.density, Vt)}
+          <option value="auto">${t.densityAuto}</option>
+          <option value="compact">${t.densityCompact}</option>
+          <option value="comfortable">${t.densityComfortable}</option>
+          <option value="detailed">${t.densityDetailed}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="card-appearance">${t.appearance}</label>
+        <select id="card-appearance"
+          @change=${(e) => this._updateTopLevel("appearance", U(e))}>
+          ${this._unknownOption(e.appearance, Ht)}
+          <option value="adaptive" .selected=${e.appearance === void 0 || e.appearance === "adaptive"}>
+            ${t.appearanceAdaptive}
+          </option>
+          <option value="accent" .selected=${e.appearance === "accent"}>
+            ${t.appearanceAccent}
+          </option>
+        </select>
+      </div>
+    `;
+	}
+	_renderContent(e, t, n) {
+		let r = V[this._language], i = new Set(this._effectiveOverviewItems(e)), a = this._sectionLabels(), o = n.has("alerts") && (e.maintenance?.items?.length ?? 0) > 0;
+		return y`
+      <fieldset aria-describedby="alerts-optional-note">
+        <legend>${r.visibleSections}</legend>
+        <div class="choice-grid">
+          ${this._sectionsForView(t).map((t) => y`
+            ${this._checkbox(`section-${t}`, a[t], n.has(t), (e) => this._updateSection(t, e))}
+            ${t === "alerts" && o ? this._checkbox("alerts-maintenance", r.sectionDueMaintenance, e.alerts?.maintenance !== !1, (e) => this._updateMaintenanceNotices(e)) : x}
+          `)}
+        </div>
+      </fieldset>
+      <p class="hint" id="alerts-optional-note">${r.alertsOptional}</p>
+      ${t === "dock" ? x : y`
+        <fieldset aria-describedby="quick-info-hint">
+          <legend id="quick-info-heading">${r.quickInfo}</legend>
+          <div class="choice-grid">
+            ${Yt.map((e) => this._checkbox(`overview-${e}`, r[e], i.has(e), (t) => this._updateOverviewItem(e, t)))}
           </div>
-          <div class="grid">
-            <div class="field full">
-              ${this._entityPicker(e.entity ?? "", ["vacuum"], t.robot, (e) => this._updateTopLevel("entity", e))}
-              ${e.entity ? T : C`<span class="warning">${t.missingRobot}</span>`}
-            </div>
-            <div class="field full">
-              <label for="card-name">${t.name}</label>
-              <input id="card-name" type="text" .value=${e.name ?? ""}
-                @input=${(e) => this._updateTopLevel("name", A(e))} />
-            </div>
-            <div class="field">
-              <label for="card-view">${t.view}</label>
-              <select id="card-view" .value=${e.view ?? "combined"}
-                @change=${(e) => this._updateTopLevel("view", A(e))}>
-                ${this._unknownOption(e.view, Re)}
-                <option value="combined">${t.viewCombined}</option>
-                <option value="robot">${t.viewRobot}</option>
-                <option value="dock">${t.viewDock}</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="card-density">${t.density}</label>
-              <select id="card-density" .value=${e.density ?? "auto"}
-                @change=${(e) => this._updateTopLevel("density", A(e))}>
-                ${this._unknownOption(e.density, ze)}
-                <option value="auto">${t.densityAuto}</option>
-                <option value="compact">${t.densityCompact}</option>
-                <option value="comfortable">${t.densityComfortable}</option>
-                <option value="detailed">${t.densityDetailed}</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="card-appearance">${t.appearance}</label>
-              <select id="card-appearance"
-                @change=${(e) => this._updateTopLevel("appearance", A(e))}>
-                ${this._unknownOption(e.appearance, Be)}
-                <option value="adaptive" .selected=${e.appearance === void 0 || e.appearance === "adaptive"}>
-                  ${t.appearanceAdaptive}
-                </option>
-                <option value="accent" .selected=${e.appearance === "accent"}>
-                  ${t.appearanceAccent}
-                </option>
-              </select>
-            </div>
-          </div>
-        </section>
-
-        ${c ? C`<section class="section" aria-labelledby="quick-info-heading">
-          <div class="section-heading">
-            <h3 id="quick-info-heading">${t.quickInfo}</h3>
-            <p class="hint" id="quick-info-hint">${t.quickInfoHint}</p>
-          </div>
-          <fieldset aria-labelledby="quick-info-heading" aria-describedby="quick-info-hint">
-            <div class="choice-grid">
-              ${We.map((e) => C`
-                <label class="checkbox-option" for="overview-${e}">
-                  <input
-                    id="overview-${e}"
-                    type="checkbox"
-                    .checked=${r.has(e)}
-                    @change=${(t) => this._updateOverviewItem(e, t.currentTarget.checked)}
-                  />
-                  <span>${t[e]}</span>
-                </label>
-              `)}
-            </div>
-          </fieldset>
-        </section>` : T}
-
-        <section class="section" aria-labelledby="visible-sections-heading">
-          <div class="section-heading">
-            <h3 id="visible-sections-heading">${t.visibleSections}</h3>
-            <p class="hint" id="visible-sections-hint">${t.visibleSectionsHint}</p>
-          </div>
-          <fieldset
-            aria-labelledby="visible-sections-heading"
-            aria-describedby="visible-sections-hint alerts-optional-note"
-          >
-            <div class="choice-grid">
-              ${o.map((e) => C`
-                <label class="checkbox-option" for="section-${e}">
-                  <input
-                    id="section-${e}"
-                    type="checkbox"
-                    .checked=${i.has(e)}
-                    @change=${(t) => this._updateSection(e, t.currentTarget.checked)}
-                  />
-                  <span>${d[e]}</span>
-                </label>
-              `)}
-            </div>
-          </fieldset>
-          <p class="safety-note" id="alerts-optional-note">${t.alertsOptional}</p>
-        </section>
-
-        ${s.length > 0 ? C`<section class="section" aria-labelledby="entities-heading">
-          <div class="section-heading">
-            <h3 id="entities-heading">${t.entities}</h3>
-            <p class="hint">${t.entitiesHint}</p>
-          </div>
-          <div class="grid">
-            ${s.map((n) => C`
-              <div class="field">
-                ${this._entityPicker(e.entities?.[n.key] ?? "", n.domains, t[n.key], (e) => this._updateSemanticEntity(n.key, e))}
-              </div>
-            `)}
-          </div>
-        </section>` : T}
-
-        ${l ? C`<section class="section" aria-labelledby="dock-heading">
-          <div class="section-heading">
-            <h3 id="dock-heading">${t.dock}</h3>
-            <p class="hint">${t.dockHint}</p>
-          </div>
-          <div class="grid">
-            <div class="field full">
-              <label for="dock-display">${t.dockDisplay}</label>
-              <select id="dock-display" .value=${e.dock?.display ?? "collapsed"}
-                @change=${(e) => this._updateDockDisplay(A(e))}>
-                ${this._unknownOption(e.dock?.display, Ve)}
-                <option value="expanded">${t.displayExpanded}</option>
-                <option value="collapsed">${t.displayCollapsed}</option>
-                <option value="hidden">${t.displayHidden}</option>
-              </select>
-            </div>
-            <div class="field">
-              ${this._entityPicker(e.dock?.entities?.error ?? "", ["sensor"], t.dockError, (e) => this._updateSimpleDockEntity("error", e))}
-            </div>
-            <div class="field">
-              ${this._entityPicker(e.dock?.entities?.mop_drying ?? "", ["binary_sensor"], t.mopDrying, (e) => this._updateSimpleDockEntity("mop_drying", e))}
-            </div>
-            <div class="field">
-              ${this._entityPicker(e.dock?.entities?.drying_remaining ?? "", ["sensor"], t.dryingRemaining, (e) => this._updateSimpleDockEntity("drying_remaining", e))}
-            </div>
-            <div class="field">
-              ${this._entityPicker(e.dock?.entities?.emptying_mode ?? "", ["select"], t.emptyingMode, (e) => this._updateSimpleDockEntity("emptying_mode", e))}
-            </div>
-            <div class="field">
-              ${this._entityPicker(e.dock?.entities?.child_lock ?? "", ["switch"], t.childLock, (e) => this._updateSimpleDockEntity("child_lock", e))}
-            </div>
-            ${this._renderBinaryDockField("clean_water_tank", e.dock?.entities?.clean_water_tank, t.cleanWaterTank)}
-            ${this._renderBinaryDockField("dirty_water_tank", e.dock?.entities?.dirty_water_tank, t.dirtyWaterTank)}
-            ${this._renderBinaryDockField("cleaning_solution", e.dock?.entities?.cleaning_solution, t.cleaningSolution)}
-          </div>
-        </section>` : T}
-
-        ${u ? C`<section class="section" aria-labelledby="programs-heading">
-          <div class="section-heading">
-            <h3 id="programs-heading">${t.programs}</h3>
-            <p class="hint">${t.programsHint}</p>
-          </div>
-          <div class="safe">${t.confirmation}</div>
-          ${n.length === 0 ? C`<p class="empty">${t.noPrograms}</p>` : C`<div class="program-list">
-                ${n.map((e, t) => this._renderProgram(e, t))}
-              </div>`}
-          <div class="add-row">
-            <div class="field">
-              ${this._entityPicker(this._newProgramEntity, ["button"], t.chooseButton, (e) => {
+        </fieldset>
+        <p class="hint" id="quick-info-hint">${r.quickInfoHint}</p>`}
+    `;
+	}
+	_checkbox(e, t, n, r) {
+		return y`<label class="checkbox-option" for=${e}>
+      <input
+        id=${e}
+        type="checkbox"
+        .checked=${n}
+        @change=${(e) => r(e.currentTarget.checked)}
+      />
+      <span>${t}</span>
+    </label>`;
+	}
+	_renderPrograms(e) {
+		let t = V[this._language];
+		return y`
+      <p class="hint">${t.programsHint}</p>
+      ${e.length === 0 ? x : y`<div class="program-list">
+            ${e.map((e, t) => this._renderProgram(e, t))}
+          </div>`}
+      <div class="add-row">
+        <div class="field">
+          ${this._entityPicker(this._newProgramEntity, ["button"], t.chooseButton, (e) => {
 			this._newProgramEntity = e, this._programMessage = "";
 		})}
-            </div>
-            <button type="button" ?disabled=${!this._newProgramEntity} @click=${this._addProgram}>
-              ${t.add}
-            </button>
-          </div>
-          ${this._programMessage ? C`<p class="warning" role="status">${this._programMessage}</p>` : T}
-        </section>` : T}
+        </div>
+        <button type="button" ?disabled=${!this._newProgramEntity} @click=${this._addProgram}>
+          ${t.add}
+        </button>
       </div>
+      ${this._programMessage ? y`<p class="warning" role="status">${this._programMessage}</p>` : x}
+    `;
+	}
+	_renderAlertSettings(e, t) {
+		let n = V[this._language];
+		return y`
+      <p class="hint">${n.alertSettingsHint}</p>
+      <div class="choice-list">
+        ${t.map((t) => y`<div class="choice-row">
+          <label for="alert-severity-${t}">${n[`alert_${t}`]}</label>
+          ${this._severitySelect(`alert-severity-${t}`, this._effectiveAlertSeverity(e, t), (e) => this._updateAlertSeverity(t, e))}
+        </div>`)}
+      </div>
+    `;
+	}
+	_renderDock(e, t) {
+		let n = V[this._language], r = e.dock?.entities, i = [
+			[
+				"error",
+				["sensor"],
+				n.dockError
+			],
+			[
+				"mop_drying",
+				["binary_sensor"],
+				n.mopDrying
+			],
+			[
+				"drying_remaining",
+				["sensor"],
+				n.dryingRemaining
+			],
+			[
+				"emptying_mode",
+				["select"],
+				n.emptyingMode
+			],
+			[
+				"child_lock",
+				["switch"],
+				n.childLock
+			]
+		];
+		return y`
+      <p class="hint">${n.dockHint}</p>
+      ${t === "dock" ? x : y`<div class="field">
+        <label for="dock-display">${n.dockDisplay}</label>
+        <select id="dock-display" .value=${e.dock?.display ?? "collapsed"}
+          @change=${(e) => this._updateDockDisplay(U(e))}>
+          ${this._unknownOption(e.dock?.display, Kt)}
+          <option value="expanded">${n.displayExpanded}</option>
+          <option value="collapsed">${n.displayCollapsed}</option>
+          <option value="hidden">${n.displayHidden}</option>
+        </select>
+      </div>`}
+      ${this._renderBinaryDockField("clean_water_tank", r?.clean_water_tank, n.cleanWaterTank)}
+      ${this._renderBinaryDockField("dirty_water_tank", r?.dirty_water_tank, n.dirtyWaterTank)}
+      ${this._renderBinaryDockField("cleaning_solution", r?.cleaning_solution, n.cleaningSolution)}
+      ${i.map(([e, t, n]) => this._entityPicker(r?.[e] ?? "", t, n, (t) => this._updateSimpleDockEntity(e, t)))}
     `;
 	}
 	get _language() {
 		return (this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en").toLowerCase().startsWith("de") ? "de" : "en";
 	}
-	_entityPicker(e, t, n, r) {
-		return C`<ha-entity-picker
+	_entityPicker(e, t, n, r, i = n) {
+		return !this._pickers.has(i) && ++this._newPickers > sn ? (this._pickersWaiting = !0, y`<div class="picker-placeholder">${n}</div>`) : (this._nextPickers.add(i), y`<ha-entity-picker
       .hass=${this.hass}
       .value=${e}
       .label=${n}
-      .includeDomains=${t}
+      .includeDomains=${an(t)}
       .allowCustomEntity=${!0}
-      @value-changed=${(e) => r(A(e))}
-    ></ha-entity-picker>`;
+      @value-changed=${(e) => r(U(e))}
+    ></ha-entity-picker>`);
 	}
 	_unknownOption(e, t) {
-		return !e || t.includes(e) ? T : C`<option value=${e} .selected=${!0}>
-      ${Ze[this._language].unknownValue}: ${e}
+		return !e || t.includes(e) ? x : y`<option value=${e} .selected=${!0}>
+      ${V[this._language].unknownValue}: ${e}
     </option>`;
 	}
+	_severitySelect(e, t, n) {
+		let r = V[this._language];
+		return y`<select id=${e} .value=${t}
+      @change=${(e) => n(U(e))}>
+      <option value="info">${r.severityInfo}</option>
+      <option value="warning">${r.severityWarning}</option>
+      <option value="critical">${r.severityCritical}</option>
+    </select>`;
+	}
+	_renderMaintenanceTime(e, t) {
+		if (!t.some((e) => z(this.hass?.states[e.entity], {}))) return x;
+		let n = V[this._language];
+		return y`<div class="field">
+      <label for="maintenance-time">${n.maintenanceTime}</label>
+      <select id="maintenance-time" .value=${e.maintenance?.time_unit ?? "hours"}
+        @change=${(e) => this._updateMaintenanceTime(U(e))}>
+        <option value="hours">${n.maintenanceTimeHours}</option>
+        <option value="sensor">${n.maintenanceTimeSensor}</option>
+      </select>
+    </div>`;
+	}
+	_updateMaintenanceTime(e) {
+		if (!this._config || e !== "hours" && e !== "sensor") return;
+		let t = H(this._config);
+		t.maintenance = {
+			...t.maintenance ?? {},
+			time_unit: e
+		}, this._commit(t);
+	}
+	_maintenanceLimits(e) {
+		return Dt(e, this._config?.maintenance);
+	}
+	_maintenanceSeverity(e, t) {
+		return e[`${t}_severity`] ?? this._effectiveAlertSeverity(this._config, `maintenance_${t}`);
+	}
+	_maintenanceValue(e) {
+		return B(this.hass?.states[e.entity], this._config?.maintenance) ?? NaN;
+	}
+	_maintenanceLevel(e) {
+		let t = this._maintenanceValue(e), { warning: n, critical: r } = this._maintenanceLimits(e);
+		return t <= r ? this._maintenanceSeverity(e, "critical") : t <= n ? this._maintenanceSeverity(e, "warning") : void 0;
+	}
+	_currentReading(e) {
+		let t = V[this._language], n = this.hass?.states[e.entity], r = this._maintenanceValue(e);
+		return !this.hass || !n || !Number.isFinite(r) ? t.noValue : r <= 0 ? t.overdue : t.remaining.replace("{value}", z(n, this._config?.maintenance) ? Ze(this.hass, r) : Xe(this.hass, n) ?? D(this.hass, n));
+	}
+	_renderMaintenanceConfig(e, t) {
+		let n = V[this._language], r = this.hass?.states[e.entity], i = e.name || r?.attributes.friendly_name || e.entity, a = z(r, this._config?.maintenance) ? "h" : r?.attributes.unit_of_measurement, o = a ? n[`unit_${a}`] ?? a : "", s = this._maintenanceLimits(e), c = `maintenance-item-${t}`, l = Number.isFinite(this._maintenanceValue(e)) ? this._maintenanceLevel(e) ?? "ok" : void 0;
+		return y`<article class="maintenance-config">
+      ${this._toggle(c, i, this._currentReading(e), void 0, l)}
+      ${this._openBlocks.has(c) ? y`<div class="content" id="${c}-content">
+            ${["warning", "critical"].map((r) => y`<div class="pair">
+              <div class="field">
+                <label for="maintenance-${r}-${t}">${n[`${r}Below`]}${o ? ` (${o})` : ""}</label>
+                <input id="maintenance-${r}-${t}" type="number" step="any"
+                  .value=${String(s[r])}
+                  @change=${(e) => this._updateMaintenanceItemNumber(t, `${r}_below`, U(e))} />
+              </div>
+              <div class="field">
+                <label for="maintenance-${r}-severity-${t}">${n[`${r}Severity`]}</label>
+                ${this._severitySelect(`maintenance-${r}-severity-${t}`, this._maintenanceSeverity(e, r), (e) => this._updateMaintenanceItemSeverity(t, `${r}_severity`, e))}
+              </div>
+            </div>`)}
+          </div>` : x}
+    </article>`;
+	}
+	_effectiveAlertSeverity(e, t) {
+		return e.alerts?.severities?.[t] ?? Wt[t];
+	}
+	_alertSourceConfigured(e, t) {
+		let n = e.view ?? "combined";
+		return t === "robot_unavailable" || t === "robot_offline" ? n !== "dock" : t === "vacuum_error" ? n !== "dock" && !!e.entities?.vacuum_error : t === "water_shortage" ? n !== "dock" && !!e.entities?.water_shortage : t === "dock_error" ? n !== "robot" && !!e.dock?.entities?.error : t === "dock_clean_water_tank" ? n !== "robot" && !!e.dock?.entities?.clean_water_tank : t === "dock_dirty_water_tank" ? n !== "robot" && !!e.dock?.entities?.dirty_water_tank : t === "dock_cleaning_solution" ? n !== "robot" && !!e.dock?.entities?.cleaning_solution : e.alerts?.maintenance !== !1 && (e.maintenance?.items?.length ?? 0) > 0;
+	}
 	_renderProgram(e, t) {
-		let n = Ze[this._language], r = e.name || (e.entity ? this.hass?.states[e.entity]?.attributes.friendly_name : void 0) || e.entity || `${n.program} ${t + 1}`, i = e.kind;
-		return C`<article class="program">
+		let n = V[this._language], r = e.name || (e.entity ? this.hass?.states[e.entity]?.attributes.friendly_name : void 0) || e.entity || `${n.program} ${t + 1}`, i = e.kind;
+		return y`<article class="program">
       <div class="program-head">
         <span class="program-title" title=${r}>${r}</span>
         <button class="secondary" type="button" aria-label="${n.remove}: ${r}"
           @click=${() => this._removeProgram(t)}>${n.remove}</button>
       </div>
-      <div class="grid">
-        <div class="field full">
-          ${e.action && !e.entity ? C`<span class="source-note">Home Assistant action</span>` : this._entityPicker(e.entity ?? "", ["button"], n.chooseButton, (e) => this._updateProgramEntity(t, e))}
+        <div class="field">
+          ${e.action && !e.entity ? y`<span class="source-note">Home Assistant action</span>` : this._entityPicker(e.entity ?? "", ["button"], n.chooseButton, (e) => this._updateProgramEntity(t, e), `program-${t}`)}
         </div>
         <div class="field">
           <label for="program-name-${t}">${n.programName}</label>
           <input id="program-name-${t}" type="text" .value=${e.name ?? ""}
-            @input=${(e) => this._updateProgramName(t, A(e))} />
+            @change=${this._flushTyping}
+            @input=${(e) => this._updateProgramName(t, U(e))} />
         </div>
         <div class="field">
           <label for="program-kind-${t}">${n.kind}</label>
           <select id="program-kind-${t}" .value=${i ?? "unknown"}
-            @change=${(e) => this._updateProgram(t, { kind: A(e) })}>
-            ${this._unknownOption(i, Ue)}
+            @change=${(e) => this._updateProgram(t, { kind: U(e) })}>
+            ${this._unknownOption(i, Jt)}
             <option value="vacuum">${n.kindVacuum}</option>
             <option value="mop">${n.kindMop}</option>
             <option value="combo">${n.kindCombo}</option>
             <option value="unknown">${n.kindUnknown}</option>
           </select>
         </div>
-      </div>
     </article>`;
 	}
 	_renderBinaryDockField(e, t, n) {
-		let r = Ze[this._language], i = typeof t == "string" ? t : t?.entity ?? "", a = typeof t == "object" ? t.on_is : void 0, o = a ?? "unknown";
-		return C`<div class="field">
+		let r = V[this._language], i = typeof t == "string" ? t : t?.entity ?? "", a = typeof t == "object" ? t.on_is : void 0, o = a ?? "unknown";
+		return y`<div class="field">
       ${this._entityPicker(i, ["binary_sensor"], n, (t) => this._updateBinaryDockEntity(e, t))}
       <label for="dock-${e}-on-is">${r.onMeaning}</label>
       <select id="dock-${e}-on-is" .value=${o} ?disabled=${!i}
-        @change=${(t) => this._updateBinaryDockMeaning(e, A(t))}>
-        ${this._unknownOption(a, He)}
+        @change=${(t) => this._updateBinaryDockMeaning(e, U(t))}>
+        ${this._unknownOption(a, qt)}
         <option value="unknown">${r.onUnknown}</option>
         <option value="ok">${r.onOk}</option>
         <option value="warning">${r.onWarning}</option>
@@ -1391,7 +2384,7 @@ var $e = class extends O {
 		return e.overview?.items === void 0 ? e.density === "compact" ? ["battery"] : ["battery", "progress"] : e.overview.items;
 	}
 	_defaultSectionOrder(e, t) {
-		return e === "dock" ? Je : e === "robot" || t === "compact" ? qe : Ke;
+		return e === "dock" ? $t : e === "robot" || t === "compact" ? Qt : Zt;
 	}
 	_effectiveSectionOrder(e) {
 		return e.sections?.order === void 0 ? this._defaultSectionOrder(e.view ?? "combined", e.density) : e.sections.order;
@@ -1411,7 +2404,7 @@ var $e = class extends O {
 			"maintenance",
 			"map",
 			"diagnostics"
-		] : Ge;
+		] : Xt;
 	}
 	_entityFieldsForContext(e, t) {
 		if (e === "dock") return [];
@@ -1434,14 +2427,14 @@ var $e = class extends O {
 			"mop_intensity",
 			"volume"
 		]) n.add(e);
-		return t.has("map") && n.add("map"), t.has("alerts") && (n.add("water_shortage"), n.add("vacuum_error")), t.has("programs") && (n.add("mop_attached"), n.add("water_tank_attached")), Xe.filter((e) => n.has(e.key));
+		return t.has("map") && n.add("map"), t.has("alerts") && (n.add("water_shortage"), n.add("vacuum_error")), t.has("programs") && (n.add("mop_attached"), n.add("water_tank_attached")), tn.filter((e) => n.has(e.key));
 	}
 	_updateOverviewItem(e, t) {
 		let n = this._config;
 		if (!n) return;
-		let r = k(n), i = this._effectiveOverviewItems(n), a = new Set(i);
+		let r = H(n), i = this._effectiveOverviewItems(n), a = new Set(i);
 		t ? a.add(e) : a.delete(e);
-		let o = We.filter((e) => a.has(e)), s = i.filter((e, t) => !We.includes(e) && i.indexOf(e) === t);
+		let o = Yt.filter((e) => a.has(e)), s = i.filter((e, t) => !Yt.includes(e) && i.indexOf(e) === t);
 		r.overview = {
 			...r.overview ?? {},
 			items: [...o, ...s]
@@ -1450,18 +2443,61 @@ var $e = class extends O {
 	_updateSection(e, t) {
 		let n = this._config;
 		if (!n) return;
-		let r = k(n), i = this._effectiveSectionOrder(n), a = new Set(i);
+		let r = H(n), i = this._effectiveSectionOrder(n), a = new Set(i);
 		t ? a.add(e) : a.delete(e);
-		let o = Ye.filter((e) => a.has(e)), s = i.filter((e, t) => !Ye.includes(e) && i.indexOf(e) === t);
+		let o = en.filter((e) => a.has(e)), s = i.filter((e, t) => !en.includes(e) && i.indexOf(e) === t);
 		r.sections = {
 			...r.sections ?? {},
 			order: [...o, ...s]
+		}, e === "alerts" && (r.alerts = {
+			...r.alerts ?? {},
+			enabled: t
+		}), this._commit(r);
+	}
+	_updateMaintenanceNotices(e) {
+		if (!this._config) return;
+		let t = H(this._config);
+		t.alerts = {
+			...t.alerts ?? {},
+			maintenance: e
+		}, this._commit(t);
+	}
+	_updateAlertSeverity(e, t) {
+		let n = this._config;
+		if (!n || !Ut.includes(t)) return;
+		let r = H(n);
+		r.alerts = {
+			...r.alerts ?? {},
+			severities: {
+				...r.alerts?.severities ?? {},
+				[e]: t
+			}
 		}, this._commit(r);
+	}
+	_updateMaintenanceItemNumber(e, t, n) {
+		let r = this._config;
+		if (!r?.maintenance?.items?.[e]) return;
+		let i = H(r), a = i.maintenance.items[e];
+		if (n.trim() === "") delete a[t];
+		else {
+			let e = Number(n);
+			if (!Number.isFinite(e)) return;
+			a[t] = e;
+			let { warning: r, critical: o } = Dt(a, i.maintenance);
+			o > r && (t === "warning_below" ? a.critical_below = e : a.warning_below = e);
+		}
+		this._commit(i);
+	}
+	_updateMaintenanceItemSeverity(e, t, n) {
+		let r = this._config;
+		if (!r?.maintenance?.items?.[e] || !Ut.includes(n)) return;
+		let i = H(r);
+		i.maintenance.items[e][t] = n, this._commit(i);
 	}
 	_updateTopLevel(e, t) {
 		let n = this._config;
 		if (!n) return;
-		let r = k(n);
+		let r = H(n);
 		if (e === "name") t ? r.name = t : delete r.name;
 		else if (e === "entity") r.entity = t;
 		else if (e === "view") {
@@ -1471,18 +2507,18 @@ var $e = class extends O {
 				order: [...this._defaultSectionOrder(e, r.density)]
 			};
 		} else e === "density" ? r.density = t : r.appearance = t;
-		this._commit(r);
+		this._commit(r, e === "name");
 	}
 	_updateSemanticEntity(e, t) {
 		let n = this._config;
 		if (!n) return;
-		let r = k(n), i = { ...r.entities ?? {} };
+		let r = H(n), i = { ...r.entities ?? {} };
 		t ? i[e] = t : delete i[e], Object.keys(i).length > 0 ? r.entities = i : delete r.entities, this._commit(r);
 	}
 	_updateDockDisplay(e) {
 		let t = this._config;
 		if (!t) return;
-		let n = k(t);
+		let n = H(t);
 		n.dock = {
 			...n.dock ?? {},
 			display: e
@@ -1491,13 +2527,13 @@ var $e = class extends O {
 	_updateSimpleDockEntity(e, t) {
 		let n = this._config;
 		if (!n) return;
-		let r = k(n), i = { ...r.dock ?? {} }, a = { ...i.entities ?? {} };
+		let r = H(n), i = { ...r.dock ?? {} }, a = { ...i.entities ?? {} };
 		t ? a[e] = t : delete a[e], this._replaceDockEntities(r, i, a);
 	}
 	_updateBinaryDockEntity(e, t) {
 		let n = this._config;
 		if (!n) return;
-		let r = k(n), i = { ...r.dock ?? {} }, a = { ...i.entities ?? {} }, o = a[e];
+		let r = H(n), i = { ...r.dock ?? {} }, a = { ...i.entities ?? {} }, o = a[e];
 		if (t) {
 			let n = typeof o == "object" && o ? o : void 0;
 			a[e] = {
@@ -1511,7 +2547,7 @@ var $e = class extends O {
 	_updateBinaryDockMeaning(e, t) {
 		let n = this._config;
 		if (!n) return;
-		let r = k(n), i = { ...r.dock ?? {} }, a = { ...i.entities ?? {} }, o = a[e], s = typeof o == "string" ? o : typeof o == "object" && o ? o.entity : void 0;
+		let r = H(n), i = { ...r.dock ?? {} }, a = { ...i.entities ?? {} }, o = a[e], s = typeof o == "string" ? o : typeof o == "object" && o ? o.entity : void 0;
 		s && (a[e] = {
 			...typeof o == "object" && o ? o : {},
 			entity: s,
@@ -1524,7 +2560,7 @@ var $e = class extends O {
 	_removeProgram(e) {
 		let t = this._config;
 		if (!t?.programs) return;
-		let n = k(t), r = [...n.programs?.items ?? []];
+		let n = H(t), r = [...n.programs?.items ?? []];
 		r.splice(e, 1), n.programs = {
 			...n.programs,
 			guard: "confirm",
@@ -1534,7 +2570,7 @@ var $e = class extends O {
 	_updateProgram(e, t) {
 		let n = this._config, r = n?.programs?.items?.[e];
 		if (!n || !r) return;
-		let i = k(n), a = [...i.programs?.items ?? []];
+		let i = H(n), a = [...i.programs?.items ?? []];
 		a[e] = {
 			...a[e],
 			...t,
@@ -1548,48 +2584,52 @@ var $e = class extends O {
 	_updateProgramName(e, t) {
 		let n = this._config, r = n?.programs?.items?.[e];
 		if (!n || !r) return;
-		let i = k(r);
-		t ? i.name = t : delete i.name, i.guard = "confirm", this._replaceProgram(e, i);
+		let i = H(r);
+		t ? i.name = t : delete i.name, i.guard = "confirm", this._replaceProgram(e, i, !0);
 	}
 	_updateProgramEntity(e, t) {
 		let n = this._config, r = n?.programs?.items?.[e];
 		if (!n || !r) return;
-		let i = k(r);
+		let i = H(r);
 		t ? (i.entity = t, delete i.action) : delete i.entity, i.guard = "confirm", this._replaceProgram(e, i);
 	}
-	_replaceProgram(e, t) {
-		let n = this._config;
-		if (!n) return;
-		let r = k(n), i = [...r.programs?.items ?? []];
-		i[e] = t, r.programs = {
-			...r.programs ?? {},
+	_replaceProgram(e, t, n = !1) {
+		let r = this._config;
+		if (!r) return;
+		let i = H(r), a = [...i.programs?.items ?? []];
+		a[e] = t, i.programs = {
+			...i.programs ?? {},
 			guard: "confirm",
-			items: i
-		}, this._commit(r);
+			items: a
+		}, this._commit(i, n);
 	}
-	_commit(e) {
-		let t = Qe(e);
-		this._config = t, this.dispatchEvent(new CustomEvent("config-changed", {
-			detail: { config: k(t) },
+	_commit(e, t = !1) {
+		window.clearTimeout(this._typingTimer), this._typingTimer = void 0, this._config = nn(e), t ? this._typingTimer = window.setTimeout(this._flushTyping, on) : this._share();
+	}
+	_share() {
+		if (!this._config) return;
+		let e = JSON.stringify(this._config);
+		e !== this._sharedConfig && (this._sharedConfig = e, this._previewFirst = this.hasUpdated, this.dispatchEvent(new CustomEvent("config-changed", {
+			detail: { config: H(this._config) },
 			bubbles: !0,
 			composed: !0
-		}));
+		})));
 	}
 };
-customElements.get("vacuum-control-card-editor") || customElements.define("vacuum-control-card-editor", $e);
+customElements.get("vacuum-control-card-editor") || customElements.define("vacuum-control-card-editor", ln);
 //#endregion
 //#region node_modules/lit-html/directive.js
-var j = {
+var un = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, et = (e) => (...t) => ({
+}, dn = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), tt = class {
+}), fn = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -1603,80 +2643,95 @@ var j = {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, { I: nt } = Ne, rt = (e) => e.strings === void 0, it = {}, at = (e, t = it) => e._$AH = t, ot = et(class extends tt {
+}, { I: pn } = Le, mn = (e) => e.strings === void 0, hn = {}, gn = (e, t = hn) => e._$AH = t, _n = dn(class extends fn {
 	constructor(e) {
-		if (super(e), e.type !== j.PROPERTY && e.type !== j.ATTRIBUTE && e.type !== j.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
-		if (!rt(e)) throw Error("`live` bindings can only contain a single expression");
+		if (super(e), e.type !== un.PROPERTY && e.type !== un.ATTRIBUTE && e.type !== un.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
+		if (!mn(e)) throw Error("`live` bindings can only contain a single expression");
 	}
 	render(e) {
 		return e;
 	}
 	update(e, [t]) {
-		if (t === w || t === T) return t;
+		if (t === b || t === x) return t;
 		let n = e.element, r = e.name;
-		if (e.type === j.PROPERTY) {
-			if (t === n[r]) return w;
-		} else if (e.type === j.BOOLEAN_ATTRIBUTE) {
-			if (!!t === n.hasAttribute(r)) return w;
-		} else if (e.type === j.ATTRIBUTE && n.getAttribute(r) === t + "") return w;
-		return at(e), t;
+		if (e.type === un.PROPERTY) {
+			if (t === n[r]) return b;
+		} else if (e.type === un.BOOLEAN_ATTRIBUTE) {
+			if (!!t === n.hasAttribute(r)) return b;
+		} else if (e.type === un.ATTRIBUTE && n.getAttribute(r) === t + "") return b;
+		return gn(e), t;
 	}
-}), st = 15e3, ct = [
+}), vn = 15e3, yn = [
 	"0",
 	"none",
 	"ok",
 	"no_error"
-], lt = [
+], bn = [
 	"activity",
 	"controls",
 	"programs",
 	"alerts",
 	"dock"
-], ut = [
+], xn = [
 	"activity",
 	"controls",
 	"programs",
 	"alerts"
-], dt = [
+], Sn = [
 	"alerts",
 	"dock",
 	"maintenance",
 	"diagnostics"
-], ft = ["battery", "progress"], pt = ["battery"], mt = [
+], Cn = ["battery", "progress"], wn = ["battery"], Tn = [
 	"combined",
 	"robot",
 	"dock"
-], ht = [
+], En = [
 	"auto",
 	"compact",
 	"comfortable",
 	"detailed"
-], gt = ["adaptive", "accent"], _t = [
+], Dn = ["adaptive", "accent"], On = [
+	"info",
+	"warning",
+	"critical"
+], kn = [
 	"battery",
 	"progress",
 	"area",
 	"duration"
-], vt = [
+], An = [
 	"expanded",
 	"collapsed",
 	"hidden"
-], yt = ["confirm"], bt = [
+], jn = ["hours", "sensor"], Mn = ["confirm"], Nn = [
 	"vacuum",
 	"mop",
 	"combo",
 	"unknown"
-], xt = [
+], Pn = [
 	"ok",
 	"warning",
 	"active",
 	"installed",
 	"missing",
 	"unknown"
-], St = [
+], Fn = [
 	"none",
 	"subtle",
 	"expressive"
-], Ct = [
+], In = {
+	robot_unavailable: "critical",
+	robot_offline: "critical",
+	vacuum_error: "critical",
+	dock_error: "critical",
+	water_shortage: "warning",
+	dock_clean_water_tank: "warning",
+	dock_dirty_water_tank: "warning",
+	dock_cleaning_solution: "warning",
+	maintenance_warning: "warning",
+	maintenance_critical: "critical"
+}, Ln = [
 	"more-info",
 	"toggle",
 	"perform-action",
@@ -1684,7 +2739,7 @@ var j = {
 	"url",
 	"assist",
 	"none"
-], wt = [
+], Rn = [
 	"status",
 	"battery",
 	"charging",
@@ -1703,58 +2758,94 @@ var j = {
 	"water_tank_attached",
 	"water_shortage",
 	"vacuum_error"
-], Tt = /^[a-z0-9_]+\.[a-z0-9_]+$/, M = class extends Error {
+], zn = /^[a-z0-9_]+\.[a-z0-9_]+$/, W = class extends Error {
 	constructor(e) {
-		super(`Vacuum Control Card: ${e}`), this.name = "VacuumCardConfigError";
+		super(`Vacuum Control Card: ${e[Ue()]}`), this.name = "VacuumCardConfigError";
 	}
 };
-function N(e) {
+function G(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function P(e, t) {
+function K(e, t) {
 	return typeof t == "string" && e.includes(t);
 }
-function F(e, t) {
-	if (e !== void 0 && !N(e)) throw new M(`"${t}" muss ein Objekt sein.`);
+function q(e, t) {
+	if (e !== void 0 && !G(e)) throw new W({
+		de: `"${t}" muss ein Objekt sein.`,
+		en: `"${t}" must be an object.`
+	});
 }
-function Et(e, t) {
-	if (e !== void 0 && !Array.isArray(e)) throw new M(`"${t}" muss eine Liste sein.`);
+function Bn(e, t) {
+	if (e !== void 0 && !Array.isArray(e)) throw new W({
+		de: `"${t}" muss eine Liste sein.`,
+		en: `"${t}" must be a list.`
+	});
 }
-function I(e, t) {
-	if (typeof e != "string" || !Tt.test(e)) throw new M(`"${t}" muss eine gültige Home-Assistant-Entitäts-ID sein.`);
+function Vn(e, t) {
+	if (typeof e != "string" || !zn.test(e)) throw new W({
+		de: `"${t}" muss eine gültige Home-Assistant-Entitäts-ID sein.`,
+		en: `"${t}" must be a valid Home Assistant entity ID.`
+	});
 }
-function L(e, t) {
-	if (e !== void 0 && typeof e != "string") throw new M(`"${t}" muss Text sein.`);
+function J(e, t) {
+	if (e !== void 0 && typeof e != "string") throw new W({
+		de: `"${t}" muss Text sein.`,
+		en: `"${t}" must be text.`
+	});
 }
-function R(e, t) {
-	if (e !== void 0 && typeof e != "boolean") throw new M(`"${t}" muss true oder false sein.`);
+function Y(e, t) {
+	if (e !== void 0 && typeof e != "boolean") throw new W({
+		de: `"${t}" muss true oder false sein.`,
+		en: `"${t}" must be true or false.`
+	});
 }
-function Dt(e, t) {
-	if (e !== void 0 && (typeof e != "number" || !Number.isFinite(e))) throw new M(`"${t}" muss eine endliche Zahl sein.`);
+function Hn(e, t) {
+	if (e !== void 0 && (typeof e != "number" || !Number.isFinite(e))) throw new W({
+		de: `"${t}" muss eine endliche Zahl sein.`,
+		en: `"${t}" must be a finite number.`
+	});
 }
-function Ot(e, t) {
-	if (!Array.isArray(e) || e.some((e) => typeof e != "string")) throw new M(`"${t}" muss eine Liste aus Textwerten sein.`);
+function Un(e, t) {
+	if (!Array.isArray(e) || e.some((e) => typeof e != "string")) throw new W({
+		de: `"${t}" muss eine Liste aus Textwerten sein.`,
+		en: `"${t}" must be a list of text values.`
+	});
 }
-function z(e, t, n) {
-	if (e !== void 0 && !P(t, e)) throw new M(`"${n}" muss einer der Werte ${t.join(", ")} sein.`);
+function X(e, t, n) {
+	if (e !== void 0 && !K(t, e)) throw new W({
+		de: `"${n}" muss einer der Werte ${t.join(", ")} sein.`,
+		en: `"${n}" must be one of: ${t.join(", ")}.`
+	});
 }
-function kt(e, t, n = "entity") {
-	if (typeof e != "string" || !Tt.test(e)) throw new M(`"${n}" muss eine g\u00fcltige ${t}-Entit\u00e4ts-ID sein (z. B. "${t}.mein_geraet").`);
+function Wn(e, t, n = "entity") {
+	if (typeof e != "string" || !zn.test(e)) throw new W({
+		de: `"${n}" muss eine gültige ${t}-Entitäts-ID sein (z. B. "${t}.mein_geraet").`,
+		en: `"${n}" must be a valid ${t} entity ID (for example "${t}.my_device").`
+	});
 	let r = e.slice(0, e.indexOf("."));
-	if (r !== t) throw new M(`"${n}" muss zur Domain "${t}" geh\u00f6ren; erhalten wurde "${r}".`);
+	if (r !== t) throw new W({
+		de: `"${n}" muss zur Domain "${t}" gehören; erhalten wurde "${r}".`,
+		en: `"${n}" must belong to the "${t}" domain; received "${r}".`
+	});
 }
-function At(e, t = "entity") {
-	kt(e, "vacuum", t);
+function Gn(e, t = "entity") {
+	Wn(e, "vacuum", t);
 }
-function jt(e, t = "programs.items[].entity") {
-	kt(e, "button", t);
+function Kn(e, t = "programs.items[].entity") {
+	Wn(e, "button", t);
 }
-function Mt(e, t = "programs.guard") {
-	if (!P(yt, e)) throw new M(`"${t}" darf nicht ungesichert sein. Erlaubt ist nur "confirm".`);
+function qn(e, t = "programs.guard") {
+	if (!K(Mn, e)) throw new W({
+		de: `"${t}" darf nicht ungesichert sein. Erlaubt ist nur "confirm".`,
+		en: `"${t}" must not be unguarded. Only "confirm" is allowed.`
+	});
 }
-function Nt(e, t) {
+function Jn(e, t) {
 	if (e !== void 0 && typeof e != "boolean") {
-		if (!N(e)) throw new M(`"${t}" muss true, false oder ein Best\u00e4tigungsobjekt sein.`);
+		if (!G(e)) throw new W({
+			de: `"${t}" muss true, false oder ein Bestätigungsobjekt sein.`,
+			en: `"${t}" must be true, false or a confirmation object.`
+		});
 		for (let n of [
 			"title",
 			"text",
@@ -1762,80 +2853,137 @@ function Nt(e, t) {
 			"dismiss_text"
 		]) {
 			let r = e[n];
-			if (r !== void 0 && typeof r != "string") throw new M(`"${t}.${n}" muss Text sein.`);
+			if (r !== void 0 && typeof r != "string") throw new W({
+				de: `"${t}.${n}" muss Text sein.`,
+				en: `"${t}.${n}" must be text.`
+			});
 		}
 	}
 }
-function Pt(e, t) {
-	if (!N(e)) throw new M(`"${t}" muss eine Dashboard-Aktion sein.`);
-	if (!P(Ct, e.action)) throw new M(`"${t}.action" enth\u00e4lt keinen unterst\u00fctzten Dashboard-Aktionstyp.`);
-	Nt(e.confirmation, `${t}.confirmation`);
+function Yn(e, t) {
+	if (!G(e)) throw new W({
+		de: `"${t}" muss eine Dashboard-Aktion sein.`,
+		en: `"${t}" must be a dashboard action.`
+	});
+	if (!K(Ln, e.action)) throw new W({
+		de: `"${t}.action" enthält keinen unterstützten Dashboard-Aktionstyp.`,
+		en: `"${t}.action" does not contain a supported dashboard action type.`
+	});
+	Jn(e.confirmation, `${t}.confirmation`);
 	for (let n of [
 		"perform_action",
 		"navigation_path",
 		"url_path"
-	]) L(e[n], `${t}.${n}`);
-	if (F(e.target, `${t}.target`), F(e.data, `${t}.data`), e.action === "perform-action" && typeof e.perform_action != "string") throw new M(`"${t}.perform_action" ist für eine perform-action-Aktion erforderlich.`);
-	if (e.action === "navigate" && typeof e.navigation_path != "string") throw new M(`"${t}.navigation_path" ist für eine navigate-Aktion erforderlich.`);
-	if (e.action === "url" && typeof e.url_path != "string") throw new M(`"${t}.url_path" ist für eine url-Aktion erforderlich.`);
+	]) J(e[n], `${t}.${n}`);
+	if (q(e.target, `${t}.target`), q(e.data, `${t}.data`), e.action === "perform-action" && typeof e.perform_action != "string") throw new W({
+		de: `"${t}.perform_action" ist für eine perform-action-Aktion erforderlich.`,
+		en: `"${t}.perform_action" is required for a perform-action action.`
+	});
+	if (e.action === "navigate" && typeof e.navigation_path != "string") throw new W({
+		de: `"${t}.navigation_path" ist für eine navigate-Aktion erforderlich.`,
+		en: `"${t}.navigation_path" is required for a navigate action.`
+	});
+	if (e.action === "url" && typeof e.url_path != "string") throw new W({
+		de: `"${t}.url_path" ist für eine url-Aktion erforderlich.`,
+		en: `"${t}.url_path" is required for a url action.`
+	});
 }
-function Ft(e, t) {
-	if (!N(e)) throw new M(`"${t}" muss ein Objekt sein.`);
-	if (!P(wt, e.condition)) throw new M(`"${t}.condition" referenziert keine unterst\u00fctzte semantische Entit\u00e4t.`);
-	if (typeof e.expected != "boolean" && typeof e.expected != "string" && typeof e.expected != "number") throw new M(`"${t}.expected" muss boolean, Text oder eine Zahl sein.`);
-	if (typeof e.expected == "number" && !Number.isFinite(e.expected)) throw new M(`"${t}.expected" muss eine endliche Zahl sein.`);
-	if (e.severity !== void 0 && !P([
+function Xn(e, t) {
+	if (!G(e)) throw new W({
+		de: `"${t}" muss ein Objekt sein.`,
+		en: `"${t}" must be an object.`
+	});
+	if (!K(Rn, e.condition)) throw new W({
+		de: `"${t}.condition" referenziert keine unterstützte semantische Entität.`,
+		en: `"${t}.condition" does not reference a supported semantic entity.`
+	});
+	if (typeof e.expected != "boolean" && typeof e.expected != "string" && typeof e.expected != "number") throw new W({
+		de: `"${t}.expected" muss boolean, Text oder eine Zahl sein.`,
+		en: `"${t}.expected" must be a boolean, text or a number.`
+	});
+	if (typeof e.expected == "number" && !Number.isFinite(e.expected)) throw new W({
+		de: `"${t}.expected" muss eine endliche Zahl sein.`,
+		en: `"${t}.expected" must be a finite number.`
+	});
+	if (e.severity !== void 0 && !K([
 		"block",
 		"warn",
 		"ignore"
-	], e.severity)) throw new M(`"${t}.severity" muss "block", "warn" oder "ignore" sein.`);
-	if (e.message !== void 0 && typeof e.message != "string") throw new M(`"${t}.message" muss Text sein.`);
+	], e.severity)) throw new W({
+		de: `"${t}.severity" muss "block", "warn" oder "ignore" sein.`,
+		en: `"${t}.severity" must be "block", "warn" or "ignore".`
+	});
+	if (e.message !== void 0 && typeof e.message != "string") throw new W({
+		de: `"${t}.message" muss Text sein.`,
+		en: `"${t}.message" must be text.`
+	});
 }
-function It(e, t = 0) {
+function Zn(e, t = 0) {
 	let n = `programs.items[${t}]`;
-	if (!N(e)) throw new M(`"${n}" muss ein Objekt sein.`);
+	if (!G(e)) throw new W({
+		de: `"${n}" muss ein Objekt sein.`,
+		en: `"${n}" must be an object.`
+	});
 	let r = e.entity !== void 0;
-	if (r === (e.action !== void 0)) throw new M(`"${n}" muss genau eine Quelle aus "entity" oder "action" besitzen.`);
-	r ? jt(e.entity, `${n}.entity`) : Pt(e.action, `${n}.action`);
+	if (r === (e.action !== void 0)) throw new W({
+		de: `"${n}" muss genau eine Quelle aus "entity" oder "action" besitzen.`,
+		en: `"${n}" must have exactly one source: "entity" or "action".`
+	});
+	r ? Kn(e.entity, `${n}.entity`) : Yn(e.action, `${n}.action`);
 	for (let t of [
 		"name",
 		"icon",
 		"description",
 		"color"
-	]) L(e[t], `${n}.${t}`);
-	if (R(e.hidden, `${n}.hidden`), e.confirmation !== void 0 && Nt(e.confirmation, `${n}.confirmation`), e.guard !== void 0 && Mt(e.guard, `${n}.guard`), e.kind !== void 0 && !P(bt, e.kind)) throw new M(`"${n}.kind" muss vacuum, mop, combo oder unknown sein.`);
+	]) J(e[t], `${n}.${t}`);
+	if (Y(e.hidden, `${n}.hidden`), e.confirmation !== void 0 && Jn(e.confirmation, `${n}.confirmation`), e.guard !== void 0 && qn(e.guard, `${n}.guard`), e.kind !== void 0 && !K(Nn, e.kind)) throw new W({
+		de: `"${n}.kind" muss vacuum, mop, combo oder unknown sein.`,
+		en: `"${n}.kind" must be vacuum, mop, combo or unknown.`
+	});
 	if (e.requires !== void 0) {
-		if (!Array.isArray(e.requires)) throw new M(`"${n}.requires" muss eine Liste sein.`);
+		if (!Array.isArray(e.requires)) throw new W({
+			de: `"${n}.requires" muss eine Liste sein.`,
+			en: `"${n}.requires" must be a list.`
+		});
 		e.requires.forEach((e, t) => {
-			Ft(e, `${n}.requires[${t}]`);
+			Xn(e, `${n}.requires[${t}]`);
 		});
 	}
 }
-function Lt(e = st) {
+function Qn(e = vn) {
 	let t;
 	if (typeof e == "number") t = e;
 	else if (typeof e == "string") {
 		let n = /^([0-9]+(?:\.[0-9]+)?)\s*(ms|s|m|h)?$/i.exec(e.trim());
-		if (n === null) throw new M("\"programs.acknowledgement_timeout\" muss eine positive Dauer wie \"15s\" oder eine Millisekundenzahl sein.");
+		if (n === null) throw new W({
+			de: "\"programs.acknowledgement_timeout\" muss eine positive Dauer wie \"15s\" oder eine Millisekundenzahl sein.",
+			en: "\"programs.acknowledgement_timeout\" must be a positive duration such as \"15s\" or a number of milliseconds."
+		});
 		t = Number(n[1]) * {
 			ms: 1,
 			s: 1e3,
 			m: 6e4,
 			h: 36e5
 		}[n[2]?.toLowerCase() ?? "ms"];
-	} else throw new M("\"programs.acknowledgement_timeout\" muss Text oder eine Zahl sein.");
+	} else throw new W({
+		de: "\"programs.acknowledgement_timeout\" muss Text oder eine Zahl sein.",
+		en: "\"programs.acknowledgement_timeout\" must be text or a number."
+	});
 	let n = Math.round(t);
-	if (!Number.isSafeInteger(n) || n <= 0) throw new M("\"programs.acknowledgement_timeout\" muss größer als 0 sein.");
+	if (!Number.isSafeInteger(n) || n <= 0) throw new W({
+		de: "\"programs.acknowledgement_timeout\" muss größer als 0 sein.",
+		en: "\"programs.acknowledgement_timeout\" must be greater than 0."
+	});
 	return n;
 }
-function Rt(e) {
-	if (e !== void 0 && (F(e, "entities"), N(e))) for (let t of wt) {
+function $n(e) {
+	if (e !== void 0 && (q(e, "entities"), G(e))) for (let t of Rn) {
 		let n = e[t];
-		n !== void 0 && I(n, `entities.${t}`);
+		n !== void 0 && Vn(n, `entities.${t}`);
 	}
 }
-function zt(e) {
-	if (e !== void 0 && (F(e, "controls"), N(e))) {
+function er(e) {
+	if (e !== void 0 && (q(e, "controls"), G(e))) {
 		for (let t of [
 			"start_pause",
 			"stop",
@@ -1843,37 +2991,49 @@ function zt(e) {
 			"locate"
 		]) {
 			let n = e[t];
-			if (n !== void 0 && n !== !0 && n !== !1 && n !== "auto") throw new M(`"controls.${t}" muss true, false oder "auto" sein.`);
+			if (n !== void 0 && n !== !0 && n !== !1 && n !== "auto") throw new W({
+				de: `"controls.${t}" muss true, false oder "auto" sein.`,
+				en: `"controls.${t}" must be true, false or "auto".`
+			});
 		}
-		R(e.confirm_stop_while_active, "controls.confirm_stop_while_active"), R(e.confirm_return_while_active, "controls.confirm_return_while_active");
+		Y(e.confirm_stop_while_active, "controls.confirm_stop_while_active"), Y(e.confirm_return_while_active, "controls.confirm_return_while_active");
 	}
 }
-function Bt(e) {
-	if (e !== void 0 && (F(e, "overview"), !(!N(e) || e.items === void 0))) {
-		if (!Array.isArray(e.items)) throw new M("\"overview.items\" muss eine Liste sein.");
+function tr(e) {
+	if (e !== void 0 && (q(e, "overview"), !(!G(e) || e.items === void 0))) {
+		if (!Array.isArray(e.items)) throw new W({
+			de: "\"overview.items\" muss eine Liste sein.",
+			en: "\"overview.items\" must be a list."
+		});
 		e.items.forEach((e, t) => {
-			if (!P(_t, e)) throw new M(`"overview.items[${t}]" muss einer der Werte ${_t.join(", ")} sein.`);
+			if (!K(kn, e)) throw new W({
+				de: `"overview.items[${t}]" muss einer der Werte ${kn.join(", ")} sein.`,
+				en: `"overview.items[${t}]" must be one of: ${kn.join(", ")}.`
+			});
 		});
 	}
 }
-function Vt(e, t) {
+function nr(e, t) {
 	if (typeof e == "string") {
-		I(e, t);
+		Vn(e, t);
 		return;
 	}
-	if (!N(e)) throw new M(`"${t}" muss eine Entitäts-ID oder ein Objekt sein.`);
-	I(e.entity, `${t}.entity`), z(e.on_is, xt, `${t}.on_is`), L(e.name, `${t}.name`);
+	if (!G(e)) throw new W({
+		de: `"${t}" muss eine Entitäts-ID oder ein Objekt sein.`,
+		en: `"${t}" must be an entity ID or an object.`
+	});
+	Vn(e.entity, `${t}.entity`), X(e.on_is, Pn, `${t}.on_is`), J(e.name, `${t}.name`);
 }
-function Ht(e) {
-	if (e !== void 0 && (F(e, "dock"), N(e))) {
-		z(e.display, vt, "dock.display");
+function rr(e) {
+	if (e !== void 0 && (q(e, "dock"), G(e))) {
+		X(e.display, An, "dock.display");
 		for (let t of [
 			"auto_expand_on_activity",
 			"auto_expand_on_warning",
 			"show_activity_in_header",
 			"show_warnings_in_header"
-		]) R(e[t], `dock.${t}`);
-		if (F(e.entities, "dock.entities"), N(e.entities)) {
+		]) Y(e[t], `dock.${t}`);
+		if (q(e.entities, "dock.entities"), G(e.entities)) {
 			for (let t of [
 				"error",
 				"mop_drying",
@@ -1882,7 +3042,7 @@ function Ht(e) {
 				"child_lock"
 			]) {
 				let n = e.entities[t];
-				n !== void 0 && I(n, `dock.entities.${t}`);
+				n !== void 0 && Vn(n, `dock.entities.${t}`);
 			}
 			for (let t of [
 				"clean_water_tank",
@@ -1890,86 +3050,125 @@ function Ht(e) {
 				"cleaning_solution"
 			]) {
 				let n = e.entities[t];
-				n !== void 0 && Vt(n, `dock.entities.${t}`);
+				n !== void 0 && nr(n, `dock.entities.${t}`);
 			}
 		}
 	}
 }
-function Ut(e) {
-	if (e !== void 0 && (F(e, "maintenance"), N(e) && (z(e.display, vt, "maintenance.display"), F(e.defaults, "maintenance.defaults"), N(e.defaults) && (Dt(e.defaults.warning_below, "maintenance.defaults.warning_below"), Dt(e.defaults.critical_below, "maintenance.defaults.critical_below")), e.items !== void 0))) {
-		if (!Array.isArray(e.items)) throw new M("\"maintenance.items\" muss eine Liste sein.");
-		e.items.forEach((e, t) => {
-			let n = `maintenance.items[${t}]`;
-			if (!N(e)) throw new M(`"${n}" muss ein Objekt sein.`);
-			I(e.entity, `${n}.entity`);
-			for (let t of [
-				"name",
-				"icon",
-				"kind"
-			]) L(e[t], `${n}.${t}`);
-			Dt(e.warning_below, `${n}.warning_below`), Dt(e.critical_below, `${n}.critical_below`);
+function ir(e) {
+	if (e !== void 0 && (q(e, "maintenance"), G(e))) {
+		if (X(e.display, An, "maintenance.display"), X(e.time_unit, jn, "maintenance.time_unit"), q(e.defaults, "maintenance.defaults"), G(e.defaults) && (Hn(e.defaults.warning_below, "maintenance.defaults.warning_below"), Hn(e.defaults.critical_below, "maintenance.defaults.critical_below"), typeof e.defaults.warning_below == "number" && typeof e.defaults.critical_below == "number" && e.defaults.critical_below > e.defaults.warning_below)) throw new W({
+			de: "\"maintenance.defaults.critical_below\" darf nicht größer als \"warning_below\" sein.",
+			en: "\"maintenance.defaults.critical_below\" must not be greater than \"warning_below\"."
 		});
-	}
-}
-function Wt(e) {
-	if (e !== void 0 && (F(e, "diagnostics"), N(e) && (z(e.display, vt, "diagnostics.display"), e.items !== void 0))) {
-		if (!Array.isArray(e.items)) throw new M("\"diagnostics.items\" muss eine Liste sein.");
-		e.items.forEach((e, t) => {
-			let n = `diagnostics.items[${t}]`;
-			if (!N(e)) throw new M(`"${n}" muss ein Objekt sein.`);
-			I(e.entity, `${n}.entity`), L(e.name, `${n}.name`), L(e.icon, `${n}.icon`), z(e.confirmation, ["always", "never"], `${n}.confirmation`);
-		});
-	}
-}
-function Gt(e) {
-	e !== void 0 && (F(e, "animations"), N(e) && (R(e.enabled, "animations.enabled"), z(e.intensity, St, "animations.intensity"), R(e.respect_reduced_motion, "animations.respect_reduced_motion")));
-}
-function Kt(e) {
-	e !== void 0 && (F(e, "error_handling"), N(e) && (e.clear_states !== void 0 && Ot(e.clear_states, "error_handling.clear_states"), R(e.show_raw_unknown_states, "error_handling.show_raw_unknown_states")));
-}
-function qt(e) {
-	e !== void 0 && (F(e, "sections"), N(e) && e.order !== void 0 && Ot(e.order, "sections.order"));
-}
-function Jt(e) {
-	if (e !== void 0 && (F(e, "state_map"), N(e))) for (let t of ["activity", "task_kind"]) {
-		let n = e[t];
-		if (n !== void 0) {
-			if (!N(n)) throw new M(`"state_map.${t}" muss ein Objekt sein.`);
-			for (let [e, r] of Object.entries(n)) Ot(r, `state_map.${t}.${e}`);
+		if (e.items !== void 0) {
+			if (!Array.isArray(e.items)) throw new W({
+				de: "\"maintenance.items\" muss eine Liste sein.",
+				en: "\"maintenance.items\" must be a list."
+			});
+			e.items.forEach((e, t) => {
+				let n = `maintenance.items[${t}]`;
+				if (!G(e)) throw new W({
+					de: `"${n}" muss ein Objekt sein.`,
+					en: `"${n}" must be an object.`
+				});
+				Vn(e.entity, `${n}.entity`);
+				for (let t of [
+					"name",
+					"icon",
+					"kind"
+				]) J(e[t], `${n}.${t}`);
+				if (Hn(e.warning_below, `${n}.warning_below`), Hn(e.critical_below, `${n}.critical_below`), X(e.warning_severity, On, `${n}.warning_severity`), X(e.critical_severity, On, `${n}.critical_severity`), typeof e.warning_below == "number" && typeof e.critical_below == "number" && e.critical_below > e.warning_below) throw new W({
+					de: `"${n}.critical_below" darf nicht größer als "warning_below" sein.`,
+					en: `"${n}.critical_below" must not be greater than "warning_below".`
+				});
+			});
 		}
 	}
 }
-function Yt(e) {
-	if (!N(e)) throw new M("Die Kartenkonfiguration muss ein Objekt sein.");
-	if (e.type !== "custom:vacuum-control-card") throw new M("\"type\" muss exakt \"custom:vacuum-control-card\" sein.");
-	At(e.entity), L(e.name, "name"), L(e.icon, "icon"), z(e.view, mt, "view"), z(e.density, ht, "density"), z(e.appearance, gt, "appearance"), Bt(e.overview), Rt(e.entities), zt(e.controls), F(e.programs, "programs"), N(e.programs) && (e.programs.guard !== void 0 && Mt(e.programs.guard), Lt(e.programs.acknowledgement_timeout), Et(e.programs.items, "programs.items"), Array.isArray(e.programs.items) && e.programs.items.forEach((e, t) => {
-		It(e, t);
-	})), Ht(e.dock), Ut(e.maintenance), Wt(e.diagnostics), Gt(e.animations), Kt(e.error_handling), qt(e.sections), Jt(e.state_map);
+function ar(e) {
+	if (e !== void 0 && (q(e, "alerts"), G(e) && (Y(e.enabled, "alerts.enabled"), Y(e.maintenance, "alerts.maintenance"), q(e.severities, "alerts.severities"), G(e.severities)))) for (let [t, n] of Object.entries(e.severities)) {
+		if (!(t in In)) throw new W({
+			de: `"alerts.severities.${t}" ist keine bekannte Hinweisquelle.`,
+			en: `"alerts.severities.${t}" is not a known notice source.`
+		});
+		X(n, On, `alerts.severities.${t}`);
+	}
 }
-function B(e, t = /* @__PURE__ */ new WeakMap()) {
+function or(e) {
+	if (e !== void 0 && (q(e, "diagnostics"), G(e) && (X(e.display, An, "diagnostics.display"), e.items !== void 0))) {
+		if (!Array.isArray(e.items)) throw new W({
+			de: "\"diagnostics.items\" muss eine Liste sein.",
+			en: "\"diagnostics.items\" must be a list."
+		});
+		e.items.forEach((e, t) => {
+			let n = `diagnostics.items[${t}]`;
+			if (!G(e)) throw new W({
+				de: `"${n}" muss ein Objekt sein.`,
+				en: `"${n}" must be an object.`
+			});
+			Vn(e.entity, `${n}.entity`), J(e.name, `${n}.name`), J(e.icon, `${n}.icon`), X(e.confirmation, ["always", "never"], `${n}.confirmation`);
+		});
+	}
+}
+function sr(e) {
+	e !== void 0 && (q(e, "animations"), G(e) && (Y(e.enabled, "animations.enabled"), X(e.intensity, Fn, "animations.intensity"), Y(e.respect_reduced_motion, "animations.respect_reduced_motion")));
+}
+function cr(e) {
+	e !== void 0 && (q(e, "error_handling"), G(e) && (e.clear_states !== void 0 && Un(e.clear_states, "error_handling.clear_states"), Y(e.show_raw_unknown_states, "error_handling.show_raw_unknown_states")));
+}
+function lr(e) {
+	e !== void 0 && (q(e, "sections"), G(e) && e.order !== void 0 && Un(e.order, "sections.order"));
+}
+function ur(e) {
+	if (e !== void 0 && (q(e, "state_map"), G(e))) for (let t of ["activity", "task_kind"]) {
+		let n = e[t];
+		if (n !== void 0) {
+			if (!G(n)) throw new W({
+				de: `"state_map.${t}" muss ein Objekt sein.`,
+				en: `"state_map.${t}" must be an object.`
+			});
+			for (let [e, r] of Object.entries(n)) Un(r, `state_map.${t}.${e}`);
+		}
+	}
+}
+function dr(e) {
+	if (!G(e)) throw new W({
+		de: "Die Kartenkonfiguration muss ein Objekt sein.",
+		en: "The card configuration must be an object."
+	});
+	if (e.type !== "custom:vacuum-control-card") throw new W({
+		de: "\"type\" muss exakt \"custom:vacuum-control-card\" sein.",
+		en: "\"type\" must be exactly \"custom:vacuum-control-card\"."
+	});
+	Gn(e.entity), J(e.name, "name"), J(e.icon, "icon"), X(e.view, Tn, "view"), X(e.density, En, "density"), X(e.appearance, Dn, "appearance"), tr(e.overview), ar(e.alerts), $n(e.entities), er(e.controls), q(e.programs, "programs"), G(e.programs) && (e.programs.guard !== void 0 && qn(e.programs.guard), Qn(e.programs.acknowledgement_timeout), Bn(e.programs.items, "programs.items"), Array.isArray(e.programs.items) && e.programs.items.forEach((e, t) => {
+		Zn(e, t);
+	})), rr(e.dock), ir(e.maintenance), or(e.diagnostics), sr(e.animations), cr(e.error_handling), lr(e.sections), ur(e.state_map);
+}
+function Z(e, t = /* @__PURE__ */ new WeakMap()) {
 	if (Array.isArray(e)) {
 		let n = t.get(e);
 		if (n !== void 0) return n;
 		let r = [];
 		t.set(e, r);
-		for (let n of e) r.push(B(n, t));
+		for (let n of e) r.push(Z(n, t));
 		return r;
 	}
-	if (N(e)) {
+	if (G(e)) {
 		let n = t.get(e);
 		if (n !== void 0) return n;
 		let r = Object.fromEntries([]);
 		t.set(e, r);
-		for (let [n, i] of Object.entries(e)) r[n] = B(i, t);
+		for (let [n, i] of Object.entries(e)) r[n] = Z(i, t);
 		return r;
 	}
 	return e;
 }
-function Xt(e) {
-	let t = B(e);
+function fr(e) {
+	let t = Z(e);
 	return t.action !== void 0 && (t.action.confirmation === void 0 || t.action.confirmation === !1) && (t.action.confirmation = !0), t;
 }
-function Zt(e, t) {
+function pr(e, t) {
 	if (e.entity) return `entity:${e.entity}`;
 	try {
 		return `action:${JSON.stringify(e.action)}`;
@@ -1977,10 +3176,10 @@ function Zt(e, t) {
 		return `action:${t}`;
 	}
 }
-function Qt(e, t) {
+function mr(e, t) {
 	let n = /* @__PURE__ */ new Set(), r = [];
 	return e.forEach((e, i) => {
-		let a = Zt(e, i);
+		let a = pr(e, i);
 		if (n.has(a)) {
 			t.push({
 				code: "duplicate_program",
@@ -1988,31 +3187,44 @@ function Qt(e, t) {
 			});
 			return;
 		}
-		n.add(a), r.push(Xt(e));
+		n.add(a), r.push(fr(e));
 	}), r;
 }
-function $t(e, t) {
+function hr(e, t) {
 	let n = /* @__PURE__ */ new Set();
 	return e.filter((e) => n.has(e) ? (t.push({
 		code: "duplicate_section",
 		value: e
 	}), !1) : (n.add(e), !0));
 }
-function en(e) {
+function gr(e) {
 	let t = /* @__PURE__ */ new Set(), n = [];
 	for (let r of e) t.has(r) || (t.add(r), n.push(r));
 	return n;
 }
-function tn(e) {
-	Yt(e);
-	let t = e, n = t.programs, r = t.maintenance, i = [], a = t.density ?? "auto", o = a === "compact" ? pt : ft, s = t.view ?? "combined", c = s === "dock" ? dt : s === "robot" || a === "compact" ? ut : lt, l = {
+function _r(e) {
+	dr(e);
+	let t = e, n = t.programs, r = t.maintenance, i = [], a = t.density ?? "auto", o = a === "compact" ? wn : Cn, s = t.view ?? "combined", c = t.alerts?.enabled ?? (t.sections?.order === void 0 || t.sections.order.includes("alerts")), l = r?.defaults?.warning_below ?? 20, u = r?.defaults?.critical_below ?? 5;
+	if (u > l) throw new W({
+		de: "\"maintenance.defaults.critical_below\" darf nicht größer als \"warning_below\" sein.",
+		en: "\"maintenance.defaults.critical_below\" must not be greater than \"warning_below\"."
+	});
+	let d = s === "dock" ? Sn : s === "robot" || a === "compact" ? xn : bn, f = {
 		type: "custom:vacuum-control-card",
 		entity: t.entity,
 		view: s,
 		density: a,
 		appearance: t.appearance ?? "adaptive",
-		overview: { items: en(B(t.overview?.items ?? [...o])) },
-		entities: B(t.entities ?? {}),
+		overview: { items: gr(Z(t.overview?.items ?? [...o])) },
+		alerts: {
+			enabled: c,
+			maintenance: t.alerts?.maintenance ?? !0,
+			severities: {
+				...In,
+				...Z(t.alerts?.severities ?? {})
+			}
+		},
+		entities: Z(t.entities ?? {}),
 		controls: {
 			start_pause: t.controls?.start_pause ?? "auto",
 			stop: t.controls?.stop ?? "auto",
@@ -2023,8 +3235,8 @@ function tn(e) {
 		},
 		programs: {
 			guard: n?.guard ?? "confirm",
-			acknowledgement_timeout: Lt(n?.acknowledgement_timeout),
-			items: Qt(n?.items ?? [], i)
+			acknowledgement_timeout: Qn(n?.acknowledgement_timeout),
+			items: mr(n?.items ?? [], i)
 		},
 		dock: {
 			display: t.dock?.display ?? "collapsed",
@@ -2032,19 +3244,20 @@ function tn(e) {
 			auto_expand_on_warning: t.dock?.auto_expand_on_warning ?? !1,
 			show_activity_in_header: t.dock?.show_activity_in_header ?? !0,
 			show_warnings_in_header: t.dock?.show_warnings_in_header ?? !0,
-			entities: B(t.dock?.entities ?? {})
+			entities: Z(t.dock?.entities ?? {})
 		},
 		maintenance: {
 			display: r?.display ?? "collapsed",
+			time_unit: r?.time_unit ?? "hours",
 			defaults: {
-				warning_below: r?.defaults?.warning_below ?? 20,
-				critical_below: r?.defaults?.critical_below ?? 5
+				warning_below: l,
+				critical_below: u
 			},
-			items: B(r?.items ?? [])
+			items: Z(r?.items ?? [])
 		},
 		diagnostics: {
 			display: t.diagnostics?.display ?? "hidden",
-			items: B(t.diagnostics?.items ?? [])
+			items: Z(t.diagnostics?.items ?? [])
 		},
 		animations: {
 			enabled: t.animations?.enabled ?? !0,
@@ -2052,314 +3265,18 @@ function tn(e) {
 			respect_reduced_motion: t.animations?.respect_reduced_motion ?? !0
 		},
 		error_handling: {
-			clear_states: B(t.error_handling?.clear_states ?? [...ct]),
+			clear_states: Z(t.error_handling?.clear_states ?? [...yn]),
 			show_raw_unknown_states: t.error_handling?.show_raw_unknown_states ?? !0
 		},
-		sections: { order: $t(B(t.sections?.order ?? [...c]), i) },
-		state_map: B(t.state_map ?? {}),
+		sections: { order: hr(Z(t.sections?.order ?? [...d]), i) },
+		state_map: Z(t.state_map ?? {}),
 		configurationWarnings: i
 	};
-	return t.name !== void 0 && (l.name = t.name), t.icon !== void 0 && (l.icon = t.icon), l;
-}
-//#endregion
-//#region src/ha.ts
-var V = {
-	PAUSE: 4,
-	STOP: 8,
-	RETURN_HOME: 16,
-	LOCATE: 512,
-	START: 8192
-};
-function nn(e, t) {
-	if (!e) return !1;
-	let n = Number(e.attributes.supported_features ?? 0);
-	return Number.isFinite(n) && (n & t) !== 0;
-}
-function rn(e, ...t) {
-	return !!(e && t.includes(e.state.toLowerCase()));
-}
-function H(e, t) {
-	if (!t) return "";
-	if (e.formatEntityName) try {
-		return e.formatEntityName(t, { type: "entity" });
-	} catch {}
-	return t.attributes.friendly_name ?? t.entity_id;
-}
-function U(e, t) {
-	if (!t) return "";
-	if (e.formatEntityState) try {
-		return e.formatEntityState(t);
-	} catch {}
-	let n = t.attributes.unit_of_measurement;
-	return n ? `${t.state} ${n}` : t.state;
-}
-function W(e, t) {
-	e.dispatchEvent(new CustomEvent("hass-more-info", {
-		bubbles: !0,
-		composed: !0,
-		detail: { entityId: t }
-	}));
-}
-function an(e, t, n) {
-	e.dispatchEvent(new CustomEvent("hass-action", {
-		bubbles: !0,
-		composed: !0,
-		detail: {
-			config: {
-				...n ? { entity: n } : {},
-				tap_action: t
-			},
-			action: "tap"
-		}
-	}));
-}
-function on(e, t) {
-	let n = t.attributes.entity_picture;
-	if (n) return /^https?:\/\//i.test(n) ? n : e.hassUrl ? e.hassUrl(n) : n;
-}
-function sn(e) {
-	if (!(!e || rn(e, "unknown", "unavailable"))) {
-		if (rn(e, "on", "true", "yes", "1", "active", "connected", "home")) return !0;
-		if (rn(e, "off", "false", "no", "0", "inactive", "disconnected", "not_home")) return !1;
-	}
-}
-//#endregion
-//#region src/localize.ts
-var cn = {
-	de: {
-		"card.default_name": "Saugroboter",
-		"card.default_dock_name": "Saugroboter-Station",
-		"card.dock_name": "{name} – Station",
-		"state.unavailable": "Nicht verfügbar",
-		"state.offline": "Offline",
-		"state.error": "Fehler",
-		"state.idle": "Bereit",
-		"state.docked": "An der Station",
-		"state.charging": "Lädt",
-		"state.charged": "Voll geladen",
-		"state.cleaning": "Reinigt",
-		"state.paused": "Pausiert",
-		"state.returning": "Fährt zur Station",
-		"state.unknown": "Status unbekannt",
-		"task.vacuum": "Saugt",
-		"task.mop": "Wischt",
-		"task.combo": "Saugt und wischt",
-		"task.unknown": "Reinigt",
-		"action.start": "Starten",
-		"action.pause": "Pause",
-		"action.resume": "Fortsetzen",
-		"action.stop": "Stoppen",
-		"action.return": "Zur Station",
-		"action.locate": "Orten",
-		"action.programs": "Programm wählen",
-		"action.confirm": "Starten",
-		"action.cancel": "Abbrechen",
-		"action.close": "Schließen",
-		"action.details": "Details",
-		"action.more_info": "Mehr Informationen",
-		"section.activity": "Aktuelle Reinigung",
-		"section.last_cleaning": "Letzte Reinigung",
-		"section.controls": "Steuerung",
-		"section.programs": "Programme",
-		"section.alerts": "Hinweise",
-		"section.dock": "Station",
-		"section.details": "Robotereinstellungen",
-		"section.maintenance": "Wartung",
-		"section.map": "Karte",
-		"section.diagnostics": "Technische Diagnose",
-		"metric.battery": "Batterie",
-		"metric.progress": "Fortschritt",
-		"metric.area": "Fläche",
-		"metric.duration": "Dauer",
-		"metric.last_start": "Letzter Beginn",
-		"metric.last_end": "Letztes Ende",
-		"compact.alert_count": "{count} Hinweise",
-		"compact.dock_active": "Station aktiv",
-		"program.confirm_title": "Programm starten?",
-		"program.confirm_text": "„{name}“ wirklich auf „{robot}“ starten?",
-		"program.sent": "Anfrage für „{name}“ gesendet.",
-		"program.started": "„{name}“ wurde gestartet.",
-		"program.unconfirmed": "Anfrage gesendet, Start von „{name}“ nicht bestätigt.",
-		"program.failed": "„{name}“ konnte nicht gestartet werden.",
-		"program.pending": "Start wird angefordert …",
-		"program.unavailable": "Programm ist nicht verfügbar.",
-		"program.busy": "Während der aktuellen Aktivität kann kein anderes Programm gestartet werden.",
-		"program.requirement_failed": "Voraussetzung „{name}“ ist nicht erfüllt.",
-		"program.no_items": "Keine Programme konfiguriert.",
-		"confirm.stop_title": "Reinigung stoppen?",
-		"confirm.stop_text": "Die aktuelle Reinigung wird beendet und nicht automatisch fortgesetzt.",
-		"confirm.return_title": "Zur Station zurückkehren?",
-		"confirm.return_text": "Die aktuelle Reinigung wird für die Rückfahrt unterbrochen.",
-		"confirm.switch_title": "Schalter ändern?",
-		"command.failed": "Der Befehl konnte nicht ausgeführt werden.",
-		"command.sent": "Befehl wurde gesendet.",
-		"dock.ready": "Station bereit",
-		"dock.details": "Stationsdetails",
-		"dock.drying": "Mopp wird getrocknet",
-		"dock.error": "Stationsfehler",
-		"dock.unknown": "Status prüfen",
-		"dock.unavailable": "Station nicht verfügbar",
-		"dock.on": "Ein",
-		"dock.off": "Aus",
-		"binary.ok": "In Ordnung",
-		"binary.check": "Prüfen",
-		"binary.installed": "Vorhanden",
-		"binary.missing": "Fehlt",
-		"alert.robot_unavailable": "Roboter nicht verfügbar",
-		"alert.robot_offline": "Roboter offline",
-		"alert.vacuum_error": "Roboterfehler",
-		"alert.dock_error": "Stationsfehler",
-		"alert.water_shortage": "Wasserknappheit",
-		"alert.dock_clean_water_tank": "Frischwassertank prüfen",
-		"alert.dock_dirty_water_tank": "Schmutzwassertank prüfen",
-		"alert.dock_cleaning_solution": "Reinigungsflüssigkeit prüfen",
-		"setting.vacuum_mode": "Reinigungsmodus",
-		"setting.mop_mode": "Wischmodus",
-		"setting.mop_intensity": "Wischintensität",
-		"setting.volume": "Lautstärke",
-		"setting.emptying_mode": "Entleerungsmodus",
-		"setting.child_lock": "Kindersicherung",
-		"diagnostic.switch_aria": "{name}: {action}",
-		"diagnostic.raw_state": "Rohzustand",
-		"diagnostic.last_changed": "Geändert",
-		"action.turn_on": "einschalten",
-		"action.turn_off": "ausschalten",
-		"config.warning.duplicate_program": "Das doppelte Programm „{value}“ wurde nur einmal übernommen.",
-		"config.warning.duplicate_section": "Der doppelte Abschnitt „{value}“ wurde nur einmal übernommen.",
-		"maintenance.remaining": "Verbleibend",
-		"maintenance.alert_summary": "{count} Wartungshinweise",
-		"maintenance.most_urgent": "Am dringendsten: {name} · {value}",
-		"common.unknown": "Unbekannt",
-		"common.unavailable": "Nicht verfügbar",
-		"common.warning": "Warnung",
-		"common.critical": "Kritisch"
-	},
-	en: {
-		"card.default_name": "Vacuum",
-		"card.default_dock_name": "Vacuum dock",
-		"card.dock_name": "{name} – Dock",
-		"state.unavailable": "Unavailable",
-		"state.offline": "Offline",
-		"state.error": "Error",
-		"state.idle": "Ready",
-		"state.docked": "Docked",
-		"state.charging": "Charging",
-		"state.charged": "Fully charged",
-		"state.cleaning": "Cleaning",
-		"state.paused": "Paused",
-		"state.returning": "Returning to dock",
-		"state.unknown": "Status unknown",
-		"task.vacuum": "Vacuuming",
-		"task.mop": "Mopping",
-		"task.combo": "Vacuuming and mopping",
-		"task.unknown": "Cleaning",
-		"action.start": "Start",
-		"action.pause": "Pause",
-		"action.resume": "Resume",
-		"action.stop": "Stop",
-		"action.return": "Return to dock",
-		"action.locate": "Locate",
-		"action.programs": "Choose program",
-		"action.confirm": "Start",
-		"action.cancel": "Cancel",
-		"action.close": "Close",
-		"action.details": "Details",
-		"action.more_info": "More information",
-		"section.activity": "Current cleaning",
-		"section.last_cleaning": "Last cleaning",
-		"section.controls": "Controls",
-		"section.programs": "Programs",
-		"section.alerts": "Notices",
-		"section.dock": "Dock",
-		"section.details": "Robot settings",
-		"section.maintenance": "Maintenance",
-		"section.map": "Map",
-		"section.diagnostics": "Technical diagnostics",
-		"metric.battery": "Battery",
-		"metric.progress": "Progress",
-		"metric.area": "Area",
-		"metric.duration": "Duration",
-		"metric.last_start": "Last start",
-		"metric.last_end": "Last end",
-		"compact.alert_count": "{count} notices",
-		"compact.dock_active": "Dock active",
-		"program.confirm_title": "Start program?",
-		"program.confirm_text": "Start “{name}” on “{robot}” now?",
-		"program.sent": "Request for “{name}” sent.",
-		"program.started": "“{name}” started.",
-		"program.unconfirmed": "Request sent, but start of “{name}” was not confirmed.",
-		"program.failed": "“{name}” could not be started.",
-		"program.pending": "Requesting start …",
-		"program.unavailable": "Program is unavailable.",
-		"program.busy": "Another program cannot be started during the current activity.",
-		"program.requirement_failed": "Requirement “{name}” is not met.",
-		"program.no_items": "No programs configured.",
-		"confirm.stop_title": "Stop cleaning?",
-		"confirm.stop_text": "The current cleaning will end and will not resume automatically.",
-		"confirm.return_title": "Return to dock?",
-		"confirm.return_text": "The current cleaning will be interrupted for the return trip.",
-		"confirm.switch_title": "Change switch?",
-		"command.failed": "The command could not be performed.",
-		"command.sent": "Command sent.",
-		"dock.ready": "Dock ready",
-		"dock.details": "Dock details",
-		"dock.drying": "Mop is drying",
-		"dock.error": "Dock error",
-		"dock.unknown": "Check status",
-		"dock.unavailable": "Dock unavailable",
-		"dock.on": "On",
-		"dock.off": "Off",
-		"binary.ok": "OK",
-		"binary.check": "Check",
-		"binary.installed": "Installed",
-		"binary.missing": "Missing",
-		"alert.robot_unavailable": "Robot unavailable",
-		"alert.robot_offline": "Robot offline",
-		"alert.vacuum_error": "Robot error",
-		"alert.dock_error": "Dock error",
-		"alert.water_shortage": "Water shortage",
-		"alert.dock_clean_water_tank": "Check clean-water tank",
-		"alert.dock_dirty_water_tank": "Check dirty-water tank",
-		"alert.dock_cleaning_solution": "Check cleaning solution",
-		"setting.vacuum_mode": "Cleaning mode",
-		"setting.mop_mode": "Mop mode",
-		"setting.mop_intensity": "Mop intensity",
-		"setting.volume": "Volume",
-		"setting.emptying_mode": "Emptying mode",
-		"setting.child_lock": "Child lock",
-		"diagnostic.switch_aria": "{name}: {action}",
-		"diagnostic.raw_state": "Raw state",
-		"diagnostic.last_changed": "Changed",
-		"action.turn_on": "turn on",
-		"action.turn_off": "turn off",
-		"config.warning.duplicate_program": "The duplicate program “{value}” was included only once.",
-		"config.warning.duplicate_section": "The duplicate section “{value}” was included only once.",
-		"maintenance.remaining": "Remaining",
-		"maintenance.alert_summary": "{count} maintenance notices",
-		"maintenance.most_urgent": "Most urgent: {name} · {value}",
-		"common.unknown": "Unknown",
-		"common.unavailable": "Unavailable",
-		"common.warning": "Warning",
-		"common.critical": "Critical"
-	}
-};
-function ln(e) {
-	return (e?.locale?.language ?? e?.language ?? "en").toLowerCase().startsWith("de") ? "de" : "en";
-}
-function G(e, t, n) {
-	let r = cn[ln(e)][t] ?? cn.en[t] ?? t;
-	for (let [e, t] of Object.entries(n ?? {})) r = r.replaceAll(`{${e}}`, String(t));
-	return r;
-}
-function un(e, t) {
-	return G(e, `state.${t}`);
-}
-function dn(e, t) {
-	return G(e, `task.${t}`);
+	return typeof t.grid_options?.rows == "number" && (f.grid_options = { rows: t.grid_options.rows }), t.name !== void 0 && (f.name = t.name), t.icon !== void 0 && (f.icon = t.icon), f;
 }
 //#endregion
 //#region src/layout.ts
-var fn = /* @__PURE__ */ new Set([
+var vr = /* @__PURE__ */ new Set([
 	"activity",
 	"controls",
 	"programs",
@@ -2368,371 +3285,176 @@ var fn = /* @__PURE__ */ new Set([
 	"maintenance",
 	"map",
 	"diagnostics"
-]), pn = /* @__PURE__ */ new Set([
+]), yr = /* @__PURE__ */ new Set([
 	"alerts",
 	"dock",
 	"maintenance",
 	"diagnostics"
 ]);
-function K(e, t) {
-	return e.sections.order.includes(t) ? e.view === "robot" ? fn.has(t) : e.view !== "dock" || pn.has(t) : !1;
+function Q(e, t) {
+	return e.sections.order.includes(t) ? e.view === "robot" ? vr.has(t) : e.view !== "dock" || yr.has(t) : !1;
 }
-function mn(e) {
-	if (!K(e, "controls")) return 0;
-	let t = [
+function br(e) {
+	return Q(e, "activity") ? e.overview.items.filter((t) => t !== "battery" && !!e.entities[t]) : [];
+}
+function xr(e) {
+	return Q(e, "programs") ? e.programs.items.filter((e) => !e.hidden).length : 0;
+}
+function Sr(e) {
+	return Q(e, "controls") && [
 		e.controls.start_pause,
 		e.controls.stop,
 		e.controls.return_home,
 		e.controls.locate
-	].filter((e) => e !== !1).length;
-	return Math.max(0, Math.ceil(t / 4) - 1);
+	].some((e) => e !== !1);
 }
-function hn(e) {
-	if (!K(e, "activity")) return 0;
-	let t = e.overview.items.filter((t) => t !== "battery" && !!e.entities[t]);
-	return Math.ceil(new Set(t).size / 3);
-}
-function gn(e) {
-	if (!K(e, "programs")) return 0;
-	let t = e.programs.items.filter((e) => !e.hidden).length, n = e.density === "compact" ? 3 : 2;
-	return Math.ceil(t / n);
-}
-function _n(e) {
-	return K(e, "programs") ? e.programs.items.filter((e) => !e.hidden).length : 0;
-}
-function vn(e) {
-	return K(e, "activity") ? e.overview.items.filter((t) => t !== "battery" && !!e.entities[t]).length : 0;
-}
-function yn(e) {
-	return Math.ceil(e / 3);
-}
-function bn(e) {
-	if (!K(e, "dock") || e.dock.display === "hidden" && e.view !== "dock") return 0;
-	let t = Object.values(e.dock.entities).filter(Boolean).length;
-	return t === 0 ? 0 : 1 + (e.dock.display === "expanded" || e.view === "dock" ? yn(t) : 0);
-}
-function xn(e) {
-	if (!K(e, "details")) return 0;
-	let t = [
+function Cr(e) {
+	let t = [], n = (e, n) => {
+		e !== 0 && t.push({
+			height: kr + (n ? e * Ar : 0),
+			expanded: n
+		});
+	};
+	if (Q(e, "dock") && (e.dock.display !== "hidden" || e.view === "dock")) {
+		let { clean_water_tank: n, dirty_water_tank: r, cleaning_solution: i, ...a } = e.dock.entities, o = [
+			n,
+			r,
+			i
+		].some(Boolean), s = [
+			a.error,
+			a.mop_drying,
+			a.emptying_mode,
+			a.child_lock
+		].filter(Boolean).length;
+		if (o || Object.values(a).some(Boolean)) {
+			let n = e.dock.display === "expanded" || e.view === "dock";
+			t.push({
+				height: (e.view === "dock" ? 0 : jr) + (n ? (o ? Mr : 0) + s * Ar : 0),
+				expanded: n
+			});
+		}
+	}
+	return Q(e, "details") && n([
 		e.entities.last_start,
 		e.entities.last_end,
 		e.entities.vacuum_mode,
 		e.entities.mop_mode,
 		e.entities.mop_intensity,
 		e.entities.volume
-	].filter(Boolean).length;
-	return t === 0 ? 0 : 1 + (e.density === "detailed" ? yn(t) : 0);
+	].filter(Boolean).length, e.density === "detailed"), Q(e, "maintenance") && e.maintenance.display !== "hidden" && n((e.view === "dock" ? e.maintenance.items.filter((e) => e.kind?.startsWith("dock")) : e.maintenance.items).length, e.maintenance.display === "expanded"), Q(e, "map") && n(+!!e.entities.map, !1), Q(e, "diagnostics") && e.diagnostics.display !== "hidden" && n(e.diagnostics.items.length, e.diagnostics.display === "expanded"), t;
 }
-function Sn(e) {
-	if (!K(e, "maintenance") || e.maintenance.display === "hidden") return 0;
-	let t = e.view === "dock" ? e.maintenance.items.filter((e) => e.kind?.startsWith("dock")) : e.maintenance.items;
-	return t.length === 0 ? 0 : 1 + (e.maintenance.display === "expanded" ? yn(t.length) : 0);
+var wr = 64, Tr = 8, Er = {
+	frame: 22,
+	header: 44,
+	gap: 6,
+	controls: 44,
+	progress: 58,
+	metrics: 58,
+	progressAndMetrics: 58,
+	programRow: 58,
+	programsPerRow: 3,
+	programGap: 6,
+	programHeading: 0
+}, Dr = {
+	frame: 34,
+	header: 44,
+	gap: 16,
+	controls: 48,
+	progress: 24,
+	metrics: 44,
+	progressAndMetrics: 80,
+	programRow: 48,
+	programsPerRow: 2,
+	programGap: 8,
+	programHeading: 28
+}, Or = 9, kr = 44, Ar = 48, jr = 68, Mr = 112;
+function Nr(e) {
+	return e.density === "compact" && e.view !== "dock" && xr(e) === 0 && br(e).every((e) => e === "progress") && Cr(e).length === 0 && e.configurationWarnings.length === 0;
 }
-function Cn(e) {
-	return K(e, "map") && e.entities.map ? 1 : 0;
+function Pr(e) {
+	return e.grid_options?.rows === 1 && Nr(e);
 }
-function wn(e) {
-	return !K(e, "diagnostics") || e.diagnostics.display === "hidden" || e.diagnostics.items.length === 0 ? 0 : 1 + (e.diagnostics.display === "expanded" ? yn(e.diagnostics.items.length) : 0);
+function Fr(e) {
+	let t = e.density === "compact" ? Er : Dr, n = [t.header], r = br(e);
+	if (r.length > 0) {
+		let e = r.includes("progress");
+		n.push(e ? r.length === 1 ? t.progress : t.progressAndMetrics : t.metrics);
+	}
+	Sr(e) && n.push(t.controls);
+	let i = Math.ceil(xr(e) / t.programsPerRow);
+	i > 0 && n.push(t.programHeading + i * t.programRow + (i - 1) * t.programGap);
+	let a = Cr(e);
+	return a.length > 0 && n.push(a.reduce((e, t) => e + t.height, Or)), t.frame + n.reduce((e, t) => e + t, 0) + (n.length - 1) * t.gap;
 }
-function Tn(e) {
-	return bn(e) + xn(e) + Sn(e) + Cn(e) + wn(e);
-}
-function En(e) {
-	let t = mn(e) + hn(e) + gn(e) + Tn(e), n = e.density === "compact", r = (n ? 2 : 6) + t, i = n ? 6 : e.density === "detailed" ? 12 : e.density === "comfortable" || _n(e) >= 2 || vn(e) >= 2 || Tn(e) >= 2 ? 9 : 6;
+function Ir(e) {
+	let t = e.density === "compact", n = Cr(e), r = Math.max(2, Math.ceil((Fr(e) + Tr) / wr)), i = t && n.length === 0 && e.configurationWarnings.length === 0, a = n.some((e) => e.expanded), o = t ? 6 : e.density === "detailed" ? 12 : e.density === "comfortable" || xr(e) >= 2 || br(e).length >= 2 || n.length >= 2 || a ? 9 : 6;
 	return {
-		rows: r,
-		columns: n ? 6 : 12,
-		min_rows: r,
-		min_columns: i
-	};
-}
-//#endregion
-//#region src/state.ts
-var q = [
-	"0",
-	"none",
-	"ok",
-	"no_error"
-], Dn = /* @__PURE__ */ new Set(["unavailable"]), On = /* @__PURE__ */ new Set(["unknown", "unavailable"]), kn = /* @__PURE__ */ new Set([
-	"on",
-	"true",
-	"1"
-]), An = /* @__PURE__ */ new Set([
-	"off",
-	"false",
-	"0"
-]), jn = [
-	"unavailable",
-	"offline",
-	"error",
-	"cleaning",
-	"paused",
-	"returning",
-	"charging",
-	"docked",
-	"idle",
-	"unknown"
-], Mn = [
-	"error",
-	"offline",
-	"unavailable",
-	"cleaning",
-	"paused",
-	"returning",
-	"charging",
-	"docked",
-	"idle",
-	"unknown"
-], Nn = [
-	"combo",
-	"mop",
-	"vacuum",
-	"unknown"
-], Pn = {
-	unavailable: "unavailable",
-	offline: "offline",
-	error: "error",
-	cleaning: "cleaning",
-	vacuuming: "cleaning",
-	mopping: "cleaning",
-	sweeping: "cleaning",
-	paused: "paused",
-	pause: "paused",
-	returning: "returning",
-	returning_home: "returning",
-	"returning home": "returning",
-	going_home: "returning",
-	charging: "charging",
-	docked: "docked",
-	at_base: "docked",
-	"at base": "docked",
-	charging_complete: "docked",
-	idle: "idle",
-	ready: "idle",
-	standby: "idle",
-	unknown: "unknown"
-};
-function J(e) {
-	if (typeof e != "string" && typeof e != "number") return;
-	let t = String(e).trim().toLocaleLowerCase("en-US");
-	return t.length > 0 ? t : void 0;
-}
-function Y(e, t) {
-	if (t) return e.states[t];
-}
-function Fn(e) {
-	if (!e) return !0;
-	let t = J(e.state);
-	return t === void 0 || Dn.has(t);
-}
-function X(e) {
-	let t = J(e?.state);
-	return t !== void 0 && !On.has(t);
-}
-function Z(e) {
-	let t = J(e?.state);
-	return t !== void 0 && kn.has(t);
-}
-function In(e) {
-	let t = J(e?.state);
-	return t !== void 0 && An.has(t);
-}
-function Ln(e) {
-	if (typeof e == "number") return Number.isFinite(e) ? e : void 0;
-	if (typeof e != "string") return;
-	let t = e.trim();
-	if (t.length === 0 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu.test(t)) return;
-	let n = Number(t);
-	return Number.isFinite(n) ? n : void 0;
-}
-function Rn(e) {
-	let t = Ln(e);
-	if (t !== void 0) return Math.min(100, Math.max(0, t));
-}
-function zn(e) {
-	if (X(e)) return Rn(e?.state);
-}
-function Bn(e, t = q) {
-	let n = J(e);
-	return n === void 0 || t.some((e) => {
-		let t = J(e);
-		return t !== void 0 && t === n;
-	});
-}
-function Vn(e, t = q) {
-	return X(e) ? !Bn(e?.state, t) : !1;
-}
-function Hn(e, t) {
-	let n = J(e), r = J(t);
-	return n !== void 0 && r !== void 0 && n === r;
-}
-function Un(e, t) {
-	let n = t?.activity;
-	if (!(!n || J(e) === void 0)) for (let t of jn) {
-		let r = n[t];
-		if (Array.isArray(r) && r.some((t) => Hn(e, t))) return t;
-	}
-}
-function Wn(e) {
-	let t = J(e);
-	return t === void 0 ? void 0 : Pn[t];
-}
-function Gn(e, t) {
-	if (e) return Un(e.state, t) ?? Wn(e.state);
-}
-function Kn(e) {
-	for (let t of Mn) if (e.includes(t)) return t;
-}
-function qn(e, t, n = q) {
-	let { primary: r, status: i, cleaning: a, charging: o, vacuumError: s } = e;
-	if (Fn(r)) return "unavailable";
-	if (Vn(s, n)) return "error";
-	let c = Kn([Gn(r, t), X(i) ? Gn(i, t) : void 0]);
-	return c === "error" || c === "offline" || c === "unavailable" || c === "paused" || c === "returning" ? c : c === "cleaning" || Z(a) ? "cleaning" : c === "charging" || Z(o) ? "charging" : c ?? "unknown";
-}
-function Jn(e, t) {
-	let n = t?.task_kind;
-	if (!(!n || J(e) === void 0)) for (let t of Nn) {
-		let r = n[t];
-		if (Array.isArray(r) && r.some((t) => Hn(e, t))) return t;
-	}
-}
-function Yn(e) {
-	return e === "vacuum" || e === "mop" || e === "combo" || e === "unknown";
-}
-function Xn(e, t, n, r) {
-	if (!t) return "unknown";
-	let i = [
-		e.status,
-		e.primary,
-		e.vacuumMode,
-		e.mopMode,
-		e.mopIntensity
-	];
-	for (let e of i) {
-		if (!X(e)) continue;
-		let t = Jn(e?.state, n);
-		if (t !== void 0) return t;
-	}
-	return Yn(r) ? r : "unknown";
-}
-function Zn(e) {
-	return typeof e == "string" ? {
-		entity: e,
-		on_is: "unknown"
-	} : e;
-}
-function Q(e, t) {
-	let n = e?.attributes.friendly_name;
-	return typeof n == "string" && n.trim().length > 0 ? n : t;
-}
-function $(e, t, n, r) {
-	let i = {
-		key: e,
-		severity: t,
-		label: n
-	};
-	return r && (i.entityId = r.entity_id, i.rawState = r.state), i;
-}
-function Qn(e, t, n, r, i) {
-	let a = Zn(r);
-	if (!a || a.on_is === "unknown" || !a.on_is) return;
-	let o = Y(t, a.entity);
-	X(o) && ((a.on_is === "warning" || a.on_is === "missing") && Z(o) || (a.on_is === "ok" || a.on_is === "installed") && In(o)) && e.push($(n, "warning", a.name ?? Q(o, i), o));
-}
-function $n(e, t) {
-	let n = t.maintenance?.items ?? [], r = t.maintenance?.defaults?.warning_below ?? 20, i = t.maintenance?.defaults?.critical_below ?? 5, a = [];
-	for (let t of n) {
-		let n = Y(e, t.entity);
-		if (!X(n)) continue;
-		let o = Ln(n?.state);
-		if (o === void 0) continue;
-		let s = t.warning_below ?? r, c = o <= (t.critical_below ?? i) ? "critical" : o <= s ? "warning" : void 0;
-		c && a.push($(`maintenance:${t.entity}`, c, t.name ?? Q(n, "Maintenance required"), n));
-	}
-	return a;
-}
-function er(e, t, n) {
-	let r = t.error_handling?.clear_states ?? q, i = [], a = Y(e, t.entity), o = Y(e, t.entities?.vacuum_error), s = Y(e, t.dock?.entities?.error);
-	if (n === "unavailable" ? i.push($("robot_unavailable", "critical", "Vacuum unavailable", a)) : n === "offline" && i.push($("robot_offline", "critical", "Vacuum offline", a)), Vn(o, r)) i.push($("vacuum_error", "critical", Q(o, "Vacuum error"), o));
-	else if (n === "error") {
-		let n = Y(e, t.entities?.status), r = Wn(a?.state) === "error" ? a : n;
-		i.push($("vacuum_error", "critical", Q(r, "Vacuum error"), r));
-	}
-	Vn(s, r) && i.push($("dock_error", "critical", Q(s, "Dock error"), s));
-	let c = Y(e, t.entities?.water_shortage);
-	Z(c) && i.push($("water_shortage", "warning", Q(c, "Water shortage"), c));
-	let l = t.dock?.entities;
-	return Qn(i, e, "dock_clean_water_tank", l?.clean_water_tank, "Clean-water tank"), Qn(i, e, "dock_dirty_water_tank", l?.dirty_water_tank, "Dirty-water tank"), Qn(i, e, "dock_cleaning_solution", l?.cleaning_solution, "Cleaning solution"), i.push(...$n(e, t)), i;
-}
-function tr(e) {
-	return Object.values(e.dock?.entities ?? {}).some(Boolean);
-}
-function nr(e, t, n = []) {
-	let r = t.dock?.entities;
-	if (!r || !tr(t)) return [];
-	let i = [], a = Y(e, r.mop_drying), o = Y(e, r.error);
-	return Vn(o, t.error_handling?.clear_states ?? q) && i.push("error"), Z(a) && i.push("mop_drying"), n.some((e) => e.key.startsWith("maintenance:") && t.maintenance?.items?.some((t) => t.entity === e.entityId && t.kind?.startsWith("dock") === !0)) && i.push("maintenance_required"), i.length > 0 ? i : X(a) || X(o) ? ["idle"] : [];
-}
-function rr(e) {
-	return X(e) ? e : void 0;
-}
-function ir(e, t) {
-	let n = zn(t);
-	return n === void 0 ? Rn(e?.attributes.battery_level) : n;
-}
-function ar(e, t, n) {
-	let r = Y(e, t.entity), i = t.entities ?? {}, a = Y(e, i.status), o = Y(e, i.cleaning), s = Y(e, i.charging), c = Y(e, i.vacuum_error), l = t.error_handling?.clear_states ?? q, u = qn({
-		primary: r,
-		status: a,
-		cleaning: o,
-		charging: s,
-		vacuumError: c
-	}, t.state_map, l), d = r !== void 0 && u !== "unavailable" && u !== "offline", f = d && Z(o), ee = d && u !== "error" && (f || u === "cleaning" || u === "paused"), te = d && (u === "charging" || Z(s)), p = Xn({
-		primary: r,
-		status: a,
-		vacuumMode: Y(e, i.vacuum_mode),
-		mopMode: Y(e, i.mop_mode),
-		mopIntensity: Y(e, i.mop_intensity)
-	}, ee, t.state_map, n), m = er(e, t, u), h = d;
-	return {
-		primary: r,
-		activity: u,
-		taskKind: p,
-		sessionActive: ee,
-		battery: h ? ir(r, Y(e, i.battery)) : void 0,
-		charging: te,
-		progress: h ? zn(Y(e, i.progress)) : void 0,
-		area: h ? rr(Y(e, i.area)) : void 0,
-		duration: h ? rr(Y(e, i.duration)) : void 0,
-		status: h ? rr(a) ?? rr(r) : void 0,
-		dockActivities: nr(e, t, m),
-		alerts: m
+		rows: i ? r : "auto",
+		columns: t ? 6 : 12,
+		min_rows: Nr(e) ? 1 : r,
+		min_columns: o
 	};
 }
 //#endregion
 //#region src/styles.ts
-var or = o`
+var Lr = o`
   :host {
     display: block;
+    block-size: 100%;
     container-type: inline-size;
-    color: var(--primary-text-color, #1f2937);
-    --vc-accent: var(--vacuum-control-card-accent-color, var(--primary-color, #3f8cff));
-    --vc-success: var(--vacuum-control-card-success-color, var(--success-color, #3ba272));
-    --vc-warning: var(--vacuum-control-card-warning-color, var(--warning-color, #e6a23c));
-    --vc-error: var(--vacuum-control-card-error-color, var(--error-color, #db4455));
-    --vc-water: var(--vacuum-control-card-water-color, var(--info-color, var(--primary-color, #27a9e1)));
-    --vc-icon: var(--state-icon-color, var(--secondary-text-color, #687386));
-    --vc-icon-active: var(--state-icon-active-color, var(--primary-color, #3f8cff));
-    --vc-on-accent: var(--text-primary-color, #fff);
+    color: var(--vc-text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+
+    --vc-text: var(--primary-text-color, #141414);
+    --vc-soft: var(--secondary-text-color, #5e5e5e);
+    --vc-line: var(--divider-color, rgb(127 127 127 / 24%));
+    /* The state color Home Assistant itself uses for an active vacuum. */
+    --vc-accent: var(
+      --vacuum-control-card-accent-color,
+      var(--state-vacuum-active-color, var(--state-active-color, var(--primary-color, #009688)))
+    );
+    --vc-success: var(--vacuum-control-card-success-color, var(--success-color, #43a047));
+    --vc-warning: var(--vacuum-control-card-warning-color, var(--warning-color, #ffa600));
+    --vc-error: var(--vacuum-control-card-error-color, var(--error-color, #db4437));
+    --vc-water: var(--vacuum-control-card-water-color, var(--info-color, #039be5));
     --vc-surface: var(
       --vacuum-control-card-surface-color,
       var(--ha-card-background, var(--card-background-color, #fff))
     );
-    --vc-control: var(--vacuum-control-card-control-background, color-mix(in srgb, var(--vc-accent) 10%, transparent));
-    --vc-radius: var(--vacuum-control-card-border-radius, var(--ha-card-border-radius, 18px));
-    --vc-gap: var(--vacuum-control-card-spacing, 14px);
+    --vc-fill: var(
+      --vacuum-control-card-control-background,
+      color-mix(in srgb, var(--vc-text) 6%, transparent)
+    );
+    --vc-fill-hover: color-mix(in srgb, var(--vc-text) 11%, transparent);
+
+    /* Readable on the surface in light and dark themes. */
+    --vc-accent-ink: color-mix(in srgb, var(--vc-accent) 70%, var(--vc-text));
+    --vc-warning-ink: color-mix(in srgb, var(--vc-warning) 65%, var(--vc-text));
+    --vc-error-ink: color-mix(in srgb, var(--vc-error) 75%, var(--vc-text));
+    --vc-success-ink: color-mix(in srgb, var(--vc-success) 70%, var(--vc-text));
+
+    /* Backgrounds for white text. */
+    --vc-solid: color-mix(in srgb, var(--vc-accent) 78%, #000);
+    --vc-solid-error: color-mix(in srgb, var(--vc-error) 82%, #000);
+
+    --vc-radius: var(
+      --vacuum-control-card-border-radius,
+      var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px))
+    );
+    /* Square themes keep square controls. */
+    --vc-radius-inner: min(12px, var(--vc-radius));
+    --vc-gap: var(--vacuum-control-card-spacing, 16px);
+    --vc-medium: var(--ha-font-weight-medium, 500);
     --vc-speed: var(--vacuum-control-card-animation-speed, 2.4s);
+  }
+
+  /* Any accent color, even a light one, becomes dark enough for white text. */
+  @supports (color: oklch(from red l c h)) {
+    :host {
+      --vc-solid: oklch(from var(--vc-accent) min(l, 0.52) c h);
+      --vc-solid-error: oklch(from var(--vc-error) min(l, 0.52) c h);
+    }
   }
 
   *,
@@ -2741,18 +3463,33 @@ var or = o`
     box-sizing: border-box;
   }
 
-  ha-card,
-  .card {
+  ha-card {
     display: block;
+    /* Fill a fixed grid cell, but never clip content that needs more room. */
+    min-block-size: 100%;
     overflow: hidden;
     border-radius: var(--vc-radius);
     background: var(--vc-surface);
   }
 
   .shell {
-    padding: 18px;
+    position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--vc-gap);
+    padding: 16px;
+    /* Color of the robot symbol; follows the state below. */
+    --vc-state: var(--vc-soft);
+  }
+
+  .shell[data-activity="cleaning"],
+  .shell[data-activity="returning"],
+  .shell[data-activity="paused"] {
+    --vc-state: var(--vc-accent-ink);
+  }
+
+  .shell[data-activity="error"] {
+    --vc-state: var(--vc-error-ink);
   }
 
   .shell[data-animation-intensity="subtle"] {
@@ -2760,33 +3497,14 @@ var or = o`
   }
 
   .shell[data-animation-intensity="expressive"] {
-    --vc-speed: var(--vacuum-control-card-animation-speed, 1.55s);
+    --vc-speed: var(--vacuum-control-card-animation-speed, 1.6s);
   }
 
-  .header {
+  .main {
+    min-inline-size: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: start;
-  }
-
-  .header-trailing {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .title-row {
-    min-width: 0;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .title-copy {
-    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--vc-gap);
   }
 
   h2,
@@ -2795,448 +3513,55 @@ var or = o`
     margin: 0;
   }
 
-  h2 {
-    font-size: 1.18rem;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-
   h3 {
-    font-size: 0.92rem;
-    line-height: 1.25;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: var(--vc-medium);
   }
 
-  .status-line {
-    margin-block-start: 3px;
-    color: var(--secondary-text-color, #687386);
-    font-size: 0.9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .robot-mark {
-    inline-size: 46px;
-    block-size: 46px;
-    flex: 0 0 46px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    color: var(--vc-on-accent);
-    font-weight: 800;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--vc-accent) 76%, white), var(--vc-accent));
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--vc-accent) 28%, transparent);
-  }
-
-  .robot-mark ha-icon {
-    display: block;
-    inline-size: 25px;
-    block-size: 25px;
-    --mdc-icon-size: 25px;
-  }
-
-  .battery {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-block-size: 34px;
-    padding-inline: 10px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 6%, transparent);
-    font-variant-numeric: tabular-nums;
-    font-weight: 650;
-    white-space: nowrap;
-  }
-
-  .battery[data-charging="true"] {
-    color: var(--vc-success);
-  }
-
-  .hero {
-    min-block-size: 154px;
-    display: grid;
-    grid-template-columns: 132px minmax(0, 1fr);
-    align-items: center;
-    gap: 20px;
-    padding: 16px;
-    border-radius: calc(var(--vc-radius) - 4px);
-    background:
-      radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--vc-accent) 18%, transparent), transparent 42%),
-      color-mix(in srgb, var(--primary-text-color, #1f2937) 4%, transparent);
-  }
-
-  .robot-visual {
-    position: relative;
-    inline-size: 112px;
-    block-size: 112px;
-    margin: auto;
-    display: grid;
-    place-items: center;
-  }
-
-  .robot-body {
-    z-index: 2;
-    inline-size: 84px;
-    block-size: 84px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    color: var(--vc-accent);
-    background: var(--vc-surface);
-    border: 3px solid color-mix(in srgb, var(--vc-accent) 65%, transparent);
-    box-shadow: 0 10px 25px color-mix(in srgb, var(--primary-text-color, #000) 15%, transparent);
-    font-size: 1.7rem;
-  }
-
-  .robot-visual::before,
-  .robot-visual::after {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-  }
-
-  .robot-visual::before {
-    inset: 2px;
-    border: 2px dashed color-mix(in srgb, var(--vc-accent) 45%, transparent);
-    opacity: 0;
-  }
-
-  .robot-visual[data-active="true"]::before {
-    opacity: 1;
-    animation: vc-spin var(--vc-speed) linear infinite;
-  }
-
-  .robot-visual[data-kind="mop"]::after,
-  .robot-visual[data-kind="combo"]::after {
-    inset-inline: 10px;
-    inset-block-end: 2px;
-    block-size: 18px;
-    border: 3px solid color-mix(in srgb, var(--vc-water) 55%, transparent);
-    border-block-start-color: transparent;
-  }
-
-  .robot-visual[data-active="true"][data-kind="mop"]::after,
-  .robot-visual[data-active="true"][data-kind="combo"]::after {
-    animation: vc-wave calc(var(--vc-speed) * 0.8) ease-in-out infinite alternate;
-  }
-
-  .robot-visual[data-active="true"][data-activity="returning"] {
-    animation: vc-return var(--vc-speed) ease-in-out infinite;
-  }
-
-  .robot-visual[data-active="true"][data-activity="charging"] .robot-body {
-    animation: vc-pulse var(--vc-speed) ease-in-out infinite;
-  }
-
-  .hero-copy {
-    min-width: 0;
-    display: grid;
-    gap: 12px;
-  }
-
-  .hero-state {
-    font-size: clamp(1.1rem, 5cqi, 1.45rem);
-    font-weight: 720;
-  }
-
-  .metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .metric {
-    min-width: 0;
-  }
-
-  .metric-button {
-    inline-size: 100%;
-    min-block-size: 44px;
-    padding: 7px 8px;
-    border-radius: 10px;
-    text-align: start;
-    background: transparent;
-  }
-
-  .metric-button:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--vc-accent) 9%, transparent);
-  }
-
-  .metric-label-row {
-    min-block-size: 44px;
+  ha-icon {
+    flex: none;
+    /* Keeps the inline icon inside centered at any text size. */
     display: flex;
-    align-items: center;
-    gap: 3px;
+    line-height: 0;
+    inline-size: var(--mdc-icon-size);
+    block-size: var(--mdc-icon-size);
+    --mdc-icon-size: 22px;
   }
 
-  .metric-label {
-    color: var(--secondary-text-color, #687386);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.035em;
-  }
-
-  .metric-value {
-    margin-block-start: 3px;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-
-  progress {
-    inline-size: 100%;
-    block-size: 8px;
-    border: 0;
-    border-radius: 99px;
-    overflow: hidden;
-    accent-color: var(--vc-accent);
-  }
-
-  progress::-webkit-progress-bar {
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 10%, transparent);
-  }
-
-  progress::-webkit-progress-value {
-    background: var(--vc-accent);
-    border-radius: 99px;
-  }
-
-  .section {
-    display: grid;
-    gap: 10px;
-  }
-
-  .activity-card {
-    min-block-size: 68px;
-    display: grid;
-    grid-template-columns: auto minmax(92px, 0.8fr) minmax(0, 1.35fr);
-    align-items: center;
-    gap: 10px;
-    padding: 9px 11px;
-    border-radius: 13px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 4%, transparent);
-  }
-
-  .activity-card[data-session-active="true"] {
-    background: color-mix(in srgb, var(--vc-accent) 7%, transparent);
-  }
-
-  .activity-visual {
-    position: relative;
-    inline-size: 44px;
-    block-size: 44px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    color: var(--secondary-text-color, #687386);
-    background: var(--vc-surface);
-    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  }
-
-  .activity-visual ha-icon {
-    position: relative;
-    z-index: 2;
-    inline-size: 23px;
-    block-size: 23px;
-    --mdc-icon-size: 23px;
-  }
-
-  .activity-card[data-session-active="true"] .activity-visual {
-    color: var(--vc-accent);
-  }
-
-  .activity-visual[data-active="true"][data-activity="cleaning"] ha-icon {
-    animation: vc-clean-drive var(--vc-speed) ease-in-out infinite;
-  }
-
-  .activity-visual[data-active="true"] .activity-trail {
-    position: absolute;
-    inset-inline: 5px;
-    inset-block-end: 4px;
-    block-size: 5px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--vc-accent) 28%, transparent);
-    animation: vc-trail var(--vc-speed) ease-in-out infinite;
-  }
-
-  .activity-visual[data-kind="mop"] .activity-trail,
-  .activity-visual[data-kind="combo"] .activity-trail {
-    background: color-mix(in srgb, var(--vc-water) 45%, transparent);
-  }
-
-  .activity-copy {
-    min-width: 0;
-    display: grid;
-    gap: 6px;
-  }
-
-  .activity-copy h3 {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .activity-progress-value {
-    flex: 0 0 auto;
-    color: var(--vc-accent);
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .activity-secondary {
-    min-block-size: 4px;
-    color: var(--secondary-text-color, #687386);
-    font-size: 0.76rem;
-  }
-
-  .activity-metrics {
-    min-width: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
-    gap: 4px;
-  }
-
-  .activity-card .metric,
-  .activity-card .metric-button {
-    min-block-size: 44px;
-    padding: 4px 6px;
-    background: transparent;
-  }
-
-  .activity-card .metric-label-row {
-    min-block-size: 0;
-  }
-
-  .activity-card .metric-label {
-    font-size: 0.67rem;
-  }
-
-  .activity-card .metric-value {
-    margin-block-start: 2px;
-    font-size: 0.82rem;
-  }
-
-  .last-cleaning {
-    padding: 11px 12px;
-    border-radius: 13px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 4%, transparent);
-  }
-
-  .last-cleaning .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .controls {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-    gap: 8px;
-  }
-
-  .shell:not([data-density="compact"]) [data-section="controls"] {
-    gap: 0;
-  }
-
-  .shell:not([data-density="compact"]) [data-section="controls"] .section-heading {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .shell:not([data-density="compact"]) .controls {
-    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-    gap: 4px;
-    padding: 4px;
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 5%, transparent);
-  }
-
-  .shell:not([data-density="compact"]) .controls button {
-    min-block-size: 46px;
-    padding: 7px 9px;
-    border-radius: 10px;
-    background: transparent;
-  }
-
-  .shell:not([data-density="compact"]) .control-text {
-    font-size: 0.76rem;
-    line-height: 1.15;
-  }
-
-  .shell:not([data-density="compact"]) .controls .primary {
-    color: var(--vc-accent);
-    background: color-mix(in srgb, var(--vc-accent) 10%, transparent);
-  }
-
-  .shell:not([data-density="compact"]) .controls .danger:not(:disabled) {
-    background: color-mix(in srgb, var(--vc-error) 8%, transparent);
-  }
-
-  .controls button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-  }
-
-  .control-icon {
-    display: block;
-    flex: 0 0 auto;
-    inline-size: 20px;
-    block-size: 20px;
-    --mdc-icon-size: 20px;
-  }
+  /* ---------------------------------------------------------- Controls */
 
   button,
   select,
   input {
     font: inherit;
+    color: inherit;
   }
 
   button {
     min-block-size: 44px;
+    margin: 0;
+    padding: 0 16px;
     border: 0;
-    border-radius: 13px;
-    padding: 9px 12px;
-    color: var(--primary-text-color, #1f2937);
-    background: var(--vc-control);
+    border-radius: var(--vc-radius-inner);
+    background: var(--vc-fill);
     cursor: pointer;
-    transition: transform 120ms ease, background-color 120ms ease, opacity 120ms ease;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 180ms ease-in-out, opacity 180ms ease-in-out;
   }
 
-  button:hover:not(:disabled):not([aria-disabled="true"]) {
-    background: color-mix(in srgb, var(--vc-accent) 17%, transparent);
-  }
-
-  button:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: translateY(1px);
+  button:hover:not(:disabled):not([aria-disabled="true"]),
+  select:hover:not(:disabled) {
+    background-color: var(--vc-fill-hover);
   }
 
   button:focus-visible,
   select:focus-visible,
   input:focus-visible,
-  summary:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--vc-accent) 70%, var(--vc-surface));
+  summary:focus-visible,
+  .notice:focus-visible,
+  h2:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--vc-accent) 60%, var(--vc-text));
     outline-offset: 2px;
   }
 
@@ -3245,297 +3570,959 @@ var or = o`
   select:disabled,
   input:disabled {
     cursor: not-allowed;
-    opacity: 0.48;
+    opacity: 0.5;
   }
 
   .primary {
-    color: var(--vc-on-accent);
-    background: var(--vc-accent);
-    font-weight: 700;
-  }
-
-  .primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--vc-accent) 84%, var(--primary-text-color, #1f2937));
+    color: #fff;
+    background: var(--vc-solid);
+    font-weight: var(--vc-medium);
   }
 
   .danger {
-    color: var(--vc-error);
-    background: color-mix(in srgb, var(--vc-error) 10%, transparent);
+    color: #fff;
+    background: var(--vc-solid-error);
+    font-weight: var(--vc-medium);
   }
 
-  .program-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 9px;
+  .primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, var(--vc-solid) 88%, #000);
   }
 
-  .program {
-    min-block-size: 76px;
-    text-align: start;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
-    align-items: start;
-    background:
-      linear-gradient(135deg, color-mix(in srgb, var(--program-color, var(--vc-accent)) 13%, transparent), transparent),
-      color-mix(in srgb, var(--primary-text-color, #1f2937) 5%, transparent);
+  .danger:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, var(--vc-solid-error) 88%, #000);
   }
 
-  .program-icon {
-    inline-size: 34px;
-    block-size: 34px;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    color: var(--program-color, var(--vc-accent));
-    background: color-mix(in srgb, var(--program-color, var(--vc-accent)) 13%, transparent);
-  }
-
-  .program-icon ha-icon {
+  progress {
+    appearance: none;
     display: block;
-    inline-size: 21px;
-    block-size: 21px;
-    --mdc-icon-size: 21px;
+    inline-size: 100%;
+    block-size: 8px;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    color: var(--vc-accent);
+    background: var(--vc-fill-hover);
   }
 
-  .program-name {
-    display: block;
-    font-weight: 680;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
+  progress::-webkit-progress-bar {
+    background: transparent;
   }
 
-  .program-description {
-    display: block;
-    margin-block-start: 4px;
-    color: var(--secondary-text-color, #687386);
-    font-size: 0.78rem;
-    line-height: 1.3;
+  progress::-webkit-progress-value {
+    border-radius: 4px;
+    background: var(--vc-accent);
+    transition: inline-size 400ms ease-out;
   }
 
-  .alert-list {
-    display: grid;
-    gap: 7px;
+  progress::-moz-progress-bar {
+    border-radius: 4px;
+    background: var(--vc-accent);
   }
 
-  .alert {
+  /* ------------------------------------------------------------ Header */
+
+  .header {
+    min-inline-size: 0;
     min-block-size: 44px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .title-row {
+    position: relative;
+    min-inline-size: 0;
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px 11px;
-    border-radius: 12px;
-    border-inline-start: 4px solid var(--alert-color, var(--vc-warning));
-    background: color-mix(in srgb, var(--alert-color, var(--vc-warning)) 9%, transparent);
+    gap: 12px;
   }
 
-  .alert[data-severity="critical"] {
-    --alert-color: var(--vc-error);
+  .title-copy {
+    min-inline-size: 0;
   }
 
-  .alert[data-severity="info"] {
-    --alert-color: var(--vc-accent);
-  }
-
-  .alert-icon {
-    flex: 0 0 auto;
-    inline-size: 20px;
-    block-size: 20px;
-    color: var(--alert-color, var(--vc-warning));
-    --mdc-icon-size: 20px;
-  }
-
-  .alert-copy {
-    min-width: 0;
-    flex: 1;
-    display: grid;
-    gap: 2px;
-    font-weight: 650;
-  }
-
-  .alert-detail {
-    color: var(--secondary-text-color, #687386);
-    font-size: 0.78rem;
-    font-weight: 450;
+  h2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
     overflow-wrap: anywhere;
+    font-size: 1rem;
+    line-height: 1.375rem;
+    font-weight: var(--vc-medium);
   }
 
-  .alert-action {
-    margin-inline-start: auto;
-    min-block-size: 44px;
-    min-inline-size: 44px;
-    padding: 7px;
+  .status-line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: var(--vc-soft);
+  }
+
+  .robot-mark {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    min-block-size: 0;
+    padding: 0;
     display: grid;
     place-items: center;
+    border-radius: 50%;
+    color: var(--vc-state);
+    background: color-mix(in srgb, var(--vc-state) 16%, transparent);
   }
 
-  .alert-action ha-icon {
-    inline-size: 20px;
-    block-size: 20px;
-    --mdc-icon-size: 20px;
+  .robot-mark[data-tone="active"] {
+    --vc-state: var(--vc-accent-ink);
   }
 
-  .dock-strip {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 10px;
-    align-items: center;
-    padding: 11px 12px;
-    border-radius: 13px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 5%, transparent);
-    cursor: pointer;
-    list-style: none;
+  .robot-mark[data-tone="warning"] {
+    --vc-state: var(--vc-warning-ink);
   }
 
-  .dock-strip::-webkit-details-marker {
+  button.robot-mark:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, var(--vc-state) 26%, transparent);
+  }
+
+  /* The whole title opens the details of the robot, like a tile card. */
+  button.robot-mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .robot-mark > * {
+    grid-area: 1 / 1;
+  }
+
+  .robot-mark ha-icon:first-child {
+    --mdc-icon-size: 26px;
+  }
+
+  .robot-mark .mark-badge {
+    place-self: start end;
+    margin: -5px -5px 0 0;
+    padding: 1px;
+    border-radius: 50%;
+    color: var(--vc-warning-ink);
+    background: var(--card-background-color, #fff);
+    --mdc-icon-size: 18px;
+  }
+
+  .robot-mark .mark-badge[data-tone="critical"] {
+    color: var(--vc-error-ink);
+  }
+
+  .mark-trail {
     display: none;
+    place-self: end center;
+    inline-size: 18px;
+    block-size: 3px;
+    margin-block-end: 4px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.5;
   }
 
-  .dock-details[open] .dock-chevron {
-    transform: rotate(90deg);
+  .header-trailing {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
-  .dock-trailing {
-    display: inline-flex;
+  .battery {
+    display: flex;
     align-items: center;
     gap: 4px;
-  }
-
-  .dock-chevron {
-    inline-size: 18px;
-    block-size: 18px;
-    --mdc-icon-size: 18px;
-    transition: transform 140ms ease;
-  }
-
-  .dock-section:not([data-view="dock"]) .section-heading {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    color: var(--vc-soft);
+    font-weight: var(--vc-medium);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .dock-symbol[data-active="true"] {
-    color: var(--vc-accent);
-    animation: vc-wave var(--vc-speed) ease-in-out infinite alternate;
+  .battery-icon {
+    --mdc-icon-size: 20px;
   }
 
-  details {
-    border-radius: 13px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 4%, transparent);
+  .battery[data-charging="true"] .battery-icon {
+    color: var(--vc-success-ink);
   }
 
-  summary {
-    min-block-size: 44px;
+  .battery[data-low="true"] {
+    color: var(--vc-error-ink);
+  }
+
+  /* ---------------------------------------------------------- Activity */
+
+  .activity {
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .map-live {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 120px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .map-image {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 320px;
+    object-fit: contain;
+    border-radius: var(--vc-radius-inner);
+  }
+
+  .map-content .map-image {
+    max-block-size: 480px;
+    margin-block: 4px 8px;
+    background: var(--vc-fill);
+  }
+
+  .progress-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-value {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: var(--vc-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+  }
+
+  .metrics-title {
+    flex: 1;
+    min-inline-size: min-content;
     display: flex;
     align-items: center;
-    padding: 10px 12px;
+    gap: 12px;
+    font-weight: var(--vc-medium);
+  }
+
+  .metric-list {
+    min-inline-size: 0;
+    display: flex;
+    gap: 8px;
+  }
+
+  .metric {
+    min-inline-size: 64px;
+    padding: 2px 8px;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    background: transparent;
+  }
+
+  /* Aligns the text, not the invisible button, with the card edge. */
+  .activity[data-session-active="true"] .metrics {
+    margin-inline-start: -8px;
+  }
+
+  .metrics-title + .metric-list .metric {
+    justify-items: end;
+  }
+
+  .metrics-title + .metric-list .metric:last-child {
+    margin-inline-end: -8px;
+  }
+
+  .metric-value {
+    font-weight: var(--vc-medium);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .metric-label {
+    color: var(--vc-soft);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  /* Values such as "86 %" keep their order in right-to-left languages. */
+  .metric-value,
+  .progress-value,
+  .battery-value,
+  .entity-value,
+  .detail-text {
+    unicode-bidi: plaintext;
+  }
+
+  /* ---------------------------------------------------- Robot controls */
+
+  .section {
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .control-main {
+    flex: 1 1 0;
+    min-inline-size: 44px;
+  }
+
+  .controls button {
+    min-block-size: 48px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /*
+   * The label needs no breakpoints: if it does not fit next to the symbol, it
+   * wraps into a second line outside of the visible button.
+   */
+  .controls .primary {
+    inline-size: 100%;
+    block-size: 48px;
+    align-content: flex-start;
+    flex-wrap: wrap;
+    overflow: hidden;
+    font-size: 0.9375rem;
+  }
+
+  .controls .primary .control-icon {
+    margin-block: 13px;
+  }
+
+  .controls .secondary {
+    flex: none;
+    min-inline-size: 48px;
+    font-weight: var(--vc-medium);
+  }
+
+  .control-text {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Icon only, but still the accessible name of the button. */
+  .secondary .control-text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+
+  /* ---------------------------------------------------------- Programs */
+
+  .program-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .program {
+    min-inline-size: 0;
+    min-block-size: 48px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: start;
+  }
+
+  /* No hole next to the last one of an odd number. */
+  .program:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .program-icon {
+    flex: none;
+    color: color-mix(in srgb, var(--program-color, var(--vc-accent)) 70%, var(--vc-text));
+  }
+
+  .program-icon ha-icon {
+    --mdc-icon-size: 20px;
+  }
+
+  .program-copy {
+    min-inline-size: 0;
+  }
+
+  .program-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-weight: var(--vc-medium);
+  }
+
+  .program-description,
+  .program-status {
+    display: block;
+    color: var(--vc-soft);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  /* -------------------------------------------------- Critical notices */
+
+  .critical-alerts {
+    display: grid;
+    gap: 8px;
+  }
+
+  .alert-box {
+    inline-size: 100%;
+    min-block-size: 56px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--vc-radius-inner);
+    text-align: start;
+    background: color-mix(in srgb, var(--vc-error) 12%, transparent);
+  }
+
+  button.alert-box:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, var(--vc-error) 18%, transparent);
+  }
+
+  .alert-icon {
+    color: var(--vc-error-ink);
+    --mdc-icon-size: 24px;
+  }
+
+  .alert-copy {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .alert-title {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.375rem;
+    font-weight: var(--vc-medium);
+  }
+
+  .alert-detail {
+    display: block;
+    color: color-mix(in srgb, var(--vc-soft) 70%, var(--vc-text));
+  }
+
+  /* --------------------------------------------------------- List rows */
+
+  .rows {
+    min-inline-size: 0;
+    padding-block-start: 8px;
+    border-block-start: 1px solid var(--vc-line);
+  }
+
+  .row {
+    inline-size: calc(100% + 16px);
+    min-block-size: 44px;
+    margin-inline: -8px;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--vc-radius-inner);
+    text-align: start;
+    background: transparent;
+  }
+
+  summary.row {
     cursor: pointer;
-    font-weight: 650;
+    list-style: none;
+    transition: background-color 180ms ease-in-out;
+  }
+
+  summary.row::-webkit-details-marker {
+    display: none;
+  }
+
+  button.row:hover:not(:disabled):not([aria-disabled="true"]),
+  summary.row:hover,
+  button.entity-row:hover:not(:disabled):not([aria-disabled="true"]),
+  button.metric:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--vc-fill);
+  }
+
+  .row-icon {
+    color: var(--vc-soft);
+  }
+
+  .row-icon[data-tone="active"] {
+    color: var(--vc-accent-ink);
+  }
+
+  .entity-value[data-tone="warning"],
+  .entity-value[data-tone="critical"] {
+    color: var(--vc-text);
+    font-weight: var(--vc-medium);
+  }
+
+  .row-icon[data-tone="warning"] {
+    color: var(--vc-warning-ink);
+  }
+
+  .row-icon[data-tone="critical"] {
+    color: var(--vc-error-ink);
+  }
+
+  .row-copy {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .row-title {
+    font-weight: var(--vc-medium);
+  }
+
+  .separator,
+  .detail-text {
+    color: var(--vc-soft);
+  }
+
+  .row-chevron {
+    color: var(--vc-soft);
+    --mdc-icon-size: 20px;
+    transition: transform 180ms ease-in-out;
+  }
+
+  .row-chevron:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  details[open] > summary .row-chevron {
+    transform: rotate(90deg);
   }
 
   .details-content {
-    padding: 2px 12px 12px;
     display: grid;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-block: 0 4px;
+    padding-inline-start: 34px;
+  }
+
+  /* -------------------------------------------------------------- Dock */
+
+  /* Robot and dock are two devices, so the dock gets an area of its own. */
+  .dock-panel {
+    margin-block: 8px;
+    padding-inline: 12px;
+    border-radius: var(--vc-radius-inner);
+    background: var(--vc-fill);
+  }
+
+  .rows > .dock-panel:first-child {
+    margin-block-start: 0;
+  }
+
+  .rows > .dock-panel:last-child {
+    margin-block-end: 0;
+  }
+
+  /* The panel itself separates it from the content above. */
+  .rows:has(> .dock-panel:first-child) {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .dock-strip {
+    inline-size: calc(100% + 24px);
+    min-block-size: 60px;
+    margin-inline: -12px;
+    padding: 8px 12px;
+  }
+
+  .dock-strip .row-title,
+  .dock-strip .detail-text {
+    display: block;
+  }
+
+  .dock-mark {
+    flex: none;
+    inline-size: 36px;
+    block-size: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    --mark: var(--vc-soft);
+    background: color-mix(in srgb, var(--mark) 16%, transparent);
+  }
+
+  .dock-mark .row-icon {
+    color: var(--mark);
+    --mdc-icon-size: 20px;
+  }
+
+  .dock-mark[data-tone="ok"] {
+    --mark: var(--vc-success-ink);
+  }
+
+  .dock-mark[data-tone="active"] {
+    --mark: var(--vc-accent-ink);
+  }
+
+  .dock-mark[data-tone="warning"] {
+    --mark: var(--vc-warning-ink);
+  }
+
+  .dock-mark[data-tone="critical"] {
+    --mark: var(--vc-error-ink);
+  }
+
+  .dock-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-block: 4px 8px;
+  }
+
+  .dock-tanks {
+    container-type: inline-size;
+  }
+
+  .dock-tank-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dock-tank-grid[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dock-tank-grid[data-count="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dock-tank {
+    min-inline-size: 0;
+    padding: 12px 6px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .dock-tank-grid[data-count="1"] .dock-tank {
+    padding: 8px 12px;
+    flex-direction: row;
+    text-align: start;
+  }
+
+  /* Too narrow for whole words side by side: one below the other. */
+  @container (max-width: 17.5rem) {
+    .dock-tank-grid[data-count] {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    .shell .dock-tanks .dock-tank-grid .dock-tank {
+      padding: 4px 10px;
+      flex-direction: row;
+      gap: 10px;
+      text-align: start;
+    }
+  }
+
+  /* On the panel, the tanks stand out like cards. */
+  .dock-panel .dock-tank {
+    background: var(--card-background-color, #fff);
+  }
+
+  .dock-panel .dock-tank:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--vc-text) 5%, var(--card-background-color, #fff));
+  }
+
+  .dock-tank[data-tone="warning"],
+  .dock-panel .dock-tank[data-tone="warning"] {
+    background: color-mix(in srgb, var(--vc-warning) 14%, var(--card-background-color, #fff));
+  }
+
+  .dock-tank-copy {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .dock-tank-label,
+  .dock-tank-value {
+    display: block;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .dock-tank-label {
+    color: var(--vc-soft);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .dock-tank[data-tone="warning"] .dock-tank-label {
+    color: var(--vc-text);
+  }
+
+  .dock-tank-value {
+    font-weight: var(--vc-medium);
+    unicode-bidi: plaintext;
+  }
+
+  .row-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .row-label > :last-child {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Symbols below the title of the panel stay on one line with its symbol. */
+  .dock-content .row-label {
+    padding-inline-start: 7px;
   }
 
   .entity-row,
   .setting-row {
+    inline-size: 100%;
     min-block-size: 44px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(100px, auto);
-    gap: 10px;
+    display: flex;
     align-items: center;
-    border-block-start: 1px solid color-mix(in srgb, var(--primary-text-color, #1f2937) 9%, transparent);
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    text-align: start;
+    background: transparent;
   }
 
-  .entity-row:first-child,
-  .setting-row:first-child {
-    border-block-start: 0;
+  button.entity-row {
+    inline-size: calc(100% + 16px);
+    margin-inline: -8px;
+    padding-inline: 8px;
   }
 
-  .entity-value {
-    text-align: end;
-    color: var(--secondary-text-color, #687386);
+  .entity-row > :first-child,
+  .setting-row > :first-child {
+    min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
-  .icon-action {
-    min-inline-size: 44px;
-    min-block-size: 44px;
-    padding: 7px;
-    display: inline-grid;
-    place-items: center;
-  }
-
-  .icon-action ha-icon {
-    inline-size: 20px;
-    block-size: 20px;
-    --mdc-icon-size: 20px;
-  }
-
-  select,
-  input[type="range"] {
-    inline-size: min(100%, 220px);
-    min-block-size: 44px;
-  }
-
-  .maintenance-bar {
-    display: inline-block;
-    inline-size: 110px;
-    block-size: 7px;
-    margin-inline-start: auto;
-    overflow: hidden;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 10%, transparent);
-  }
-
-  .maintenance-value {
-    display: inline-flex;
+  .entity-value {
+    display: flex;
     align-items: center;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px 10px;
+    color: var(--vc-soft);
+    text-align: end;
+    overflow-wrap: break-word;
   }
 
-  .diagnostic-copy {
-    min-width: 0;
-    display: grid;
-    gap: 2px;
+  .maintenance-bar {
+    inline-size: 64px;
+    block-size: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--vc-fill-hover);
   }
 
   .maintenance-bar > span {
     display: block;
     block-size: 100%;
     inline-size: var(--remaining, 0%);
+    border-radius: inherit;
     background: var(--bar-color, var(--vc-success));
   }
 
-  .map-image {
-    inline-size: 100%;
-    max-block-size: 480px;
-    object-fit: contain;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 5%, transparent);
+  .diagnostic-copy {
+    display: grid;
+    padding-block: 6px;
   }
 
-  .notice {
-    min-block-size: 42px;
+  .diagnostic-copy .detail-text {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .select {
+    position: relative;
+    flex: 0 1 220px;
+    min-inline-size: 40%;
+  }
+
+  /* The control gives way first, so that no word of the label is broken. */
+  .setting-row > .row-label:first-child {
+    flex: 0 0 auto;
+    max-inline-size: 60%;
+    hyphens: auto;
+  }
+
+  select {
+    appearance: none;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-inline: 12px 36px;
+    border: 0;
+    border-radius: var(--vc-radius-inner);
+    text-overflow: ellipsis;
+    background-color: var(--vc-fill);
+    cursor: pointer;
+  }
+
+  option {
+    color: var(--vc-text);
+    background: var(--card-background-color, #fff);
+  }
+
+  .select ha-icon {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 10px;
+    color: var(--vc-soft);
+    pointer-events: none;
+    transform: rotate(90deg);
+    --mdc-icon-size: 20px;
+  }
+
+  input[type="range"] {
+    flex: 0 1 220px;
+    appearance: none;
+    min-inline-size: 40%;
+    min-block-size: 44px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    --track: linear-gradient(
+      to right,
+      var(--vc-solid) var(--value, 0%),
+      var(--vc-fill-hover) var(--value, 0%)
+    );
+  }
+
+  input[type="range"]:dir(rtl) {
+    --track: linear-gradient(
+      to left,
+      var(--vc-solid) var(--value, 0%),
+      var(--vc-fill-hover) var(--value, 0%)
+    );
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    block-size: 8px;
+    border-radius: 4px;
+    background: var(--track);
+  }
+
+  input[type="range"]::-moz-range-track {
+    block-size: 8px;
+    border-radius: 4px;
+    background: var(--track);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 20px;
+    block-size: 20px;
+    margin-block-start: -6px;
+    border: 3px solid var(--card-background-color, #fff);
+    border-radius: 50%;
+    background: var(--vc-solid);
+    box-shadow: 0 0 0 1px var(--vc-line);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    inline-size: 14px;
+    block-size: 14px;
+    border: 3px solid var(--card-background-color, #fff);
+    border-radius: 50%;
+    background: var(--vc-solid);
+    box-shadow: 0 0 0 1px var(--vc-line);
+  }
+
+  .switch {
+    flex: none;
+    margin-inline-end: -8px;
+    padding: 0 8px;
     display: flex;
     align-items: center;
-    padding: 9px 12px;
-    border-radius: 11px;
-    color: var(--primary-text-color, #1f2937);
-    background: color-mix(in srgb, var(--vc-accent) 10%, transparent);
+    gap: 10px;
+    color: var(--vc-soft);
+    background: transparent;
+  }
+
+  .switch-track {
+    inline-size: 44px;
+    block-size: 24px;
+    padding: 3px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--vc-text) 45%, transparent);
+    transition: background-color 180ms ease-in-out;
+  }
+
+  .switch-track::after {
+    content: "";
+    display: block;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+    transition: margin-inline-start 180ms ease-in-out;
+  }
+
+  .switch[aria-checked="true"] .switch-track {
+    background: var(--vc-solid);
+  }
+
+  .switch[aria-checked="true"] .switch-track::after {
+    margin-inline-start: 20px;
+  }
+
+  /* ----------------------------------------------- Feedback and dialog */
+
+  .notice {
+    min-block-size: 44px;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: var(--vc-radius-inner);
+    background: color-mix(in srgb, var(--notice-color, var(--vc-accent)) 14%, transparent);
   }
 
   .notice[data-kind="error"] {
-    background: color-mix(in srgb, var(--vc-error) 12%, transparent);
+    --notice-color: var(--vc-error);
+  }
+
+  .notice[data-kind="warning"] {
+    --notice-color: var(--vc-warning);
   }
 
   .dialog-backdrop {
@@ -3544,309 +4531,345 @@ var or = o`
     inset: 0;
     display: grid;
     place-items: center;
-    padding: 18px;
-    background: rgb(0 0 0 / 48%);
+    padding: 16px;
+    background: rgb(0 0 0 / 50%);
   }
 
   .dialog {
     inline-size: min(440px, 100%);
-    max-block-size: min(620px, calc(100dvh - 36px));
+    max-block-size: min(620px, calc(100dvh - 32px));
     overflow: auto;
-    padding: 20px;
-    border-radius: 18px;
-    color: var(--primary-text-color, #1f2937);
-    background: var(--vc-surface);
-    box-shadow: 0 24px 80px rgb(0 0 0 / 34%);
+    padding: 24px;
+    border-radius: var(--ha-dialog-border-radius, 24px);
+    color: var(--vc-text);
+    /* Dialogs need a solid ground, even if the theme has translucent cards. */
+    background: var(--card-background-color, #fff);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 32%);
   }
 
   .dialog h3 {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
   }
 
   .dialog p {
-    margin-block-start: 10px;
-    color: var(--secondary-text-color, #687386);
-    line-height: 1.5;
+    margin-block-start: 8px;
+    color: var(--vc-soft);
   }
 
   .dialog-issues {
-    margin-block: 14px 0;
-    padding-inline-start: 20px;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .dialog-issues li {
+    display: flex;
+    gap: 10px;
+    --issue-color: var(--vc-warning-ink);
+  }
+
+  .dialog-issues li[data-severity="block"] {
+    --issue-color: var(--vc-error-ink);
+  }
+
+  .dialog-issues ha-icon {
+    color: var(--issue-color);
+    --mdc-icon-size: 20px;
   }
 
   .dialog-actions {
-    margin-block-start: 20px;
+    margin-block-start: 24px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
   }
 
-  .empty {
-    color: var(--secondary-text-color, #687386);
-    font-size: 0.88rem;
+  .dialog-actions button {
+    font-weight: var(--vc-medium);
   }
 
-  @container (max-width: 420px) {
-    .shell {
-      padding: 14px;
-    }
+  /* ------------------------------------------------------------- Widths */
 
-    .hero {
-      grid-template-columns: 88px minmax(0, 1fr);
-      padding: 12px;
-      gap: 10px;
-    }
-
-    .robot-visual {
-      inline-size: 78px;
-      block-size: 78px;
-    }
-
-    .robot-body {
-      inline-size: 62px;
-      block-size: 62px;
-      font-size: 1.25rem;
-    }
-
-    .metrics {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .activity-card {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .activity-metrics {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @container (max-width: 320px) {
+  @container (max-width: 300px) {
     .shell:not([data-density="compact"]) .program-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  @container (max-width: 280px) {
-    .shell:not([data-density="compact"]) .controls {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @container (max-width: 359px) {
+    .details-content,
+    .dock-content .row-label {
+      padding-inline-start: 0;
+    }
+
+    /* Labels above their control instead of words broken in the middle. */
+    label.setting-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding-block-end: 4px;
+    }
+
+    label.setting-row > .row-label:first-child {
+      max-inline-size: none;
+    }
+
+    label.setting-row > :last-child {
+      flex: none;
+      inline-size: 100%;
     }
   }
 
-  @container (min-width: 321px) and (max-width: 620px) {
-    .shell:not([data-density="compact"]) .program-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @container (max-width: 259px) {
+    .row-label .row-icon,
+    .switch > :first-child {
+      display: none;
     }
 
-    .shell:not([data-density="compact"]) .program-description {
+    .setting-row {
+      gap: 4px;
+    }
+
+    .setting-row > .row-label:first-child {
+      max-inline-size: none;
+      flex-shrink: 1;
+    }
+
+    .switch {
+      padding-inline-start: 0;
+    }
+
+    .dock-panel .dock-tank {
+      gap: 8px;
+      padding-inline: 6px;
+    }
+
+    .dock-panel .dock-tank .dock-mark {
+      inline-size: 28px;
+      block-size: 28px;
+    }
+
+    /* The name and the state matter more than the battery. */
+    .header-trailing:has(.compact-status-badge) .battery {
       display: none;
     }
   }
 
+  @container (max-width: 419px) {
+    .program-description {
+      display: none;
+    }
+  }
+
+  @container (min-width: 600px) {
+    .shell:not([data-density="compact"]) .program-grid {
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    }
+
+    .shell:not([data-density="compact"]) .secondary {
+      padding-inline: 16px;
+    }
+
+    .shell:not([data-density="compact"]) .secondary .control-text {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      clip-path: none;
+    }
+  }
+
   @container (min-width: 760px) {
-    .shell[data-view="combined"] {
-      grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    .shell[data-columns="2"] {
+      grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
       align-items: start;
     }
 
-    .shell[data-view="combined"] .header,
-    .shell[data-view="combined"] .notice,
-    .shell[data-view="combined"] .dialog-backdrop {
+    .shell[data-columns="2"] > :not(.main, .rows) {
       grid-column: 1 / -1;
     }
 
-    .shell[data-view="combined"] .section[data-section="dock"],
-    .shell[data-view="combined"] .section[data-section="maintenance"],
-    .shell[data-view="combined"] .section[data-section="diagnostics"] {
-      grid-column: 2;
-    }
-
-    .shell[data-view="combined"] .section[data-section="activity"],
-    .shell[data-view="combined"] .section[data-section="controls"],
-    .shell[data-view="combined"] .section[data-section="programs"],
-    .shell[data-view="combined"] .section[data-section="alerts"],
-    .shell[data-view="combined"] .section[data-section="details"],
-    .shell[data-view="combined"] .section[data-section="map"] {
-      grid-column: 1;
+    .shell[data-columns="2"] > .rows {
+      padding-block: 0;
+      padding-inline-start: 16px;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--vc-line);
     }
   }
 
-  /*
-   * Compact is a real HA tile-sized presentation, not a scaled-down version
-   * of the large card. Text and touch targets keep readable sizes while
-   * decorative and secondary content is reduced.
-   */
+  /* ------------------------------------------------------------ Compact */
+
   .shell[data-density="compact"] {
-    --vc-gap: 7px;
+    /*
+     * Header, controls and every further content row including its gap match
+     * Home Assistant's 64 px grid step (see layout.ts), so this gap is fixed.
+     */
+    --vc-gap: 6px;
     padding: 10px 12px;
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .shell[data-density="compact"] .header {
-    align-items: center;
+    block-size: 44px;
     gap: 6px;
   }
 
   .shell[data-density="compact"] .title-row {
-    gap: 8px;
+    block-size: 44px;
+    gap: 10px;
   }
 
   .shell[data-density="compact"] .robot-mark {
     inline-size: 36px;
     block-size: 36px;
-    flex-basis: 36px;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--vc-accent) 22%, transparent);
   }
 
-  .shell[data-density="compact"] .robot-mark[data-active="true"] {
-    animation: vc-pulse var(--vc-speed) ease-in-out infinite;
+  .shell[data-density="compact"] .robot-mark ha-icon:first-child {
+    --mdc-icon-size: 22px;
   }
 
-  .shell[data-density="compact"] .robot-mark ha-icon {
-    inline-size: 20px;
-    block-size: 20px;
-    --mdc-icon-size: 20px;
+  .shell[data-density="compact"] .mark-trail {
+    inline-size: 14px;
+    block-size: 2px;
+    margin-block-end: 3px;
   }
 
   .shell[data-density="compact"] h2 {
-    font-size: 0.94rem;
-    line-height: 1.16;
     -webkit-line-clamp: 1;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 
   .shell[data-density="compact"] .status-line {
-    margin-block-start: 1px;
-    font-size: 0.76rem;
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .shell[data-density="compact"] .battery {
-    min-block-size: 28px;
-    gap: 4px;
-    padding-inline: 7px;
-    font-size: 0.76rem;
+    gap: 2px;
+    font-size: 0.75rem;
+  }
+
+  .shell[data-density="compact"] .battery-icon {
+    --mdc-icon-size: 18px;
   }
 
   .compact-status-badge {
     min-inline-size: 32px;
     min-block-size: 32px;
-    padding: 4px 7px;
+    padding: 0 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 4px;
     border-radius: 999px;
-    color: var(--vc-warning);
-    background: color-mix(in srgb, var(--vc-warning) 14%, transparent);
+    --badge-color: var(--vc-warning-ink);
+    color: var(--vc-text);
+    background: color-mix(in srgb, var(--badge-color) 14%, transparent);
     font-size: 0.75rem;
-    font-weight: 750;
+    font-weight: var(--vc-medium);
+  }
+
+  .compact-status-badge ha-icon {
+    --mdc-icon-size: 18px;
+    color: var(--badge-color);
   }
 
   .compact-status-badge[data-severity="critical"] {
-    color: var(--vc-error);
-    background: color-mix(in srgb, var(--vc-error) 14%, transparent);
+    --badge-color: var(--vc-error-ink);
   }
 
   .compact-status-badge[data-severity="info"] {
-    color: var(--vc-accent);
-    background: color-mix(in srgb, var(--vc-accent) 12%, transparent);
+    --badge-color: var(--vc-accent-ink);
   }
 
+  /* Full touch target with a smaller visible circle. */
   button.compact-status-badge {
     min-inline-size: 44px;
     min-block-size: 44px;
+    margin-inline: -6px;
+    padding: 6px;
+    background-clip: content-box;
   }
 
-  .shell[data-density="compact"] .section {
-    gap: 6px;
-  }
-
-  .shell[data-density="compact"] .section-heading {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .shell[data-density="compact"] .compact-overview {
-    padding-block: 2px;
-  }
-
-  .shell[data-density="compact"] .compact-overview .metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .shell[data-density="compact"] .metric {
-    position: relative;
-    min-block-size: 44px;
-    padding: 5px 7px;
-    display: grid;
+  .shell[data-density="compact"] .activity {
+    block-size: 58px;
     align-content: center;
-    border-radius: 9px;
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 4%, transparent);
+    gap: 2px;
   }
 
-  .shell[data-density="compact"] .metric-label-row {
-    min-block-size: 0;
-  }
-
-  .shell[data-density="compact"] .metric-label {
-    font-size: 0.7rem;
-    letter-spacing: 0.02em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .shell[data-density="compact"] .metric-value {
-    margin-block-start: 1px;
-    font-size: 0.84rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .shell[data-density="compact"] .progress-row {
+    block-size: 12px;
+    gap: 8px;
   }
 
   .shell[data-density="compact"] progress {
     block-size: 5px;
   }
 
-  .compact-progress {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 7px;
-    color: var(--vc-accent);
+  .shell[data-density="compact"] .progress-value {
     font-size: 0.75rem;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
+    line-height: 12px;
+  }
+
+  .shell[data-density="compact"] .metrics {
+    margin-inline: -8px;
+  }
+
+  .shell[data-density="compact"] .metric-list {
+    flex: 1;
+    gap: 0;
+  }
+
+  .shell[data-density="compact"] .metric {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: 44px;
+    padding: 0 8px;
+  }
+
+  .shell[data-density="compact"] .metric > * {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shell[data-density="compact"] .metric-value {
+    line-height: 1.125rem;
+  }
+
+  .shell[data-density="compact"] .metric-label {
+    line-height: 0.9375rem;
   }
 
   .shell[data-density="compact"] .controls {
-    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
     gap: 6px;
   }
 
   .shell[data-density="compact"] .controls button {
     min-inline-size: 44px;
+    block-size: 44px;
     min-block-size: 44px;
-    padding: 7px;
-    border-radius: 11px;
   }
 
-  .shell[data-density="compact"] .control-text {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  .shell[data-density="compact"] .controls .primary {
+    font-size: 0.875rem;
+  }
+
+  .shell[data-density="compact"] .controls .primary .control-icon {
+    margin-block: 11px;
+  }
+
+  .shell[data-density="compact"] .section-heading,
+  .shell[data-density="compact"] .program-description,
+  .shell[data-density="compact"] .program-status {
+    display: none;
   }
 
   .shell[data-density="compact"] .program-grid {
@@ -3855,282 +4878,308 @@ var or = o`
   }
 
   .shell[data-density="compact"] .program {
-    min-block-size: 58px;
-    padding: 5px 3px;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    align-content: center;
-    gap: 3px;
+    grid-column: auto;
+    block-size: 58px;
+    padding: 4px 3px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
     text-align: center;
-    border-radius: 10px;
-  }
-
-  .shell[data-density="compact"] .program-icon {
-    inline-size: 25px;
-    block-size: 25px;
-    border-radius: 8px;
   }
 
   .shell[data-density="compact"] .program-icon ha-icon {
-    inline-size: 17px;
-    block-size: 17px;
-    --mdc-icon-size: 17px;
+    --mdc-icon-size: 18px;
   }
 
   .shell[data-density="compact"] .program-name {
-    min-width: 0;
-    max-width: 100%;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    font-size: 0.72rem;
-    line-height: 1.08;
+    font-size: 0.75rem;
+    line-height: 0.875rem;
+    /* Room for descenders below the tight last line. */
+    margin-block-end: -1px;
+    padding-block-end: 1px;
   }
 
-  .shell[data-density="compact"] .program-description {
-    display: none;
-  }
-
-  .shell[data-density="compact"] .dock-strip,
-  .shell[data-density="compact"] summary,
-  .shell[data-density="compact"] .notice {
-    min-block-size: 44px;
-    padding: 7px 9px;
-    font-size: 0.8rem;
-  }
-
-  @container (max-width: 420px) {
-    .shell[data-density="auto"] {
-      --vc-gap: 8px;
-      padding: 12px;
-    }
-
-    .shell[data-density="auto"] .robot-mark {
-      inline-size: 38px;
-      block-size: 38px;
-      flex-basis: 38px;
-    }
-
-    .shell[data-density="auto"] .hero {
-      min-block-size: 0;
-      grid-template-columns: minmax(0, 1fr);
-      padding: 10px;
-    }
-
-    .shell[data-density="auto"] .robot-visual {
-      display: none;
-    }
-
-    .shell[data-density="auto"] .program-description {
-      display: none;
-    }
-  }
-
-  /*
-   * Adaptive keeps the component modern while borrowing the quiet visual
-   * language of Home Assistant's native Tile cards. Every color comes from
-   * the active HA theme; accent is reserved for live state and warnings.
-   */
-  ha-card[data-appearance="adaptive"] {
-    border: var(--ha-card-border-width, 1px) solid
-      var(--ha-card-border-color, var(--divider-color, rgb(127 127 127 / 24%)));
-    border-radius: var(--ha-card-border-radius, 12px);
-    box-shadow: var(--ha-card-box-shadow, none);
-  }
-
-  .shell[data-appearance="adaptive"] {
-    --vc-radius: var(--ha-card-border-radius, 12px);
-    --vc-control: var(
-      --secondary-background-color,
-      color-mix(in srgb, var(--primary-text-color, #1f2937) 6%, transparent)
-    );
-  }
-
-  .shell[data-appearance="adaptive"] .robot-mark {
-    color: var(--vc-icon);
-    background: var(
-      --secondary-background-color,
-      color-mix(in srgb, var(--primary-text-color, #1f2937) 7%, transparent)
-    );
-    border: 1px solid transparent;
-    box-shadow: none;
-  }
-
-  .shell[data-appearance="adaptive"] .robot-mark[data-active="true"] {
-    color: var(--vc-icon-active);
-    background: color-mix(in srgb, var(--vc-accent) 11%, var(--vc-surface));
-    border-color: color-mix(in srgb, var(--vc-accent) 24%, transparent);
-  }
-
-  .shell[data-appearance="adaptive"][data-density="compact"] .robot-mark[data-active="true"] {
-    animation-name: vc-adaptive-pulse;
-  }
-
-  .shell[data-appearance="adaptive"] .hero {
-    background: var(
-      --secondary-background-color,
-      color-mix(in srgb, var(--primary-text-color, #1f2937) 4%, transparent)
-    );
-    border: 1px solid var(--divider-color, rgb(127 127 127 / 16%));
-    box-shadow: none;
-  }
-
-  .shell[data-appearance="adaptive"] .robot-body {
-    color: var(--secondary-text-color, #687386);
-    border-color: color-mix(in srgb, var(--secondary-text-color, #687386) 34%, transparent);
-    box-shadow: none;
-  }
-
-  .shell[data-appearance="adaptive"] button {
-    border-radius: 10px;
-  }
-
-  .shell[data-appearance="adaptive"] .primary {
-    color: var(--primary-text-color, #1f2937);
-    background: var(--vc-control);
-    font-weight: 650;
-  }
-
-  .shell[data-appearance="adaptive"] .primary:hover:not(:disabled) {
-    color: var(--vc-accent);
-    background: color-mix(in srgb, var(--vc-accent) 10%, var(--vc-control));
-  }
-
-  .shell[data-appearance="adaptive"][data-activity="cleaning"] .controls .primary,
-  .shell[data-appearance="adaptive"][data-activity="paused"] .controls .primary {
-    color: var(--vc-accent);
-    background: color-mix(in srgb, var(--vc-accent) 10%, var(--vc-control));
-  }
-
-  .shell[data-appearance="adaptive"] .program {
-    background: var(--vc-control);
-    border: 1px solid var(--divider-color, rgb(127 127 127 / 12%));
-    box-shadow: none;
-  }
-
-  .shell[data-appearance="adaptive"] .program-icon {
-    color: var(--program-color, var(--secondary-text-color, #687386));
+  /* Temporary feedback floats, so the card keeps its height. */
+  .shell[data-density="compact"] .feedback {
+    position: absolute;
+    z-index: 2;
+    inset-inline: 6px;
+    inset-block-start: 6px;
+    font-size: 0.8125rem;
+    line-height: 1.0625rem;
     background: color-mix(
       in srgb,
-      var(--program-color, var(--secondary-text-color, #687386)) 9%,
-      transparent
+      var(--notice-color, var(--vc-accent)) 16%,
+      var(--card-background-color, #fff)
     );
+    box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
   }
 
-  .shell[data-appearance="adaptive"] .battery,
-  .shell[data-appearance="adaptive"] .metric,
-  .shell[data-appearance="adaptive"] .dock-strip,
-  .shell[data-appearance="adaptive"] details {
-    background: var(
-      --secondary-background-color,
-      color-mix(in srgb, var(--primary-text-color, #1f2937) 5%, transparent)
+  .shell[data-density="compact"] .details-content {
+    padding-inline-start: 0;
+  }
+
+  .shell[data-density="compact"] .dock-panel {
+    padding-inline: 8px;
+  }
+
+  .shell[data-density="compact"] .dock-strip {
+    inline-size: calc(100% + 16px);
+    min-block-size: 52px;
+    margin-inline: -8px;
+    padding: 4px 8px;
+  }
+
+  .shell[data-density="compact"] .dock-tank-grid {
+    gap: 6px;
+  }
+
+  .shell[data-density="compact"] .dock-strip .detail-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shell[data-density="compact"] .dock-tank {
+    padding: 8px 4px;
+    gap: 4px;
+  }
+
+  /* A card that the user resized to one grid row, like a native tile. */
+  .shell[data-single-row="true"] {
+    padding-block: 5px;
+    padding-inline: 10px 5px;
+  }
+
+  .shell[data-single-row="true"] .controls .primary {
+    inline-size: 44px;
+    color: var(--vc-text);
+    background-color: var(--vc-fill);
+  }
+
+  .shell[data-single-row="true"] .controls .primary:hover:not(:disabled) {
+    background-color: var(--vc-fill-hover);
+  }
+
+  .shell[data-single-row="true"][data-activity="error"] .status-line {
+    color: var(--vc-error-ink);
+  }
+
+  .shell[data-single-row="true"] .edge-progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 3px;
+    border-radius: 0;
+  }
+
+  .shell[data-single-row="true"] .feedback {
+    inset: 5px;
+    min-block-size: 0;
+  }
+
+  /* ---------------------------------------- "Dynamic and colorful" look */
+
+  /*
+   * The expressive option uses the brand color of the theme and tinted, layered
+   * surfaces. Sizes and content are identical to the adaptive look.
+   */
+  ha-card[data-appearance="accent"] {
+    --vc-accent: var(
+      --vacuum-control-card-accent-color,
+      var(--primary-color, #009ac7)
     );
+    --vc-fill: var(
+      --vacuum-control-card-control-background,
+      color-mix(in srgb, var(--vc-accent) 10%, transparent)
+    );
+    --vc-fill-hover: color-mix(in srgb, var(--vc-accent) 18%, transparent);
+    --vc-line: color-mix(in srgb, var(--vc-accent) 22%, transparent);
+    --vc-accent-ink: color-mix(in srgb, var(--vc-accent) 70%, var(--vc-text));
+    --vc-solid: color-mix(in srgb, var(--vc-accent) 78%, #000);
+    border-color: var(--vc-line);
+    background:
+      linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--vc-accent) 16%, transparent),
+        color-mix(in srgb, var(--vc-accent) 3%, transparent) 60%
+      ),
+      var(--vc-surface);
   }
 
-  .shell[data-appearance="adaptive"] .activity-card .metric {
-    background: transparent;
-  }
-
-  .shell[data-appearance="adaptive"] .battery[data-charging="true"] {
-    color: var(--state-vacuum-active-color, var(--vc-success));
-  }
-
-  .shell[data-appearance="adaptive"][data-density="compact"] .battery {
-    padding-inline: 3px;
-    background: transparent;
-  }
-
-  .shell[data-appearance="adaptive"] .control-icon {
-    color: var(--vc-icon);
-  }
-
-  .shell[data-appearance="adaptive"] .dialog-actions .primary {
-    color: var(--vc-on-accent);
-    background: var(--vc-accent);
-  }
-
-  .shell[data-appearance="adaptive"] .control-icon,
-  .shell[data-appearance="adaptive"] .program-icon {
-    transition: color 140ms ease, background-color 140ms ease;
-  }
-
-  @keyframes vc-adaptive-pulse {
-    50% {
-      border-color: color-mix(in srgb, var(--vc-accent) 45%, transparent);
-      opacity: 0.82;
+  @supports (color: oklch(from red l c h)) {
+    ha-card[data-appearance="accent"] {
+      --vc-solid: oklch(from var(--vc-accent) min(l, 0.52) c h);
     }
+  }
+
+  .shell[data-appearance="accent"]:not([data-activity="error"], [data-activity="unavailable"], [data-activity="offline"]) {
+    --vc-state: var(--vc-accent-ink);
+  }
+
+  .shell[data-appearance="accent"] .row-icon[data-tone="neutral"],
+  .shell[data-appearance="accent"] .metrics-title .row-icon {
+    color: var(--vc-accent-ink);
+  }
+
+  .shell[data-appearance="accent"][data-activity="cleaning"] .robot-mark,
+  .shell[data-appearance="accent"][data-activity="returning"] .robot-mark {
+    color: #fff;
+    background: var(--vc-solid);
+  }
+
+  /* ---------------------------------------------------------- Animation */
+
+  .robot-mark[data-active="true"] ha-icon:first-child {
+    animation: vc-drive var(--vc-speed) ease-in-out infinite;
+  }
+
+  .shell[data-activity="cleaning"] .robot-mark[data-active="true"] .mark-trail {
+    display: block;
+    animation: vc-trail var(--vc-speed) ease-in-out infinite;
+  }
+
+  .robot-mark[data-task="mop"] .mark-trail,
+  .robot-mark[data-task="combo"] .mark-trail {
+    background: var(--vc-water);
+    opacity: 0.9;
+  }
+
+  .robot-mark[data-active="true"][data-task="mop"] ha-icon:first-child {
+    animation-name: vc-mop;
+  }
+
+  .shell[data-activity="returning"] .robot-mark[data-active="true"] ha-icon:first-child {
+    animation-name: vc-return;
+  }
+
+  .shell .robot-mark[data-kind="dock"][data-active="true"] ha-icon:first-child,
+  .dock-mark .row-icon[data-active="true"] {
+    animation: vc-spin calc(var(--vc-speed) * 2) linear infinite;
+  }
+
+  .battery[data-animated="true"] .battery-icon {
+    animation: vc-charge calc(var(--vc-speed) * 1.2) ease-in-out infinite;
+  }
+
+  .shell[data-animation-intensity="expressive"][data-activity="cleaning"] .robot-mark[data-active="true"] {
+    animation: vc-ring var(--vc-speed) ease-out infinite;
+  }
+
+  @keyframes vc-drive {
+    0%, 100% { transform: translateX(-2px) rotate(-8deg); }
+    50% { transform: translateX(2px) rotate(8deg); }
+  }
+
+  @keyframes vc-mop {
+    0%, 100% { transform: translateX(-3px); }
+    50% { transform: translateX(3px); }
+  }
+
+  @keyframes vc-return {
+    0% { transform: translateX(-5px); opacity: 0.4; }
+    40%, 70% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(5px); opacity: 0.4; }
+  }
+
+  @keyframes vc-trail {
+    0%, 100% { transform: scaleX(0.5); }
+    50% { transform: scaleX(1); }
   }
 
   @keyframes vc-spin {
     to { transform: rotate(360deg); }
   }
 
-  @keyframes vc-wave {
-    from { transform: translateX(-3px); opacity: 0.55; }
-    to { transform: translateX(3px); opacity: 1; }
+  @keyframes vc-charge {
+    50% { opacity: 0.55; }
   }
 
-  @keyframes vc-pulse {
-    50% { transform: scale(1.04); box-shadow: 0 10px 30px color-mix(in srgb, var(--vc-success) 34%, transparent); }
-  }
-
-  @keyframes vc-return {
-    50% { transform: translateX(7px); }
-  }
-
-  @keyframes vc-clean-drive {
-    0%, 100% { transform: translateX(-3px) rotate(-4deg); }
-    50% { transform: translateX(5px) rotate(4deg); }
-  }
-
-  @keyframes vc-trail {
-    0%, 100% { transform: scaleX(0.55); opacity: 0.35; }
-    50% { transform: scaleX(1); opacity: 0.9; }
+  @keyframes vc-ring {
+    from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vc-accent) 45%, transparent); }
+    to { box-shadow: 0 0 0 9px transparent; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    .shell:not([data-reduced-motion="ignore"]) *,
+    .shell:not([data-reduced-motion="ignore"]) *::before,
+    .shell:not([data-reduced-motion="ignore"]) *::after {
       scroll-behavior: auto !important;
       animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
     }
   }
-`, sr = [
+`, $ = [
 	"cleaning",
 	"paused",
 	"returning"
-], cr = 400;
-function lr(e) {
+], Rr = 400, zr = 5e3, Br = 1e4, Vr = /* @__PURE__ */ new Set([
+	"error",
+	"on",
+	"true",
+	"problem"
+]), Hr = /* @__PURE__ */ new Set([
+	"alerts",
+	"dock",
+	"details",
+	"maintenance",
+	"map",
+	"diagnostics"
+]);
+function Ur(e) {
 	switch (e) {
-		case "vacuum": return "◌";
-		case "mop": return "≈";
-		case "combo": return "◉";
-		default: return "▶";
+		case "vacuum": return "mdi:vacuum";
+		case "mop": return "mdi:water";
+		case "combo": return "mdi:robot-vacuum";
+		default: return "mdi:play";
 	}
 }
-function ur(e) {
+function Wr(e) {
+	switch (e) {
+		case "critical": return "mdi:alert-circle";
+		case "warning": return "mdi:alert";
+		default: return "mdi:information-outline";
+	}
+}
+var Gr = [
+	{
+		key: "clean_water_tank",
+		icon: "mdi:water"
+	},
+	{
+		key: "dirty_water_tank",
+		icon: "mdi:water-opacity"
+	},
+	{
+		key: "cleaning_solution",
+		icon: "mdi:bottle-tonic-outline"
+	}
+];
+function Kr(e) {
+	return e.replace(/(\d) /gu, "$1\xA0");
+}
+function qr(e, t) {
+	e.value = String(t), e.dispatchEvent(new Event("input"));
+}
+function Jr(e, t, n) {
+	return A(t) === void 0 ? D(e, t) : T(e, n ? "dock.on" : "dock.off");
+}
+function Yr(e) {
 	if (!e) return;
 	let t = e.trim();
 	return /^(#[0-9a-f]{3,8}|[a-z]{3,20})$/iu.test(t) ? t : void 0;
 }
-function dr(e) {
+function Xr(e) {
 	return typeof e == "string" ? {
 		entity: e,
 		on_is: "unknown"
 	} : e;
 }
-var fr = class extends O {
+var Zr = class extends w {
 	constructor(...e) {
-		super(...e), this._confirmationArmed = !1, this._commandBusy = !1, this._mapOpen = !1, this._confirmationSequence = 0, this._nextProgramToken = 0, this._configRevision = 0, this._serviceRequestToken = 0, this._focusPrograms = () => {
-			let e = this.renderRoot.querySelector("#vc-programs button:not(:disabled)");
-			e?.scrollIntoView({
-				behavior: "smooth",
-				block: "nearest"
-			}), e?.focus();
+		super(...e), this._entityIds = [], this._confirmationArmed = !1, this._commandBusy = !1, this._mapOpen = !1, this._programsOpen = !1, this._confirmationSequence = 0, this._nextProgramToken = 0, this._configRevision = 0, this._serviceRequestToken = 0, this._togglePrograms = async () => {
+			this._programsOpen = !this._programsOpen, this._programsOpen && (await this.updateComplete, this.renderRoot.querySelector("#vc-programs button:not(:disabled)")?.focus());
 		}, this._closeConfirmation = () => {
 			let e = this._dialogReturnFocus;
 			this._clearConfirmationArmTimer(), this._confirmationSequence += 1, this._confirmationArmed = !1, this._confirmation = void 0, this._dialogReturnFocus = void 0, this.updateComplete.then(() => {
@@ -4173,7 +5222,7 @@ var fr = class extends O {
 		};
 	}
 	static {
-		this.styles = or;
+		this.styles = Lr;
 	}
 	static {
 		this.properties = {
@@ -4185,7 +5234,9 @@ var fr = class extends O {
 			_commandBusy: { state: !0 },
 			_notice: { state: !0 },
 			_confirmedProgramKind: { state: !0 },
-			_mapOpen: { state: !0 }
+			_mapOpen: { state: !0 },
+			_failedPicture: { state: !0 },
+			_programsOpen: { state: !0 }
 		};
 	}
 	static getConfigElement() {
@@ -4198,16 +5249,14 @@ var fr = class extends O {
 		};
 	}
 	setConfig(e) {
-		let t = tn(e);
-		this._configRevision += 1, this._clearPendingTimer(), this._pendingProgram = void 0, this._confirmedProgramKind = void 0, this._acknowledgedProgramToken = void 0, this._notice = void 0, this._mapOpen = !1, this._confirmation && this._closeConfirmation(), this._config = t, this.requestUpdate();
+		let t = _r(e);
+		this._configRevision += 1, this._clearPendingTimer(), this._pendingProgram = void 0, this._confirmedProgramKind = void 0, this._acknowledgedProgramToken = void 0, this._clearNotice(), this._mapOpen = !1, this._failedPicture = void 0, this._programsOpen = !1, this._confirmation && this._closeConfirmation(), this._config = t, this._entityIds = Rt(t), this.requestUpdate();
 	}
 	getCardSize() {
-		if (!this._config) return 3;
-		let { rows: e } = En(this._config);
-		return Math.max(1, Math.ceil(e * 1.15));
+		return this._config ? Math.max(1, Math.ceil(Fr(this._config) / 50)) : 3;
 	}
 	getGridOptions() {
-		return this._config ? En(this._config) : {
+		return this._config ? Ir(this._config) : {
 			rows: 2,
 			columns: 6,
 			min_rows: 2,
@@ -4215,21 +5264,23 @@ var fr = class extends O {
 		};
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), this._clearPendingTimer(), this._clearConfirmationArmTimer(), this._confirmationSequence += 1, this._serviceRequestToken += 1, this._confirmation = void 0, this._confirmationArmed = !1, this._pendingProgram = void 0, this._programTransport = void 0, this._commandBusy = !1, this._confirmedProgramKind = void 0, this._acknowledgedProgramToken = void 0, this._dialogReturnFocus = void 0, this._mapOpen = !1;
+		super.disconnectedCallback(), this._clearPendingTimer(), this._clearConfirmationArmTimer(), this._clearNotice(), this._confirmationSequence += 1, this._serviceRequestToken += 1, this._confirmation = void 0, this._confirmationArmed = !1, this._pendingProgram = void 0, this._programTransport = void 0, this._commandBusy = !1, this._confirmedProgramKind = void 0, this._acknowledgedProgramToken = void 0, this._dialogReturnFocus = void 0, this._mapOpen = !1, this._failedPicture = void 0, this._programsOpen = !1;
+	}
+	shouldUpdate(e) {
+		if (e.size !== 1 || !e.has("hass")) return !0;
+		let t = e.get("hass");
+		return !t || !this.hass || !this._config || zt(t, this.hass, this._entityIds, this._config.entity);
 	}
 	updated(e) {
 		if (super.updated(e), this._setBackgroundInert(!!this._confirmation), e.has("_confirmation") && this._confirmation && queueMicrotask(() => {
 			this.renderRoot.querySelector("[data-dialog-cancel]")?.focus();
 		}), !this.hass || !this._config) return;
-		let t = ar(this.hass, this._config, this._confirmedProgramKind), n = this._pendingProgram ?? this._programTransport;
+		let t = Lt(this.hass, this._config, this._confirmedProgramKind), n = this._pendingProgram ?? this._programTransport;
 		if (n && n.configRevision === this._configRevision && this._acknowledgedProgramToken !== n.token && t.activity === "cleaning") {
 			let e = n;
-			this._clearPendingTimer(), this._pendingProgram?.token === e.token && (this._pendingProgram = void 0), this._acknowledgedProgramToken = e.token, this._confirmedProgramKind = e.kind, this._notice = {
-				kind: "success",
-				text: G(this.hass, "program.started", { name: e.name })
-			};
+			this._clearPendingTimer(), this._pendingProgram?.token === e.token && (this._pendingProgram = void 0), this._acknowledgedProgramToken = e.token, this._confirmedProgramKind = e.kind, this._showNotice("success", T(this.hass, "program.started", { name: e.name }));
 		}
-		if (this._confirmedProgramKind && !t.sessionActive && !sr.includes(t.activity) && (this._confirmedProgramKind = void 0), e.has("hass") && this._confirmation?.kind === "program") {
+		if (this._confirmedProgramKind && !t.sessionActive && !$.includes(t.activity) && (this._confirmedProgramKind = void 0), e.has("hass") && this._confirmation?.kind === "program") {
 			let e = this._confirmation, n = this._programPreflight(e.program, t);
 			(e.openedActivity !== t.activity || !this._samePreflightIssues(e.issues, n)) && this._openConfirmation({
 				...e,
@@ -4239,39 +5290,62 @@ var fr = class extends O {
 		}
 	}
 	render() {
-		if (!this.hass || !this._config) return T;
-		let e = ar(this.hass, this._config, this._confirmedProgramKind), t = this._config.view, n = this._visibleSections(t), r = this._config.sections.order.filter((e) => n.has(e));
-		return r.includes("alerts") || r.unshift("alerts"), C`
+		if (!this.hass || !this._config) return x;
+		let e = Lt(this.hass, this._config, this._confirmedProgramKind), t = this._config.view, n = Pr(this._config), r = n ? [] : this._sectionGroups(e), i = r.length === 2 && !r[0].rows && r[1].rows ? 2 : 1;
+		return y`
       <ha-card data-appearance=${this._config.appearance}>
         <div
           class="shell"
           data-view=${t}
           data-density=${this._config.density}
           data-appearance=${this._config.appearance}
-          data-activity=${e.activity}
+          data-activity=${t === "dock" ? this._dockActivity(e) : e.activity}
+          data-columns=${i}
+          data-single-row=${String(n)}
           data-animation-intensity=${this._config.animations.intensity}
+          data-reduced-motion=${this._config.animations.respect_reduced_motion ? "respect" : "ignore"}
         >
-          ${this._renderHeader(e)}
-          ${this._config.configurationWarnings.map((e) => C`<div class="notice" data-kind="warning" role="status">
-              ${G(this.hass, `config.warning.${e.code}`, { value: e.value })}
+          ${this._renderHeader(e, n)}
+          ${this._config.configurationWarnings.map((e) => y`<div class="notice" data-kind="warning" role="status">
+              ${T(this.hass, `config.warning.${e.code}`, { value: e.value })}
             </div>`)}
-          ${this._notice ? C`<div
-                class="notice"
+          ${this._notice ? y`<div
+                class="notice feedback"
                 data-kind=${this._notice.kind}
                 role="status"
                 aria-live="polite"
                 tabindex="-1"
               >
                 ${this._notice.text}
-              </div>` : T}
-          ${r.map((t) => this._renderSection(t, e))}
+              </div>` : x}
+          ${n ? x : this._renderCriticalAlerts(e)}
+          ${r.map((e) => y`<div class=${e.rows ? "rows" : "main"}>${e.content}</div>`)}
           ${this._renderConfirmation()}
         </div>
       </ha-card>
     `;
 	}
+	_sectionGroups(e) {
+		if (!this._config) return [];
+		let t = this._visibleSections(this._config.view), n = this._config.sections.order.filter((e) => t.has(e));
+		if (this._config.view === "dock" && n.includes("dock") && n.unshift("dock-tanks"), this._config.alerts.enabled && !n.includes("alerts")) {
+			let e = n.indexOf("programs");
+			n.splice(e >= 0 ? e + 1 : 0, 0, "alerts");
+		}
+		let r = [];
+		for (let t of n) {
+			let n = this._renderSection(t, e);
+			if (n === x) continue;
+			let i = Hr.has(t), a = r.at(-1);
+			a?.rows === i ? a.content.push(n) : r.push({
+				rows: i,
+				content: [n]
+			});
+		}
+		return r;
+	}
 	_visibleSections(e) {
-		return e === "dock" ? /* @__PURE__ */ new Set([
+		let t = e === "dock" ? /* @__PURE__ */ new Set([
 			"alerts",
 			"dock",
 			"maintenance",
@@ -4286,81 +5360,204 @@ var fr = class extends O {
 			"map",
 			"diagnostics"
 		]) : new Set(this._config?.sections.order ?? []);
+		return this._config?.alerts.enabled || t.delete("alerts"), t;
 	}
-	_renderHeader(e) {
-		if (!this.hass || !this._config) return T;
-		let t = this._config.view === "dock", n = e.primary ? H(this.hass, e.primary) : void 0, r = this._config.name ?? (t ? n ? G(this.hass, "card.dock_name", { name: n }) : G(this.hass, "card.default_dock_name") : n ?? G(this.hass, "card.default_name")), i = t ? this._dockHeaderStatus(e) : e.activity === "charging" && e.battery !== void 0 && e.battery >= 99.5 ? G(this.hass, "state.charged") : e.activity === "cleaning" ? dn(this.hass, e.taskKind) : un(this.hass, e.activity), a = !t && this._config.overview.items.includes("battery"), o = this._renderCompactStatusBadge(e), s = this._config.animations.enabled && this._config.animations.intensity !== "none" && [
-			"cleaning",
-			"returning",
-			"charging"
-		].includes(e.activity);
-		return C`
+	_renderHeader(e, t) {
+		if (!this.hass || !this._config) return x;
+		let n = this._config.view === "dock", r = e.primary ? E(this.hass, e.primary) : void 0, i = this._config.name ?? (n ? r ? T(this.hass, "card.dock_name", { name: r }) : T(this.hass, "card.default_dock_name") : r ?? T(this.hass, "card.default_name")), a = this._compactErrorReason(e), o = a ?? (t ? this._singleRowStatus(e) : n ? this._dockStatus(e).text : this._robotHeaderStatus(e)), s = t ? this._singleRowAlert(e) : void 0, c = a ? this._robotHeaderStatus(e) : o, l = !n && !t && this._config.overview.items.includes("battery"), u = t && this._showProgress(e), d = n && e.dockActivities.includes("mop_drying"), f = n ? this._dockHeaderEntity(e) : e.primary && this._headerEntity(e), ee = n ? this._dockStatus(e).tone : "neutral", te = n ? d : ["cleaning", "returning"].includes(e.activity), p = y`
+      <ha-icon icon=${this._markIcon(e, n, d)} aria-hidden="true"></ha-icon>
+      <span class="mark-trail" aria-hidden="true"></span>
+      ${s ? y`<ha-icon
+            class="mark-badge"
+            icon=${Wr(s.severity)}
+            data-tone=${s.severity}
+            aria-hidden="true"
+          ></ha-icon>` : x}
+    `;
+		return y`
       <header class="header">
         <div class="title-row">
-          <div
-            class="robot-mark"
-            data-kind=${t ? "dock" : "robot"}
-            data-active=${String(s)}
-            aria-hidden="true"
-          >
-            ${this._config.icon ? C`<ha-icon icon=${this._config.icon}></ha-icon>` : t ? "⌂" : "◎"}
-          </div>
+          ${f ? y`<button
+                class="robot-mark"
+                data-kind=${n ? "dock" : "robot"}
+                data-task=${e.taskKind}
+                data-active=${String(te && this._animationsEnabled())}
+                data-tone=${ee}
+                title=${c}
+                aria-label=${`${i}: ${T(this.hass, "action.more_info")}`}
+                @click=${() => k(this, f)}
+              >${p}</button>` : y`<div
+                class="robot-mark"
+                data-kind=${n ? "dock" : "robot"}
+                data-task=${e.taskKind}
+                data-active=${String(te && this._animationsEnabled())}
+                data-tone=${ee}
+                aria-hidden="true"
+              >${p}</div>`}
           <div class="title-copy">
-            <h2 tabindex="-1">${r}</h2>
-            <div class="status-line">${i}</div>
+            <h2 tabindex="-1">${i}</h2>
+            <div class="status-line" title=${c}>${o}</div>
           </div>
         </div>
-        <div class="header-trailing">
-          ${a && e.battery !== void 0 ? C`<div
-                class="battery"
-                data-charging=${String(e.charging)}
-                title=${G(this.hass, "metric.battery")}
-                aria-label=${`${G(this.hass, "metric.battery")}: ${Math.round(e.battery)} %`}
-              >
-                <span aria-hidden="true">${e.charging ? "⚡" : "▰"}</span>
-                ${Math.round(e.battery)} %
-              </div>` : T}
-          ${o}
-        </div>
+        ${t ? y`<div class="controls">${this._renderSingleRowControl(e)}</div>` : y`<div class="header-trailing">
+              ${l && e.battery !== void 0 ? y`<div
+                    class="battery"
+                    data-charging=${String(e.charging)}
+                    data-animated=${String(e.charging && this._animationsEnabled())}
+                    data-low=${String(e.battery < 20)}
+                    role="img"
+                    title=${T(this.hass, "metric.battery")}
+                    aria-label=${`${T(this.hass, "metric.battery")}: ${Math.round(e.battery)} %`}
+                  >
+                    <ha-icon
+                      class="battery-icon"
+                      icon=${this._batteryIcon(e.battery, e.charging)}
+                      aria-hidden="true"
+                    ></ha-icon>
+                    <span class="battery-value">${Math.round(e.battery)} %</span>
+                  </div>` : x}
+              ${this._renderCompactStatusBadge(e)}
+            </div>`}
+        ${u ? y`<progress
+              class="edge-progress"
+              max="100"
+              .value=${e.progress}
+              aria-label=${T(this.hass, "metric.progress")}
+            ></progress>` : x}
       </header>
     `;
 	}
+	_headerShowsAlert(e, t) {
+		return this._config?.view === "dock" ? !1 : t.activity === "error" && e.key === "vacuum_error" || t.activity === "offline" && e.key === "robot_offline" || t.activity === "unavailable" && ["robot_unavailable", "robot_offline"].includes(e.key);
+	}
+	_singleRowAlert(e) {
+		if (![
+			"error",
+			"unavailable",
+			"offline"
+		].includes(e.activity)) return this._visibleAlerts(e).find((e) => e.severity !== "info");
+	}
+	_compactErrorReason(e) {
+		if (this._config?.density !== "compact" || this._config.view === "dock" || e.activity !== "error") return;
+		let t = e.alerts.find((e) => e.key === "vacuum_error"), n = t && this._alertDetail(t);
+		return n && !/^\d+$/u.test(n) ? n : void 0;
+	}
+	_headerEntity(e) {
+		return (e.activity === "error" ? e.alerts.find((e) => e.key === "vacuum_error")?.entityId : void 0) ?? this._config.entity;
+	}
+	_animationsEnabled() {
+		return !!(this._config?.animations.enabled && this._config.animations.intensity !== "none");
+	}
+	_showProgress(e) {
+		return !!(e.sessionActive && e.progress !== void 0 && this._config?.overview.items.includes("progress"));
+	}
+	_markIcon(e, t, n) {
+		return this._config?.icon ? this._config.icon : t ? n ? "mdi:fan" : "mdi:home-map-marker" : e.activity === "error" ? "mdi:robot-vacuum-alert" : ["unavailable", "offline"].includes(e.activity) ? "mdi:robot-vacuum-off" : "mdi:robot-vacuum";
+	}
+	_robotHeaderStatus(e) {
+		if (!this.hass || !this._config) return "";
+		switch (e.activity) {
+			case "charging": return e.battery !== void 0 && e.battery >= 99.5 ? T(this.hass, "state.charged") : We(this.hass, e.activity);
+			case "cleaning": return Ge(this.hass, e.taskKind);
+			case "error": {
+				let t = e.alerts.find((e) => e.key === "vacuum_error"), n = this._config.density !== "compact" && this._criticalAlerts(e).some((e) => e === t), r = t && !n ? this._alertDetail(t) : void 0;
+				return r ? T(this.hass, "state.error_detail", { detail: r }) : We(this.hass, e.activity);
+			}
+			case "unknown": {
+				let { status: t } = this._config.entities, n = [t ? this.hass.states[t] : void 0, e.primary].find(P);
+				return n && this._config.error_handling.show_raw_unknown_states ? T(this.hass, "state.unknown_raw", { state: n.state }) : We(this.hass, e.activity);
+			}
+			default: return We(this.hass, e.activity);
+		}
+	}
+	_singleRowStatus(e) {
+		let t = this._robotHeaderStatus(e), n = this._singleRowAlert(e);
+		if (n) return `${t} · ${this._alertSummary(n)}`;
+		let r = this._config?.overview.items.includes("battery") && ![
+			"error",
+			"unavailable",
+			"offline"
+		].includes(e.activity), i = this._showProgress(e) ? e.progress : r ? e.battery : void 0, a = i === void 0 ? void 0 : `${Math.round(i)} %`;
+		return a ? `${t} · ${a}` : t;
+	}
+	_batteryIcon(e, t) {
+		return t ? "mdi:battery-charging" : e <= 10 ? "mdi:battery-alert-variant-outline" : e < 35 ? "mdi:battery-low" : e < 70 ? "mdi:battery-medium" : "mdi:battery-high";
+	}
 	_renderCompactStatusBadge(e) {
-		if (!this.hass || !this._config || this._config.density !== "compact") return T;
-		let t = this._config.sections.order.includes("alerts") ? this._visibleAlerts(e) : [], n = t[0];
+		if (!this.hass || !this._config || this._config.density !== "compact") return x;
+		let t = this._visibleAlerts(e).filter((t) => !this._headerShowsAlert(t, e)), n = t[0];
 		if (n) {
-			let e = this._alertLabel(n.key, n.label), r = t.length > 1 ? G(this.hass, "compact.alert_count", { count: t.length }) : e;
-			return n.entityId ? C`<button
+			let e = this._alertSummary(n), r = t.length > 1 ? T(this.hass, "compact.alert_count", { count: t.length }) : e;
+			return n.entityId ? y`<button
             class="compact-status-badge"
             data-severity=${n.severity}
             title=${r}
             aria-label=${r}
-            @click=${() => W(this, n.entityId)}
-          ><span aria-hidden="true">!</span>${t.length > 1 ? t.length : T}</button>` : C`<span
+            @click=${() => k(this, n.entityId)}
+          ><ha-icon icon=${Wr(n.severity)} aria-hidden="true"></ha-icon>${t.length > 1 ? t.length : x}</button>` : y`<span
             class="compact-status-badge"
             data-severity=${n.severity}
             role=${n.severity === "critical" ? "alert" : "status"}
             title=${r}
             aria-label=${r}
-          ><span aria-hidden="true">!</span>${t.length > 1 ? t.length : T}</span>`;
+          ><ha-icon icon=${Wr(n.severity)} aria-hidden="true"></ha-icon>${t.length > 1 ? t.length : x}</span>`;
 		}
 		return e.dockActivities.some((e) => ![
 			"idle",
 			"error",
 			"maintenance_required",
 			"unknown"
-		].includes(e)) ? C`<span
+		].includes(e)) && !this._config.sections.order.includes("dock") ? y`<span
           class="compact-status-badge"
           data-severity="info"
           role="status"
-          title=${G(this.hass, "compact.dock_active")}
-          aria-label=${G(this.hass, "compact.dock_active")}
-        ><span aria-hidden="true">⌂</span></span>` : T;
+          title=${T(this.hass, "compact.dock_active")}
+          aria-label=${T(this.hass, "compact.dock_active")}
+        ><ha-icon
+          icon=${e.dockActivities.includes("mop_drying") ? "mdi:fan" : "mdi:home-map-marker"}
+          aria-hidden="true"
+        ></ha-icon></span>` : x;
 	}
-	_dockHeaderStatus(e) {
-		if (!this.hass || !this._config) return "";
-		let t = this._dockEntityIds().map((e) => this.hass.states[e]), n = t.some((e) => e && !["unknown", "unavailable"].includes(e.state.toLowerCase())), r = t.some((e) => e?.state.toLowerCase() === "unknown"), i = this._dockAlerts(e)[0];
-		return i ? this._alertLabel(i.key, i.label) : e.dockActivities.includes("mop_drying") ? G(this.hass, "dock.drying") : n ? e.dockActivities.some((e) => e !== "idle") ? G(this.hass, "section.dock") : G(this.hass, "dock.ready") : G(this.hass, r ? "dock.unknown" : "dock.unavailable");
+	_dockStatus(e, { showWarnings: t = !0, showActivity: n = !0 } = {}) {
+		let r = this._config?.view === "dock", i = t ? this._directDockAlert(e) : void 0;
+		if (i) return {
+			icon: Wr(i.severity),
+			text: i.severity === "critical" && !(r && this._config?.density === "compact") ? this._alertLabel(i.key, i.label) : this._alertSummary(i),
+			tone: i.severity
+		};
+		let a = this._dockTiles(), o = t && this._config?.alerts.enabled ? a.find((e) => e.tone === "warning") : void 0;
+		if (o) return {
+			icon: "mdi:alert",
+			text: `${o.label}: ${o.value}`,
+			tone: "warning"
+		};
+		if (n && e.dockActivities.includes("mop_drying")) return {
+			icon: "mdi:fan",
+			text: [T(this.hass, "dock.drying"), this._dryingRemaining()].filter(Boolean).join(" · "),
+			tone: "active"
+		};
+		let s = this._dockEntityIds().map((e) => this.hass?.states[e]?.state.toLowerCase());
+		if (!s.some((e) => e && !["unknown", "unavailable"].includes(e))) {
+			let e = s.includes("unknown");
+			return {
+				icon: "mdi:help-circle-outline",
+				text: T(this.hass, e ? "dock.unknown" : r ? "dock.unavailable" : "common.unavailable"),
+				tone: "neutral"
+			};
+		}
+		let c = !r && this._config?.density !== "compact" && a.length > 0 && a.every((e) => e.tone === "ok");
+		return {
+			icon: "mdi:home-map-marker",
+			text: T(this.hass, r ? "dock.ready" : c ? "dock.status_tanks_ok" : "dock.status_ready"),
+			tone: "ok"
+		};
+	}
+	_dockActivity(e) {
+		return this._dockStatus(e).tone === "critical" ? "error" : "docked";
+	}
+	_dockHeaderEntity(e) {
+		let { error: t, mop_drying: n } = this._config.dock.entities, r = this._directDockAlert(e)?.entityId ?? (e.dockActivities.includes("mop_drying") ? n : t ?? n);
+		return r && this.hass?.states[r] ? r : void 0;
 	}
 	_renderSection(e, t) {
 		switch (e) {
@@ -4368,139 +5565,140 @@ var fr = class extends O {
 			case "controls": return this._renderControls(t);
 			case "programs": return this._renderPrograms(t);
 			case "alerts": return this._renderAlerts(t);
+			case "dock-tanks": return this._renderDockTanks();
 			case "dock": return this._renderDock(t);
 			case "details": return this._renderDetails(t);
-			case "maintenance": return this._renderMaintenance();
-			case "map": return this._renderMap();
+			case "maintenance": return this._renderMaintenance(t);
+			case "map": return this._renderMap(t);
 			case "diagnostics": return this._renderDiagnostics();
-			default: return T;
+			default: return x;
 		}
 	}
 	_renderActivity(e) {
-		if (!this.hass || !this._config) return T;
-		let t = new Set(this._config.overview.items), n = e.sessionActive && t.has("progress") && e.progress !== void 0, r = this._config.overview.items.some((t) => t === "progress" && e.sessionActive && e.progress !== void 0 || t === "area" && !!e.area || t === "duration" && !!e.duration), i = this._config.overview.items.map((t) => this._renderOverviewMetric(t, e, !1)), a = e.activity === "cleaning" ? dn(this.hass, e.taskKind) : un(this.hass, e.activity), o = e.sessionActive ? a : G(this.hass, "section.last_cleaning");
-		if (this._config.density === "compact") return r ? C`
-        <section
-          class="section compact-overview"
-          data-section="activity"
-          data-session-active=${String(e.sessionActive)}
-          aria-label=${o}
-        >
-          ${n ? C`<div class="compact-progress">
-                <progress
-                  max="100"
-                  .value=${e.progress}
-                  aria-label=${G(this.hass, "metric.progress")}
-                ></progress>
-                <span>${Math.round(e.progress)} %</span>
-              </div>` : T}
-          <div class="metrics">
-            ${i}
-          </div>
-        </section>
-      ` : T;
-		if (!e.sessionActive && !r) return T;
-		let s = this._config.animations.enabled && this._config.animations.intensity !== "none" && e.activity === "cleaning", c = e.sessionActive ? "mdi:robot-vacuum" : "mdi:history";
-		return C`
+		if (!this.hass || !this._config) return x;
+		let t = this._config.overview.items.map((t) => this._renderOverviewMetric(t, e)).filter((e) => e !== x), n = this._showProgress(e), r = this._liveMapPicture(e);
+		if (!n && t.length === 0 && !r) return x;
+		let i = T(this.hass, e.sessionActive ? "section.activity" : "section.last_cleaning"), a = n ? y`<div class="progress-row">
+          <progress
+            max="100"
+            .value=${e.progress}
+            aria-label=${T(this.hass, "metric.progress")}
+          ></progress>
+          <span class="progress-value">${Math.round(e.progress)} %</span>
+        </div>` : x;
+		return y`
       <section
-        class="activity-card"
+        class="activity"
         data-section="activity"
         data-session-active=${String(e.sessionActive)}
-        aria-labelledby="vc-activity-title"
+        aria-label=${i}
       >
-        <div
-          class="activity-visual"
-          data-active=${String(s)}
-          data-kind=${e.taskKind}
-          data-activity=${e.activity}
-          aria-hidden="true"
-        >
-          <ha-icon icon=${c}></ha-icon>
-          <span class="activity-trail"></span>
-        </div>
-        <div class="activity-copy">
-          <h3 id="vc-activity-title">
-            <span>${o}</span>
-            ${n ? C`<span class="activity-progress-value">${Math.round(e.progress)} %</span>` : T}
-          </h3>
-          ${n ? C`<progress
-                max="100"
-                .value=${e.progress}
-                aria-label=${G(this.hass, "metric.progress")}
-              ></progress>` : C`<span class="activity-secondary"></span>`}
-        </div>
-        <div class="activity-metrics">
-          ${i}
-        </div>
+        ${r ? y`<button
+              class="map-live"
+              aria-label=${`${T(this.hass, "section.map")}: ${T(this.hass, "action.more_info")}`}
+              @click=${() => k(this, this._config.entities.map)}
+            >${this._mapImage(r, "")}</button>` : x}
+        ${a}
+        ${t.length > 0 ? y`<div class="metrics">
+              ${e.sessionActive || this._config.density === "compact" ? x : y`<span class="metrics-title">
+                    <ha-icon class="row-icon" icon="mdi:history" aria-hidden="true"></ha-icon>
+                    <span>${i}</span>
+                  </span>`}
+              <div class="metric-list">${t}</div>
+            </div>` : x}
       </section>
     `;
 	}
-	_renderOverviewMetric(e, t, n = !0) {
-		return !this.hass || !this._config || e === "battery" ? T : e === "progress" && n && t.progress !== void 0 ? this._metric(G(this.hass, "metric.progress"), `${Math.round(t.progress)} %`, this._config.entities.progress) : e === "area" && t.area ? this._metric(G(this.hass, "metric.area"), U(this.hass, t.area), t.area.entity_id) : e === "duration" && t.duration ? this._metric(G(this.hass, "metric.duration"), U(this.hass, t.duration), t.duration.entity_id) : T;
+	_renderOverviewMetric(e, t) {
+		if (!this.hass || e !== "area" && e !== "duration") return x;
+		let n = t[e];
+		if (!n) return x;
+		let r = T(this.hass, `metric.${e}`), i = D(this.hass, n);
+		return y`<button
+      class="metric metric-button"
+      aria-label=${`${r}: ${i}. ${T(this.hass, "action.more_info")}`}
+      @click=${() => k(this, n.entity_id)}
+    >
+      <span class="metric-value">${i}</span>
+      <span class="metric-label">${r}</span>
+    </button>`;
 	}
-	_metric(e, t, n) {
-		let r = C`
-      <div class="metric-label-row">
-        <div class="metric-label">${e}</div>
-      </div>
-      <div class="metric-value">${t}</div>
-    `;
-		return n ? C`<button
-          class="metric metric-button"
-          aria-label=${`${e}: ${t}. ${G(this.hass, "action.more_info")}`}
-          @click=${() => W(this, n)}
-        >${r}</button>` : C`<div class="metric">${r}</div>`;
+	_supportsControl(e, t, n) {
+		return t === !0 || t === "auto" && qe(e.primary, n);
+	}
+	_controlsDisabled(e) {
+		return this._commandBusy || this._programBusy() || e.activity === "unavailable";
 	}
 	_renderControls(e) {
-		if (!this.hass || !this._config || !e.primary) return T;
-		let t = this._config.controls, n = (t, n) => t === !0 || t === "auto" && nn(e.primary, n), r = sr.includes(e.activity), i = this._commandBusy || this._programBusy() || e.activity === "unavailable", a = this._config.programs.items.some((e) => !e.hidden), o = this._config.sections.order.includes("programs") && this._visibleSections(this._config.view).has("programs"), s = a && !o;
-		return C`
-      <section class="section" data-section="controls" aria-labelledby="vc-controls-title">
-        <div class="section-heading"><h3 id="vc-controls-title">${G(this.hass, "section.controls")}</h3></div>
-        <div class="controls">
-          ${e.activity === "cleaning" && n(t.start_pause, V.PAUSE) ? C`<button class="primary" ?disabled=${i} @click=${() => this._executeVacuum("pause")}>
-                ${this._controlContent("mdi:pause", G(this.hass, "action.pause"))}
-              </button>` : e.activity === "paused" && n(t.start_pause, V.START) ? C`<button class="primary" ?disabled=${i} @click=${() => this._executeVacuum("start")}>
-                  ${this._controlContent("mdi:play", G(this.hass, "action.resume"))}
-                </button>` : s && this._config.density !== "compact" && [
+		if (!this.hass || !this._config || !e.primary) return x;
+		let t = this._config.controls, n = this._controlsDisabled(e), r = this._config.sections.order.includes("programs") && this._visibleSections(this._config.view).has("programs"), i = this._config.programs.items.some((e) => !e.hidden) && !r && this._config.density !== "compact" && [
 			"idle",
 			"docked",
 			"charging"
-		].includes(e.activity) ? C`<button class="primary" ?disabled=${i} @click=${this._focusPrograms}>
-                    ${this._controlContent("mdi:playlist-play", G(this.hass, "action.programs"))}
-                  </button>` : n(t.start_pause, V.START) ? C`<button class="primary" ?disabled=${i} @click=${() => this._executeVacuum("start")}>
-                      ${this._controlContent("mdi:play", G(this.hass, "action.start"))}
-                    </button>` : T}
-          ${n(t.stop, V.STOP) ? C`<button
-                class="danger"
-                ?disabled=${i || !r}
-                @click=${(t) => this._requestStop(e, t.currentTarget)}
-              >
-                ${this._controlContent("mdi:stop", G(this.hass, "action.stop"))}
-              </button>` : T}
-          ${n(t.return_home, V.RETURN_HOME) ? C`<button
-                ?disabled=${i || e.activity === "docked"}
-                @click=${(t) => this._requestReturn(e, t.currentTarget)}
-              >
-                ${this._controlContent("mdi:home-map-marker", G(this.hass, "action.return"))}
-              </button>` : T}
-          ${n(t.locate, V.LOCATE) ? C`<button ?disabled=${i} @click=${() => this._executeVacuum("locate")}>
-                ${this._controlContent("mdi:crosshairs-gps", G(this.hass, "action.locate"))}
-              </button>` : T}
+		].includes(e.activity), a = i && this._programsOpen, o = i ? y`<button
+          class="primary"
+          title=${T(this.hass, a ? "action.programs_close" : "action.programs")}
+          aria-expanded=${String(a)}
+          ?disabled=${n}
+          @click=${this._togglePrograms}
+        >
+          ${this._controlContent(a ? "mdi:close" : "mdi:playlist-play", T(this.hass, a ? "action.programs_close" : "action.programs"))}
+        </button>` : this._renderMainControl(e), s = [...$, "unknown"].includes(e.activity) && this._supportsControl(e, t.stop, Ke.STOP), c = ![
+			"docked",
+			"charging",
+			"returning"
+		].includes(e.activity) && this._supportsControl(e, t.return_home, Ke.RETURN_HOME), l = this._supportsControl(e, t.locate, Ke.LOCATE);
+		return o === x && !s && !c && !l ? x : y`
+      <section
+        class="section"
+        data-section="controls"
+        aria-label=${T(this.hass, "section.controls")}
+      >
+        <div class="controls">
+          ${o === x ? x : y`<div class="control-main">${o}</div>`}
+          ${s ? this._renderSecondaryControl("mdi:stop", "action.stop", n, (t) => this._requestStop(e, t)) : x}
+          ${c ? this._renderSecondaryControl("mdi:home-map-marker", "action.return", n, (t) => this._requestReturn(e, t)) : x}
+          ${l ? this._renderSecondaryControl("mdi:crosshairs-gps", "action.locate", n, () => void this._executeVacuum("locate")) : x}
         </div>
       </section>
+      ${a ? this._renderPrograms(e) : x}
     `;
 	}
+	_renderMainControl(e) {
+		if (!this.hass || !this._config) return x;
+		let t = this._config.controls.start_pause, n = e.activity === "cleaning" && this._supportsControl(e, t, Ke.PAUSE);
+		if (!n && !this._supportsControl(e, t, Ke.START)) return x;
+		let r = T(this.hass, n ? "action.pause" : e.activity === "paused" ? "action.resume" : "action.start");
+		return y`<button
+      class="primary"
+      title=${r}
+      ?disabled=${this._controlsDisabled(e)}
+      @click=${() => this._executeVacuum(n ? "pause" : "start")}
+    >${this._controlContent(n ? "mdi:pause" : "mdi:play", r)}</button>`;
+	}
+	_renderSecondaryControl(e, t, n, r) {
+		let i = T(this.hass, t);
+		return y`<button
+      class="secondary"
+      title=${i}
+      ?disabled=${n}
+      @click=${(e) => r(e.currentTarget)}
+    >${this._controlContent(e, i)}</button>`;
+	}
+	_renderSingleRowControl(e) {
+		return !this._config || !e.primary || !this._config.sections.order.includes("controls") ? x : this._renderMainControl(e);
+	}
 	_controlContent(e, t) {
-		return C`<ha-icon class="control-icon" icon=${e} aria-hidden="true"></ha-icon><span class="control-text">${t}</span>`;
+		return y`<ha-icon class="control-icon" icon=${e} aria-hidden="true"></ha-icon><span class="control-text">${t}</span>`;
 	}
 	_requestStop(e, t) {
 		if (!(!this.hass || !this._config)) {
-			if (sr.includes(e.activity) && this._config.controls.confirm_stop_while_active) {
+			if ($.includes(e.activity) && this._config.controls.confirm_stop_while_active) {
 				this._openConfirmation({
 					kind: "service",
-					title: G(this.hass, "confirm.stop_title"),
-					text: G(this.hass, "confirm.stop_text"),
+					title: T(this.hass, "confirm.stop_title"),
+					text: T(this.hass, "confirm.stop_text"),
+					confirmText: T(this.hass, "action.stop"),
 					domain: "vacuum",
 					service: "stop",
 					entityId: this._config.entity
@@ -4512,11 +5710,12 @@ var fr = class extends O {
 	}
 	_requestReturn(e, t) {
 		if (!(!this.hass || !this._config)) {
-			if (sr.includes(e.activity) && this._config.controls.confirm_return_while_active) {
+			if ($.includes(e.activity) && this._config.controls.confirm_return_while_active) {
 				this._openConfirmation({
 					kind: "service",
-					title: G(this.hass, "confirm.return_title"),
-					text: G(this.hass, "confirm.return_text"),
+					title: T(this.hass, "confirm.return_title"),
+					text: T(this.hass, "confirm.return_text"),
+					confirmText: T(this.hass, "action.return"),
 					domain: "vacuum",
 					service: "return_to_base",
 					entityId: this._config.entity
@@ -4535,48 +5734,47 @@ var fr = class extends O {
 		this._commandBusy = !0;
 		try {
 			if (await r.callService(e, t, {}, { entity_id: n }), i !== this._serviceRequestToken) return;
-			this._notice = {
-				kind: "info",
-				text: G(r, "command.sent")
-			};
+			this._showNotice("info", T(r, "command.sent"));
 		} catch {
 			if (i !== this._serviceRequestToken) return;
-			this._notice = {
-				kind: "error",
-				text: G(r, "command.failed")
-			};
+			this._showNotice("error", T(r, "command.failed"));
 		} finally {
 			i === this._serviceRequestToken && (this._commandBusy = !1);
 		}
 	}
 	_renderPrograms(e) {
-		if (!this.hass || !this._config) return T;
+		if (!this.hass || !this._config) return x;
 		let t = this._config.programs.items.filter((e) => !e.hidden);
-		return t.length === 0 ? T : C`
+		return t.length === 0 || this._config.density !== "compact" && [
+			...$,
+			"error",
+			"unavailable",
+			"offline"
+		].includes(e.activity) ? x : y`
       <section class="section" data-section="programs" id="vc-programs" aria-labelledby="vc-programs-title">
-        <div class="section-heading"><h3 id="vc-programs-title">${G(this.hass, "section.programs")}</h3></div>
+        <div class="section-heading"><h3 id="vc-programs-title">${T(this.hass, "section.programs")}</h3></div>
         <div class="program-grid">
           ${t.map((e, t) => {
-			let n = this._programName(e, t), r = e.entity ? this.hass?.states[e.entity] : void 0, i = !!(e.entity && (!r || r.state === "unavailable")), a = ur(e.color), o = `vc-program-status-${t}`;
-			return C`<button
+			let n = this._programName(e, t), r = e.entity ? this.hass?.states[e.entity] : void 0, i = !!(e.entity && (!r || r.state === "unavailable")), a = Yr(e.color), o = `vc-program-status-${t}`;
+			return y`<button
               class="program"
               style=${a ? `--program-color:${a}` : ""}
               ?disabled=${this._writeBusy()}
               aria-disabled=${i ? "true" : "false"}
-              aria-describedby=${i ? o : T}
+              aria-describedby=${i ? o : x}
               aria-label=${n}
-              title=${i ? G(this.hass, "program.unavailable") : n}
+              title=${i ? T(this.hass, "program.unavailable") : n}
               @click=${(n) => this._openProgram(e, t, n.currentTarget)}
             >
               <span class="program-icon" aria-hidden="true">
-                ${e.icon ? C`<ha-icon icon=${e.icon}></ha-icon>` : lr(e.kind)}
+                <ha-icon icon=${e.icon ?? Ur(e.kind)}></ha-icon>
               </span>
-              <span>
+              <span class="program-copy">
                 <span class="program-name">${n}</span>
-                ${e.description ? C`<span class="program-description">${e.description}</span>` : T}
-                ${i ? C`<span class="program-description" id=${o}>
-                      ${G(this.hass, "program.unavailable")}
-                    </span>` : T}
+                ${e.description ? y`<span class="program-description">${e.description}</span>` : x}
+                ${i ? y`<span class="program-status" id=${o}>
+                      ${T(this.hass, "program.unavailable")}
+                    </span>` : x}
               </span>
             </button>`;
 		})}
@@ -4587,11 +5785,11 @@ var fr = class extends O {
 	_programName(e, t) {
 		if (e.name) return e.name;
 		let n = e.entity && this.hass ? this.hass.states[e.entity] : void 0;
-		return n && this.hass ? H(this.hass, n) : `${G(this.hass, "section.programs")} ${t + 1}`;
+		return n && this.hass ? E(this.hass, n) : `${T(this.hass, "section.programs")} ${t + 1}`;
 	}
 	_openProgram(e, t, n) {
 		if (!this.hass || !this._config || this._writeBusy()) return;
-		let r = ar(this.hass, this._config, this._confirmedProgramKind);
+		let r = Lt(this.hass, this._config, this._confirmedProgramKind);
 		this._openConfirmation({
 			kind: "program",
 			program: e,
@@ -4613,12 +5811,12 @@ var fr = class extends O {
 			"unknown"
 		].includes(t.activity) && n.push({
 			severity: "block",
-			label: G(this.hass, "program.busy")
+			label: T(this.hass, "program.busy")
 		}), e.entity) {
 			let t = this.hass.states[e.entity];
 			(!t || t.state.toLowerCase() === "unavailable") && n.push({
 				severity: "block",
-				label: G(this.hass, "program.unavailable")
+				label: T(this.hass, "program.unavailable")
 			});
 		}
 		for (let t of e.requires ?? []) {
@@ -4626,7 +5824,7 @@ var fr = class extends O {
 			if (e === "ignore") continue;
 			let r = this._config.entities[t.condition], i = r ? this.hass.states[r] : void 0;
 			if (!this._requirementMatches(i, t.expected)) {
-				let r = t.message ?? G(this.hass, "program.requirement_failed", { name: i ? H(this.hass, i) : String(t.condition) });
+				let r = t.message ?? T(this.hass, "program.requirement_failed", { name: i ? E(this.hass, i) : String(t.condition) });
 				n.push({
 					severity: e,
 					label: r
@@ -4636,14 +5834,14 @@ var fr = class extends O {
 		return n;
 	}
 	_requirementMatches(e, t) {
-		return !e || ["unknown", "unavailable"].includes(e.state.toLowerCase()) ? !1 : typeof t == "boolean" ? sn(e) === t : typeof t == "number" ? Number(e.state) === t : e.state.toLowerCase() === t.toLowerCase();
+		return !e || ["unknown", "unavailable"].includes(e.state.toLowerCase()) ? !1 : typeof t == "boolean" ? A(e) === t : typeof t == "number" ? Number(e.state) === t : e.state.toLowerCase() === t.toLowerCase();
 	}
 	_samePreflightIssues(e, t) {
 		return e.length === t.length && e.every((e, n) => e.severity === t[n]?.severity && e.label === t[n]?.label);
 	}
 	async _performProgram(e) {
 		if (!this.hass || !this._config || this._writeBusy()) return;
-		let t = this.hass, n = this._config, r = ar(t, n, this._confirmedProgramKind), i = this._programPreflight(e.program, r);
+		let t = this.hass, n = this._config, r = Lt(t, n, this._confirmedProgramKind), i = this._programPreflight(e.program, r);
 		if (!this._samePreflightIssues(e.issues, i)) {
 			this._openConfirmation({
 				...e,
@@ -4666,22 +5864,16 @@ var fr = class extends O {
 			name: o,
 			kind: a.kind ?? "unknown"
 		};
-		this._closeConfirmation(), this._programTransport = c, this._pendingProgram = c, this._notice = {
-			kind: "info",
-			text: G(t, "program.sent", { name: o })
-		}, this._startPendingTimer(c.token);
+		this._closeConfirmation(), this._programsOpen = !1, this._programTransport = c, this._pendingProgram = c, this._showNotice("info", T(t, "program.sent", { name: o }), null), this._startPendingTimer(c.token);
 		try {
 			if (a.entity) await t.callService("button", "press", {}, { entity_id: a.entity });
 			else if (a.action) {
 				let e = { ...a.action };
-				delete e.confirmation, an(this, e, n.entity);
+				delete e.confirmation, Qe(this, e, n.entity);
 			}
 		} catch {
 			if (this._programTransport?.token !== c.token || (this._programTransport = void 0, c.configRevision !== this._configRevision) || this._acknowledgedProgramToken === c.token) return;
-			this._pendingProgram?.token === c.token && (this._clearPendingTimer(), this._pendingProgram = void 0), this._notice = {
-				kind: "error",
-				text: G(t, "program.failed", { name: o })
-			};
+			this._pendingProgram?.token === c.token && (this._clearPendingTimer(), this._pendingProgram = void 0), this._showNotice("error", T(t, "program.failed", { name: o }));
 			return;
 		}
 		this._programTransport?.token === c.token && (this._programTransport = void 0);
@@ -4689,18 +5881,27 @@ var fr = class extends O {
 	_startPendingTimer(e) {
 		if (!this._config || !this._pendingProgram) return;
 		this._clearPendingTimer();
-		let t = Lt(this._config.programs.acknowledgement_timeout);
+		let t = Qn(this._config.programs.acknowledgement_timeout);
 		this._pendingTimer = window.setTimeout(() => {
 			if (this._pendingProgram?.token !== e) return;
 			let t = this._pendingProgram;
-			this._pendingProgram = void 0, this._notice = {
-				kind: "info",
-				text: G(this.hass, "program.unconfirmed", { name: t.name })
-			}, this._pendingTimer = void 0;
+			this._pendingProgram = void 0, this._showNotice("info", T(this.hass, "program.unconfirmed", { name: t.name }), Br), this._pendingTimer = void 0;
 		}, t);
 	}
 	_clearPendingTimer() {
 		this._pendingTimer !== void 0 && (window.clearTimeout(this._pendingTimer), this._pendingTimer = void 0);
+	}
+	_showNotice(e, t, n = e === "error" ? Br : zr) {
+		this._clearNotice(), this._notice = {
+			kind: e,
+			text: t
+		}, n !== null && (this._noticeTimer = window.setTimeout(() => {
+			let e = this.shadowRoot?.activeElement?.classList.contains("feedback");
+			this._clearNotice(), e && this.renderRoot.querySelector(".header h2")?.focus();
+		}, n));
+	}
+	_clearNotice() {
+		window.clearTimeout(this._noticeTimer), this._noticeTimer = void 0, this._notice = void 0;
 	}
 	_programBusy() {
 		return !!(this._pendingProgram || this._programTransport);
@@ -4708,75 +5909,146 @@ var fr = class extends O {
 	_writeBusy() {
 		return this._commandBusy || this._programBusy();
 	}
+	_renderCriticalAlerts(e) {
+		if (!this.hass || !this._config || this._config.density === "compact") return x;
+		let t = this._criticalAlerts(e);
+		return t.length === 0 ? x : y`
+      <section
+        class="critical-alerts"
+        data-section="alerts"
+        aria-label=${T(this.hass, "section.alerts")}
+      >${t.map((e) => this._renderCriticalAlert(e))}</section>
+    `;
+	}
+	_criticalAlerts(e) {
+		return this._listedAlerts(e).filter((e) => e.severity === "critical" && !e.key.startsWith("maintenance:"));
+	}
 	_renderAlerts(e) {
-		if (!this.hass || !this._config || this._config.density === "compact") return T;
-		let t = this._visibleAlerts(e);
-		if (t.length === 0) return T;
-		let n = t.filter((e) => e.key.startsWith("maintenance:")), r = t.filter((e) => !e.key.startsWith("maintenance:"));
-		return C`
-      <section class="section" data-section="alerts" aria-labelledby="vc-alerts-title">
-        <div class="section-heading"><h3 id="vc-alerts-title">${G(this.hass, "section.alerts")}</h3></div>
-        <div class="alert-list">
-          ${r.map((e) => this._renderAlert(e))}
-          ${n.length > 0 ? this._renderMaintenanceAlertSummary(n) : T}
-        </div>
+		if (!this.hass || !this._config || this._config.density === "compact") return x;
+		let t = this._listedAlerts(e), n = t.filter((e) => e.key.startsWith("maintenance:")), r = t.filter((e) => e.severity !== "critical" && !n.includes(e));
+		return n.length === 0 && r.length === 0 ? x : y`
+      <section data-section="alerts" aria-label=${T(this.hass, "section.alerts")}>
+        ${r.map((e) => this._renderAlertRow(e, Wr(e.severity), this._alertTexts(e)))}
+        ${n.length > 0 ? this._renderAlertRow(this._mostUrgent(n), "mdi:wrench-clock", this._maintenanceSummary(n), "maintenance-alert") : x}
       </section>
     `;
 	}
-	_renderAlert(e) {
-		let t = this._alertLabel(e.key, e.label), n = e.severity === "critical" ? "mdi:alert-circle" : e.severity === "warning" ? "mdi:alert" : "mdi:information-outline";
-		return C`<div
-      class="alert"
+	_listedAlerts(e) {
+		let t = this._dockRowAlert(e), n = this._config?.view === "dock" && this._visibleSections("dock").has("dock") ? this._dockTiles().map((e) => e.entityId) : [];
+		return this._visibleAlerts(e).filter((e) => !this._shownByMaintenance(e) && (e.severity === "critical" || e !== t && !n.includes(e.entityId ?? "")));
+	}
+	_alertTexts(e) {
+		let t = this._alertLabel(e.key, e.label), n = this._alertDetail(e);
+		return n !== void 0 && !/^\d+$/u.test(n) ? {
+			title: n,
+			detail: t
+		} : {
+			title: t,
+			detail: n
+		};
+	}
+	_renderCriticalAlert(e) {
+		if (!this.hass) return x;
+		let { title: t, detail: n } = this._alertTexts(e), r = e.entityId ? this.hass.states[e.entityId] : void 0, i = Ye(this.hass, r?.last_changed), a = i && T(this.hass, "alert.since", { time: i }), o = y`
+      <ha-icon class="alert-icon" icon=${Wr(e.severity)} aria-hidden="true"></ha-icon>
+      <span class="alert-copy">
+        <span class="alert-title">${t}</span>
+        ${n || a ? y`<span class="alert-detail">${[n, a].filter(Boolean).join(" · ")}</span>` : x}
+      </span>
+    `;
+		return y`<div class="alert" data-severity=${e.severity} role="alert">
+      ${e.entityId ? y`<button
+            class="alert-box"
+            title=${T(this.hass, "action.more_info")}
+            @click=${() => k(this, e.entityId)}
+          >${o}${this._chevron()}</button>` : y`<div class="alert-box">${o}</div>`}
+    </div>`;
+	}
+	_renderAlertRow(e, t, { title: n, detail: r }, i = "") {
+		let a = this._rowContent(t, n, r, e.severity);
+		return y`<div
+      class=${`alert ${i}`.trim()}
       data-severity=${e.severity}
       role=${e.severity === "critical" ? "alert" : "status"}
     >
-      <ha-icon class="alert-icon" icon=${n} aria-hidden="true"></ha-icon>
-      <span class="alert-copy">${t}</span>
-      ${e.entityId ? C`<button
-            class="alert-action"
-            aria-label=${`${t}: ${G(this.hass, "action.more_info")}`}
-            @click=${() => W(this, e.entityId)}
-          ><ha-icon icon="mdi:information-outline" aria-hidden="true"></ha-icon></button>` : T}
+      ${e.entityId ? y`<button
+            class="row"
+            title=${T(this.hass, "action.more_info")}
+            @click=${() => k(this, e.entityId)}
+          >${a}${this._chevron()}</button>` : y`<div class="row">${a}</div>`}
     </div>`;
 	}
-	_renderMaintenanceAlertSummary(e) {
-		if (!this.hass) return T;
+	_rowContent(e, t, n, r = "neutral") {
+		return y`<ha-icon
+        class="row-icon"
+        icon=${e}
+        data-tone=${r}
+        aria-hidden="true"
+      ></ha-icon><span class="row-copy"><span class="row-title">${t}</span>${n ? y`<span class="separator">\u00a0· </span><span class="detail-text">${n}</span>` : x}</span>`;
+	}
+	_chevron() {
+		return y`<ha-icon class="row-chevron" icon="mdi:chevron-right" aria-hidden="true"></ha-icon>`;
+	}
+	_mostUrgent(e) {
 		let t = {
 			critical: 0,
 			warning: 1,
 			info: 2
-		}, n = [...e].sort((e, n) => {
+		};
+		return [...e].sort((e, n) => {
 			let r = t[e.severity] - t[n.severity];
 			if (r !== 0) return r;
-			let i = Number(e.rawState), a = Number(n.rawState);
-			return Number.isFinite(i) && Number.isFinite(a) ? i - a : 0;
-		})[0], r = n.entityId ? this.hass.states[n.entityId] : void 0, i = r ? U(this.hass, r) : n.rawState, a = e.length === 1 ? n.label : G(this.hass, "maintenance.alert_summary", { count: e.length }), o = i ? e.length === 1 ? i : G(this.hass, "maintenance.most_urgent", {
-			name: n.label,
-			value: i
-		}) : void 0;
-		return C`<div
-      class="alert maintenance-alert"
-      data-severity=${n.severity}
-      role=${n.severity === "critical" ? "alert" : "status"}
-    >
-      <ha-icon class="alert-icon" icon="mdi:wrench-clock" aria-hidden="true"></ha-icon>
-      <span class="alert-copy">
-        <span>${a}</span>
-        ${o ? C`<span class="alert-detail">${o}</span>` : T}
-      </span>
-      ${n.entityId ? C`<button
-            class="alert-action"
-            aria-label=${`${n.label}: ${G(this.hass, "action.more_info")}`}
-            @click=${() => W(this, n.entityId)}
-          ><ha-icon icon="mdi:information-outline" aria-hidden="true"></ha-icon></button>` : T}
-    </div>`;
+			let i = (e) => B(e.entityId ? this.hass?.states[e.entityId] : void 0, this._config?.maintenance), a = i(e), o = i(n);
+			return a !== void 0 && o !== void 0 ? a - o : 0;
+		})[0];
+	}
+	_maintenanceSummary(e) {
+		let t = this._mostUrgent(e), n = t.entityId ? this.hass?.states[t.entityId] : void 0, r = n ? Kr(this._remaining(n)) : t.rawState;
+		return e.length === 1 ? {
+			title: T(this.hass, Number(t.rawState) <= 0 ? "maintenance.is_overdue" : t.severity === "critical" ? "maintenance.due" : "maintenance.due_soon", { name: t.label }),
+			detail: Number(t.rawState) <= 0 ? void 0 : r
+		} : {
+			title: T(this.hass, "maintenance.alert_summary", { count: e.length }),
+			detail: r && T(this.hass, "maintenance.most_urgent", {
+				name: t.label,
+				value: r
+			})
+		};
+	}
+	_remaining(e) {
+		let t = this._config?.maintenance, n = B(e, t);
+		return n === void 0 ? D(this.hass, e) : n <= 0 ? T(this.hass, "maintenance.overdue") : T(this.hass, "dock.remaining", { value: z(e, t) ? Ze(this.hass, n) : Xe(this.hass, e) ?? D(this.hass, e) });
+	}
+	_maintenanceItems() {
+		if (!this._config) return [];
+		let { display: e, items: t } = this._config.maintenance;
+		return e === "hidden" || !this._config.sections.order.includes("maintenance") || !this._visibleSections(this._config.view).has("maintenance") ? [] : this._config.view === "dock" ? t.filter((e) => e.kind?.startsWith("dock")) : t;
+	}
+	_shownByMaintenance(e) {
+		return e.key.startsWith("maintenance:") && this._maintenanceItems().some((t) => t.entity === e.entityId);
+	}
+	_dockRowAlert(e) {
+		if (!(!this._config || !this._config.alerts.enabled || this._config.view === "dock" || !this._config.dock.show_warnings_in_header || this._config.dock.display === "hidden" || !this._config.sections.order.includes("dock") || !this._visibleSections(this._config.view).has("dock") || this._dockEntityIds().length === 0)) return this._directDockAlert(e);
 	}
 	_visibleAlerts(e) {
-		return this._config ? this._config.view === "dock" ? this._dockAlerts(e) : e.alerts : [];
+		return this._config?.alerts.enabled ? this._config.view === "dock" ? this._dockAlerts(e) : e.alerts : [];
 	}
 	_alertLabel(e, t) {
-		let n = G(this.hass, `alert.${e}`);
+		let n = T(this.hass, `alert.${e}`);
 		return n === `alert.${e}` ? t : n;
+	}
+	_alertDetail(e) {
+		if (!this.hass || !e.entityId || e.key !== "vacuum_error" && e.key !== "dock_error") return;
+		let t = this.hass.states[e.entityId], n = M(t?.state);
+		if (!(n === void 0 || Vr.has(n))) return D(this.hass, t);
+	}
+	_alertSummary(e) {
+		if (e.key.startsWith("maintenance:")) {
+			let { title: t, detail: n } = this._maintenanceSummary([e]);
+			return [t, n].filter(Boolean).join(" · ");
+		}
+		let t = this._alertLabel(e.key, e.label), n = this._alertDetail(e);
+		return n === void 0 ? t : `${t}: ${n}`;
 	}
 	_dockEntityIds() {
 		return this._config ? Object.values(this._config.dock.entities).flatMap((e) => typeof e == "string" ? [e] : e?.entity ? [e.entity] : []) : [];
@@ -4790,101 +6062,202 @@ var fr = class extends O {
 		};
 		return e.alerts.filter((e) => e.key.startsWith("dock_") || !!(e.entityId && (t.has(e.entityId) || n.has(e.entityId)))).sort((e, t) => r[e.severity] - r[t.severity]);
 	}
+	_directDockAlert(e) {
+		if (this._config?.alerts.enabled) return this._dockAlerts(e).find((e) => !e.key.startsWith("maintenance:"));
+	}
+	_dryingRemaining() {
+		let e = this._config?.dock.entities.drying_remaining, t = e ? this.hass?.states[e] : void 0;
+		if (!this.hass || !t || !P(t)) return;
+		let n = Xe(this.hass, t) ?? D(this.hass, t);
+		return Kr(Number.isFinite(Number(t.state)) ? T(this.hass, "dock.remaining", { value: n }) : n);
+	}
 	_renderDock(e) {
-		if (!this.hass || !this._config) return T;
-		let t = this._config.dock, n = t.entities;
-		if (!Object.values(n).some(Boolean) || t.display === "hidden" && this._config.view !== "dock") return T;
-		let r = e.dockActivities.includes("mop_drying"), i = e.dockActivities.some((e) => ![
+		if (!this.hass || !this._config) return x;
+		let t = this._config.dock, n = this._config.view === "dock";
+		if (this._dockEntityIds().length === 0 || t.display === "hidden" && !n) return x;
+		if (n) {
+			let t = this._dockRows(e, !0);
+			return t.length === 0 ? x : y`
+        <section data-section="dock" aria-label=${T(this.hass, "section.dock")}>${t}</section>
+      `;
+		}
+		let r = e.dockActivities.some((e) => ![
 			"idle",
 			"error",
 			"maintenance_required"
-		].includes(e)), a = this._dockEntityIds().map((e) => this.hass.states[e]), o = a.some((e) => e && !["unknown", "unavailable"].includes(e.state.toLowerCase())), s = a.some((e) => e?.state.toLowerCase() === "unknown"), c = this._dockAlerts(e), l = c[0], u = c.length > 0, d = t.show_warnings_in_header && !!l, f = t.show_activity_in_header && i, ee = n.drying_remaining ? this.hass.states[n.drying_remaining] : void 0, te = d && l ? this._alertLabel(l.key, l.label) : f && r ? G(this.hass, "dock.drying") : o ? u || i ? G(this.hass, "section.dock") : G(this.hass, "dock.ready") : G(this.hass, s ? "dock.unknown" : "dock.unavailable"), p = t.display === "expanded" || this._config.view === "dock" || t.auto_expand_on_activity && i || t.auto_expand_on_warning && u, m = f && this._config.animations.enabled && this._config.animations.intensity !== "none", h = d ? "!" : f ? "≈" : o ? u || i ? "·" : "✓" : "?";
-		return C`
-      <section
-        class="section dock-section"
-        data-section="dock"
-        data-view=${this._config.view}
-        aria-labelledby="vc-dock-title"
-      >
-        <div class="section-heading"><h3 id="vc-dock-title">${G(this.hass, "section.dock")}</h3></div>
-        <details class="dock-details" ?open=${p}>
-          <summary class="dock-strip">
-            <span class="dock-symbol" data-active=${String(m)} aria-hidden="true">⌂</span>
-            <span>
-              <strong>${te}</strong>
-              ${f && r && ee ? C`<span class="program-description">${U(this.hass, ee)}</span>` : T}
-            </span>
-            <span class="dock-trailing" aria-hidden="true">
-              <span>${h}</span>
-              <ha-icon class="dock-chevron" icon="mdi:chevron-right"></ha-icon>
-            </span>
-          </summary>
-          <div class="details-content">
-            ${this._renderBinaryDockEntity(n.clean_water_tank)}
-            ${this._renderBinaryDockEntity(n.dirty_water_tank)}
-            ${this._renderBinaryDockEntity(n.cleaning_solution)}
-            ${n.emptying_mode ? this._renderSelectSetting(n.emptying_mode, G(this.hass, "setting.emptying_mode"), !1) : T}
-            ${n.child_lock ? this._renderChildLock(n.child_lock) : T}
-          </div>
-        </details>
+		].includes(e)), i = this._config.alerts.enabled && this._dockAlerts(e).length > 0, a = t.display === "expanded" || t.auto_expand_on_activity && r || t.auto_expand_on_warning && i, o = this._dockStatus(e, {
+			showWarnings: t.show_warnings_in_header,
+			showActivity: t.show_activity_in_header
+		}), s = this._renderDockTanks(), c = this._dockRows(e, o.tone === "active"), l = y`
+      <span class="dock-mark" data-tone=${o.tone} aria-hidden="true">
+        <ha-icon
+          class="row-icon"
+          icon=${o.icon}
+          data-active=${String(o.tone === "active" && this._animationsEnabled())}
+        ></ha-icon>
+      </span>
+      <span class="row-copy">
+        <span class="row-title">${T(this.hass, "section.dock")}</span>
+        <span class="detail-text">${o.text}</span>
+      </span>`;
+		return y`
+      <section class="dock-panel" data-section="dock" aria-label=${T(this.hass, "section.dock")}>
+        ${s === x && c.length === 0 ? y`<div class="row dock-strip">${l}</div>` : y`<details ?open=${a}>
+              <summary class="row dock-strip">${l}${this._chevron()}</summary>
+              <div class="dock-content">${s}${c}</div>
+            </details>`}
       </section>
     `;
 	}
-	_renderBinaryDockEntity(e) {
-		if (!this.hass) return T;
-		let t = dr(e);
-		if (!t) return T;
-		let n = this.hass.states[t.entity];
-		if (!n) return T;
-		let r = sn(n), i = U(this.hass, n);
-		if (t.on_is && t.on_is !== "unknown" && r !== void 0) switch (t.on_is) {
-			case "ok":
-				i = G(this.hass, r ? "binary.ok" : "binary.check");
-				break;
-			case "warning":
-				i = G(this.hass, r ? "common.warning" : "binary.ok");
-				break;
-			case "active":
-				i = G(this.hass, r ? "dock.on" : "dock.off");
-				break;
-			case "installed":
-				i = G(this.hass, r ? "binary.installed" : "binary.missing");
-				break;
-			case "missing": i = G(this.hass, r ? "binary.missing" : "binary.installed");
+	_renderDockTanks() {
+		let e = this._dockTiles();
+		return e.length === 0 ? x : y`<div class="dock-tanks" data-section="dock-tanks"><div class="dock-tank-grid" data-count=${e.length}>
+      ${e.map((e) => y`<button
+        class="dock-tank"
+        data-tone=${e.tone}
+        aria-label=${`${e.label}: ${e.value}. ${T(this.hass, "action.more_info")}`}
+        @click=${() => k(this, e.entityId)}
+      >
+        <span class="dock-mark" data-tone=${e.tone}>
+          <ha-icon class="row-icon" icon=${e.icon} aria-hidden="true"></ha-icon>
+        </span>
+        <span class="dock-tank-copy">
+          <span class="dock-tank-label">${e.label}</span>
+          <span class="dock-tank-value">${e.value}</span>
+        </span>
+      </button>`)}
+    </div></div>`;
+	}
+	_dockRows(e, t) {
+		if (!this.hass || !this._config) return [];
+		let n = this._config.dock.entities, r = e.dockActivities.includes("mop_drying");
+		return [
+			this._renderDockError(n.error, e),
+			r && t ? x : this._renderDockDrying(n.mop_drying, e),
+			n.emptying_mode ? this._renderSelectSetting(n.emptying_mode, T(this.hass, "setting.emptying_mode"), !1, "mdi:trash-can-outline") : x,
+			n.child_lock ? this._renderChildLock(n.child_lock) : x
+		].filter((e) => e !== x);
+	}
+	_renderDockError(e, t) {
+		let n = e ? this.hass?.states[e] : void 0;
+		if (!this.hass || !n) return x;
+		let r = t.alerts.some((e) => e.key === "dock_error");
+		return (r ? this._config?.alerts.enabled : P(n)) ? x : this._entityRow(T(this.hass, "dock.error"), D(this.hass, n), n.entity_id, x, {
+			icon: "mdi:alert-circle-outline",
+			tone: r ? "critical" : "neutral"
+		});
+	}
+	_renderDockDrying(e, t) {
+		let n = e ? this.hass?.states[e] : void 0;
+		if (!this.hass || !n) return x;
+		let r = A(n), i = r === void 0 ? D(this.hass, n) : T(this.hass, r ? "dock.on" : "dock.off"), a = t.dockActivities.includes("mop_drying") ? this._dryingRemaining() : void 0;
+		return this._entityRow(T(this.hass, "dock.mop_drying"), [i, a].filter(Boolean).join(" · "), n.entity_id, x, {
+			icon: "mdi:fan",
+			tone: r ? "active" : "neutral"
+		});
+	}
+	_dockTiles() {
+		return !this.hass || !this._config ? [] : Gr.flatMap(({ key: e, icon: t }) => {
+			let n = Xr(this._config.dock.entities[e]), r = n && this.hass.states[n.entity];
+			return !n || !r ? [] : [{
+				entityId: n.entity,
+				icon: t,
+				label: n.name ?? T(this.hass, `dock.${e}`),
+				...this._binaryStatus(n, r)
+			}];
+		});
+	}
+	_binaryStatus(e, t) {
+		let n = A(t), r = D(this.hass, t);
+		if (n === void 0) return {
+			value: r,
+			tone: "neutral"
+		};
+		let i = (e) => T(this.hass, e);
+		switch (e.on_is) {
+			case "ok": return n ? {
+				value: i("binary.ok"),
+				tone: "ok"
+			} : {
+				value: i("binary.check"),
+				tone: "warning"
+			};
+			case "warning": return n ? {
+				value: i("binary.check"),
+				tone: "warning"
+			} : {
+				value: i("binary.ok"),
+				tone: "ok"
+			};
+			case "active": return n ? {
+				value: i("dock.on"),
+				tone: "active"
+			} : {
+				value: i("dock.off"),
+				tone: "neutral"
+			};
+			case "installed": return n ? {
+				value: i("binary.installed"),
+				tone: "ok"
+			} : {
+				value: i("binary.missing"),
+				tone: "warning"
+			};
+			case "missing": return n ? {
+				value: i("binary.missing"),
+				tone: "warning"
+			} : {
+				value: i("binary.installed"),
+				tone: "ok"
+			};
+			default: return {
+				value: r,
+				tone: t.attributes.device_class === "problem" ? n ? "warning" : "ok" : "neutral"
+			};
 		}
-		return this._entityRow(t.name ?? H(this.hass, n), i, n.entity_id);
 	}
 	_renderChildLock(e) {
-		if (!this.hass) return T;
+		if (!this.hass) return x;
 		let t = this.hass.states[e];
-		if (!t) return T;
-		let n = sn(t) === !0;
-		return C`<div class="setting-row">
-      <span>${G(this.hass, "setting.child_lock")}</span>
-      <button
-        ?disabled=${this._writeBusy() || ["unknown", "unavailable"].includes(t.state.toLowerCase())}
-        @click=${() => this._requestSwitch(e, !n, n)}
-      >${n ? G(this.hass, "dock.on") : G(this.hass, "dock.off")}</button>
+		if (!t) return x;
+		let n = A(t) === !0, r = T(this.hass, "setting.child_lock");
+		return y`<div class="setting-row">
+      <span class="row-label">${this._rowIcon("mdi:lock-outline")}<span>${r}</span></span>
+      ${this._renderSwitch(n, t, () => this._requestSwitch(e, !n, n), r)}
     </div>`;
+	}
+	_renderSwitch(e, t, n, r) {
+		return y`<button
+      class="switch"
+      role="switch"
+      aria-checked=${String(e)}
+      aria-label=${r}
+      ?disabled=${this._writeBusy() || ["unknown", "unavailable"].includes(t.state.toLowerCase())}
+      @click=${n}
+    ><span>${this.hass ? Jr(this.hass, t, e) : ""}</span><span class="switch-track" aria-hidden="true"></span></button>`;
 	}
 	_requestSwitch(e, t, n) {
 		if (!this.hass || this._writeBusy()) return;
 		let r = t ? "turn_on" : "turn_off";
 		if (n) {
-			this._openConfirmation({
-				kind: "service",
-				title: G(this.hass, "confirm.switch_title"),
-				text: `${e}: ${t ? G(this.hass, "dock.on") : G(this.hass, "dock.off")}`,
-				domain: "switch",
-				service: r,
-				entityId: e
-			});
+			this._openSwitchConfirmation(e, t, E(this.hass, this.hass.states[e]) || e);
 			return;
 		}
 		this._executeService("switch", r, e);
 	}
+	_openSwitchConfirmation(e, t, n) {
+		this._openConfirmation({
+			kind: "service",
+			title: T(this.hass, "confirm.switch_title"),
+			text: `${n}: ${T(this.hass, t ? "dock.on" : "dock.off")}`,
+			confirmText: T(this.hass, t ? "action.switch_on" : "action.switch_off"),
+			domain: "switch",
+			service: t ? "turn_on" : "turn_off",
+			entityId: e
+		});
+	}
 	_renderDetails(e) {
-		if (!this.hass || !this._config) return T;
+		if (!this.hass || !this._config) return x;
 		let t = this._config.entities;
 		if (![
 			t.last_start,
@@ -4893,57 +6266,66 @@ var fr = class extends O {
 			t.mop_mode,
 			t.mop_intensity,
 			t.volume
-		].some(Boolean)) return T;
-		let n = sr.includes(e.activity);
-		return C`
-      <section class="section" data-section="details">
+		].some(Boolean)) return x;
+		let n = $.includes(e.activity);
+		return y`
+      <section data-section="details">
         <details ?open=${this._config.density === "detailed"}>
-          <summary>${G(this.hass, "section.details")}</summary>
+          <summary class="row">
+            ${this._rowContent("mdi:tune-variant", T(this.hass, "section.details"))}${this._chevron()}
+          </summary>
           <div class="details-content">
-            ${t.last_start ? this._configuredEntityRow(t.last_start, G(this.hass, "metric.last_start")) : T}
-            ${t.last_end ? this._configuredEntityRow(t.last_end, G(this.hass, "metric.last_end")) : T}
-            ${t.vacuum_mode ? this._renderSelectSetting(t.vacuum_mode, G(this.hass, "setting.vacuum_mode"), n) : T}
-            ${t.mop_mode ? this._renderSelectSetting(t.mop_mode, G(this.hass, "setting.mop_mode"), n) : T}
-            ${t.mop_intensity ? this._renderSelectSetting(t.mop_intensity, G(this.hass, "setting.mop_intensity"), n) : T}
-            ${t.volume ? this._renderVolume(t.volume, n) : T}
+            ${t.last_start ? this._configuredEntityRow(t.last_start, T(this.hass, "metric.last_start")) : x}
+            ${t.last_end ? this._configuredEntityRow(t.last_end, T(this.hass, "metric.last_end")) : x}
+            ${t.vacuum_mode ? this._renderSelectSetting(t.vacuum_mode, T(this.hass, "setting.vacuum_mode"), n) : x}
+            ${t.mop_mode ? this._renderSelectSetting(t.mop_mode, T(this.hass, "setting.mop_mode"), n) : x}
+            ${t.mop_intensity ? this._renderSelectSetting(t.mop_intensity, T(this.hass, "setting.mop_intensity"), n) : x}
+            ${t.volume ? this._renderVolume(t.volume, n) : x}
           </div>
         </details>
       </section>
     `;
 	}
 	_configuredEntityRow(e, t) {
-		if (!this.hass) return T;
+		if (!this.hass) return x;
 		let n = this.hass.states[e];
-		return n ? this._entityRow(t, U(this.hass, n), e) : T;
+		return n ? this._entityRow(t, D(this.hass, n), e) : x;
 	}
-	_entityRow(e, t, n) {
-		return C`<div class="entity-row">
-      <span>${e}</span>
-      <span class="entity-value">
-        ${t}
-        <button class="icon-action" aria-label=${G(this.hass, "action.more_info")} @click=${() => W(this, n)}>
-          <ha-icon icon="mdi:information-outline" aria-hidden="true"></ha-icon>
-        </button>
-      </span>
-    </div>`;
+	_entityRow(e, t, n, r = x, { icon: i, tone: a = "neutral" } = {}) {
+		return y`<button
+      class="entity-row"
+      title=${T(this.hass, "action.more_info")}
+      @click=${() => k(this, n)}
+    >
+      <span class="row-label">${i ? this._rowIcon(i, a) : x}<span>${e}</span></span>
+      <span class="entity-value" data-tone=${a}>${t}${r}</span>
+    </button>`;
 	}
-	_renderSelectSetting(e, t, n) {
-		if (!this.hass) return T;
-		let r = this.hass.states[e];
-		if (!r) return T;
-		let i = Array.isArray(r.attributes.options) ? r.attributes.options : [];
-		return C`<label class="setting-row">
-      <span>${t}</span>
-      <select
-        .value=${ot(r.state)}
-        ?disabled=${n || this._writeBusy() || ["unknown", "unavailable"].includes(r.state)}
+	_rowIcon(e, t = "neutral") {
+		return y`<ha-icon class="row-icon" icon=${e} data-tone=${t} aria-hidden="true"></ha-icon>`;
+	}
+	_renderSelectSetting(e, t, n, r) {
+		if (!this.hass) return x;
+		let i = this.hass.states[e];
+		if (!i) return x;
+		let a = Array.isArray(i.attributes.options) ? i.attributes.options : [], o = a.includes(i.state);
+		return y`<label class="setting-row">
+      <span class="row-label">${r ? this._rowIcon(r) : x}<span>${t}</span></span>
+      <span class="select"><select
+        ?disabled=${n || this._writeBusy() || ["unknown", "unavailable"].includes(i.state)}
         @change=${(t) => {
 			let n = t.currentTarget;
 			this._setSelectOption(e, n.value, n);
 		}}
       >
-        ${i.map((e) => C`<option .value=${e}>${e}</option>`)}
-      </select>
+        ${o ? x : y`<option .value=${i.state} .selected=${_n(!0)} disabled>
+              ${D(this.hass, i)}
+            </option>`}
+        ${a.map((e) => y`<option
+          .value=${e}
+          .selected=${_n(e === i.state)}
+        >${D(this.hass, i, e)}</option>`)}
+      </select><ha-icon icon="mdi:chevron-right" aria-hidden="true"></ha-icon></span>
     </label>`;
 	}
 	async _setSelectOption(e, t, n) {
@@ -4959,44 +6341,48 @@ var fr = class extends O {
 		} catch {
 			if (a !== this._serviceRequestToken) return;
 			let t = i.states[e]?.state;
-			n && t !== void 0 && (n.value = t), this._notice = {
-				kind: "error",
-				text: G(i, "command.failed")
-			};
+			n && t !== void 0 && (n.value = t), this._showNotice("error", T(i, "command.failed"));
 		} finally {
 			a === this._serviceRequestToken && (this._commandBusy = !1);
 		}
 	}
 	_renderVolume(e, t) {
-		if (!this.hass) return T;
+		if (!this.hass) return x;
 		let n = this.hass.states[e];
-		if (!n) return T;
+		if (!n) return x;
 		let r = Number(n.state), i = Number(n.attributes.min ?? 0), a = Number(n.attributes.max ?? 100), o = Number(n.attributes.step ?? 1);
-		return [
+		if (![
 			r,
 			i,
 			a,
 			o
-		].every(Number.isFinite) ? C`<label class="setting-row">
-      <span>${G(this.hass, "setting.volume")} · ${r}</span>
+		].every(Number.isFinite)) return x;
+		let s = (e) => `${a > i ? Math.min(100, Math.max(0, (e - i) / (a - i) * 100)) : 0}%`;
+		return y`<label class="setting-row">
+      <span>${T(this.hass, "setting.volume")} · ${r}</span>
       <input
         type="range"
-        .value=${ot(String(r))}
+        .value=${_n(String(r))}
+        style=${_n(`--value:${s(r)}`)}
         min=${String(i)}
         max=${String(a)}
         step=${String(o)}
         ?disabled=${t || this._writeBusy()}
+        @input=${(e) => {
+			let t = e.currentTarget;
+			t.style.setProperty("--value", s(Number(t.value)));
+		}}
         @change=${(t) => {
 			let n = t.currentTarget;
 			this._setNumberValue(e, Number(n.value), n);
 		}}
       />
-    </label>` : T;
+    </label>`;
 	}
 	async _setNumberValue(e, t, n) {
 		let r = Number(this.hass?.states[e]?.state);
 		if (!this.hass || this._writeBusy() || !Number.isFinite(t)) {
-			n && Number.isFinite(r) && (n.value = String(r));
+			n && Number.isFinite(r) && qr(n, r);
 			return;
 		}
 		let i = this.hass, a = ++this._serviceRequestToken;
@@ -5006,21 +6392,22 @@ var fr = class extends O {
 		} catch {
 			if (a !== this._serviceRequestToken) return;
 			let t = Number(i.states[e]?.state);
-			n && Number.isFinite(t) && (n.value = String(t)), this._notice = {
-				kind: "error",
-				text: G(i, "command.failed")
-			};
+			n && Number.isFinite(t) && qr(n, t), this._showNotice("error", T(i, "command.failed"));
 		} finally {
 			a === this._serviceRequestToken && (this._commandBusy = !1);
 		}
 	}
-	_renderMaintenance() {
-		if (!this.hass || !this._config) return T;
-		let e = this._config.maintenance, t = this._config.view === "dock" ? e.items.filter((e) => e.kind?.startsWith("dock")) : e.items;
-		return e.display === "hidden" || t.length === 0 ? T : C`
-      <section class="section" data-section="maintenance">
-        <details ?open=${e.display === "expanded"}>
-          <summary>${G(this.hass, "section.maintenance")}</summary>
+	_renderMaintenance(e) {
+		if (!this.hass || !this._config) return x;
+		let t = this._maintenanceItems();
+		if (t.length === 0) return x;
+		let n = this._visibleAlerts(e).filter((e) => this._shownByMaintenance(e)), r = n.length > 0 ? this._maintenanceSummary(n) : void 0;
+		return y`
+      <section data-section="maintenance">
+        <details ?open=${this._config.maintenance.display === "expanded"}>
+          <summary class="row">
+            ${this._rowContent("mdi:wrench-clock", r?.title ?? T(this.hass, "section.maintenance"), r ? r.detail : this._nextMaintenance(t), n.length > 0 ? this._mostUrgent(n).severity : "neutral")}${this._chevron()}
+          </summary>
           <div class="details-content">
             ${t.map((e) => this._renderMaintenanceItem(e))}
           </div>
@@ -5028,95 +6415,105 @@ var fr = class extends O {
       </section>
     `;
 	}
-	_renderMaintenanceItem(e) {
-		if (!this.hass || !this._config) return T;
-		let t = this.hass.states[e.entity];
-		if (!t) return T;
-		let n = Number(t.state), r = e.warning_below ?? this._config.maintenance.defaults.warning_below ?? 20, i = e.critical_below ?? this._config.maintenance.defaults.critical_below ?? 5, a = Number.isFinite(n) ? n <= i ? "var(--vc-error)" : n <= r ? "var(--vc-warning)" : "var(--vc-success)" : "var(--secondary-text-color)", o = Number.isFinite(n) && t.attributes.unit_of_measurement === "%" ? Math.min(100, Math.max(0, n)) : void 0, s = e.name ?? H(this.hass, t);
-		return C`<div class="entity-row">
-      <span>${s}</span>
-      <span class="entity-value maintenance-value">
-        ${U(this.hass, t)}
-        ${o === void 0 ? T : C`<span class="maintenance-bar" aria-hidden="true"><span style=${`--remaining:${o}%;--bar-color:${a}`}></span></span>`}
-        <button
-          aria-label=${`${s}: ${G(this.hass, "action.more_info")}`}
-          @click=${() => W(this, e.entity)}
-        >${"…"}</button>
-      </span>
-    </div>`;
+	_nextMaintenance(e) {
+		let t = e.flatMap((e) => {
+			let t = this.hass?.states[e.entity], n = B(t, this._config?.maintenance);
+			return t && n !== void 0 ? [{
+				item: e,
+				entity: t,
+				value: n
+			}] : [];
+		}), n = new Set(t.map(({ entity: e }) => z(e, this._config?.maintenance) ? "h" : e.attributes.unit_of_measurement));
+		if (t.length === 0 || n.size > 1) return;
+		let r = t.reduce((e, t) => t.value < e.value ? t : e);
+		return T(this.hass, "maintenance.next", {
+			name: r.item.name ?? E(this.hass, r.entity),
+			value: Kr(this._remaining(r.entity))
+		});
 	}
-	_renderMap() {
-		if (!this.hass || !this._config?.entities.map) return T;
-		let e = this.hass.states[this._config.entities.map];
-		if (!e) return T;
-		let t = on(this.hass, e);
-		return t ? C`
-      <section class="section" data-section="map">
+	_renderMaintenanceItem(e) {
+		if (!this.hass || !this._config) return x;
+		let t = this.hass.states[e.entity];
+		if (!t) return x;
+		let n = B(t, this._config.maintenance), { warning: r, critical: i } = Dt(e, this._config.maintenance), a = n === void 0 || n > r ? "neutral" : n <= i ? "critical" : "warning", o = `var(--vc-${a === "critical" ? "error" : a === "warning" ? "warning" : "success"})`, s = n !== void 0 && t.attributes.unit_of_measurement === "%" ? Math.min(100, Math.max(0, n)) : void 0;
+		return this._entityRow(e.name ?? E(this.hass, t), this._remaining(t), e.entity, s === void 0 ? x : y`<span class="maintenance-bar" aria-hidden="true"><span style=${`--remaining:${s}%;--bar-color:${o}`}></span></span>`, { tone: a });
+	}
+	_mapPicture() {
+		let e = this._config?.entities.map, t = e ? this.hass?.states[e] : void 0, n = this.hass && t ? $e(this.hass, t) : void 0;
+		return n === this._failedPicture ? void 0 : n;
+	}
+	_liveMapPicture(e) {
+		if (!this._config || this._config.density === "compact" || !$.includes(e.activity)) return;
+		let t = this._visibleSections(this._config.view);
+		return ["activity", "map"].every((e) => t.has(e) && this._config.sections.order.includes(e)) ? this._mapPicture() : void 0;
+	}
+	_mapImage(e, t) {
+		return y`<img
+      class="map-image"
+      src=${e}
+      loading="lazy"
+      decoding="async"
+      alt=${t}
+      @error=${() => {
+			this._failedPicture = e;
+		}}
+    />`;
+	}
+	_renderMap(e) {
+		if (!this.hass || !this._config?.entities.map || this._liveMapPicture(e)) return x;
+		let t = this.hass.states[this._config.entities.map], n = this._mapPicture();
+		return !t || !n ? x : y`
+      <section data-section="map">
         <details ?open=${this._mapOpen} @toggle=${this._handleMapToggle}>
-          <summary>${G(this.hass, "section.map")}</summary>
-          ${this._mapOpen ? C`<div class="details-content">
-                <img class="map-image" src=${t} loading="lazy" decoding="async" alt=${H(this.hass, e)} />
-              </div>` : T}
+          <summary class="row">
+            ${this._rowContent("mdi:map-outline", T(this.hass, "section.map"))}${this._chevron()}
+          </summary>
+          ${this._mapOpen ? y`<div class="map-content">${this._mapImage(n, E(this.hass, t))}</div>` : x}
         </details>
       </section>
-    ` : T;
+    `;
 	}
 	_handleMapToggle(e) {
 		this._mapOpen = e.currentTarget.open;
 	}
 	_renderDiagnostics() {
-		if (!this.hass || !this._config) return T;
+		if (!this.hass || !this._config) return x;
 		let e = this._config.diagnostics;
-		return e.display === "hidden" || e.items.length === 0 ? T : C`
-      <section class="section" data-section="diagnostics">
+		return e.display === "hidden" || e.items.length === 0 ? x : y`
+      <section data-section="diagnostics">
         <details ?open=${e.display === "expanded"}>
-          <summary>${G(this.hass, "section.diagnostics")}</summary>
+          <summary class="row">
+            ${this._rowContent("mdi:stethoscope", T(this.hass, "section.diagnostics"))}${this._chevron()}
+          </summary>
           <div class="details-content">
             ${e.items.map((e) => {
 			let t = this.hass?.states[e.entity];
-			if (!t || !this.hass) return T;
-			let n = e.entity.startsWith("switch."), r = e.name ?? H(this.hass, t), i = sn(t) !== !0;
-			return C`<div class="entity-row">
-                <span class="diagnostic-copy">
-                  <span>${r}</span>
-                  <span class="program-description">${e.entity}</span>
-                  <span class="program-description">
-                    ${G(this.hass, "diagnostic.raw_state")}: ${t.state}
-                    · ${G(this.hass, "diagnostic.last_changed")}:
-                    <time datetime=${t.last_changed}>${t.last_changed}</time>
-                  </span>
+			if (!t || !this.hass) return x;
+			let n = e.entity.startsWith("switch."), r = e.name ?? E(this.hass, t), i = A(t) !== !0, a = y`<span class="diagnostic-copy">
+                <span>${r}</span>
+                <span class="detail-text">${e.entity}</span>
+                <span class="detail-text">
+                  ${T(this.hass, "diagnostic.raw_state")}: ${t.state}
+                  · ${T(this.hass, "diagnostic.last_changed")}:
+                  <time datetime=${t.last_changed}>${Ye(this.hass, t.last_changed) ?? t.last_changed}</time>
                 </span>
-                <span class="entity-value">
-                  ${U(this.hass, t)}
-                  ${n ? C`<button
-                        ?disabled=${this._writeBusy() || ["unknown", "unavailable"].includes(t.state.toLowerCase())}
-                        aria-label=${G(this.hass, "diagnostic.switch_aria", {
-				name: r,
-				action: G(this.hass, i ? "action.turn_on" : "action.turn_off")
-			})}
-                        @click=${() => this._requestDiagnosticSwitch(e.entity, i, e.confirmation === "always")}
-                      >↕</button>` : C`<button class="icon-action" aria-label=${G(this.hass, "action.more_info")} @click=${() => W(this, e.entity)}>
-                        <ha-icon icon="mdi:information-outline" aria-hidden="true"></ha-icon>
-                      </button>`}
-                </span>
-              </div>`;
+              </span>`;
+			return n ? y`<div class="entity-row">
+                    ${a}
+                    ${this._renderSwitch(!i, t, () => this._requestDiagnosticSwitch(e.entity, i, e.confirmation === "always", r), r)}
+                  </div>` : y`<button
+                    class="entity-row"
+                    title=${T(this.hass, "action.more_info")}
+                    @click=${() => k(this, e.entity)}
+                  >${a}<span class="entity-value">${D(this.hass, t)}</span></button>`;
 		})}
           </div>
         </details>
       </section>
     `;
 	}
-	_requestDiagnosticSwitch(e, t, n) {
-		if (!this.hass || this._writeBusy()) return;
-		let r = t ? "turn_on" : "turn_off";
-		n || !t ? this._openConfirmation({
-			kind: "service",
-			title: G(this.hass, "confirm.switch_title"),
-			text: `${e}: ${t ? G(this.hass, "dock.on") : G(this.hass, "dock.off")}`,
-			domain: "switch",
-			service: r,
-			entityId: e
-		}) : this._executeService("switch", r, e);
+	_requestDiagnosticSwitch(e, t, n, r) {
+		!this.hass || this._writeBusy() || (n || !t ? this._openSwitchConfirmation(e, t, r) : this._executeService("switch", "turn_on", e));
 	}
 	_openConfirmation(e, t) {
 		let n = this.shadowRoot?.activeElement;
@@ -5124,7 +6521,7 @@ var fr = class extends O {
 		let r = ++this._confirmationSequence;
 		this._confirmationArmed = !1, this._confirmation = e, this._confirmationArmTimer = window.setTimeout(() => {
 			r !== this._confirmationSequence || !this._confirmation || (this._confirmationArmTimer = void 0, this._confirmationArmed = !0);
-		}, cr);
+		}, Rr);
 	}
 	_clearConfirmationArmTimer() {
 		this._confirmationArmTimer !== void 0 && (window.clearTimeout(this._confirmationArmTimer), this._confirmationArmTimer = void 0);
@@ -5133,12 +6530,12 @@ var fr = class extends O {
 		for (let t of this.renderRoot.querySelectorAll(".shell > :not(.dialog-backdrop)")) t.toggleAttribute("inert", e);
 	}
 	_renderConfirmation() {
-		if (!this.hass || !this._confirmation) return T;
-		let e = this._confirmation, t = e.kind === "program", n = t ? this._programName(e.program, e.index) : "", r = this._config ? H(this.hass, this.hass.states[this._config.entity]) || this._config.name || this._config.entity : "", i = t ? e.program.confirmation?.title ?? G(this.hass, "program.confirm_title") : e.title, a = t ? e.program.confirmation?.text ?? G(this.hass, "program.confirm_text", {
+		if (!this.hass || !this._confirmation) return x;
+		let e = this._confirmation, t = e.kind === "program", n = t ? this._programName(e.program, e.index) : "", r = this._config ? E(this.hass, this.hass.states[this._config.entity]) || this._config.name || this._config.entity : "", i = t ? e.program.confirmation?.title ?? T(this.hass, "program.confirm_title") : e.title, a = t ? e.program.confirmation?.text ?? T(this.hass, "program.confirm_text", {
 			name: n,
 			robot: r
-		}) : e.text, o = t && e.issues.some((e) => e.severity === "block"), s = t ? e.program.confirmation?.confirm_text ?? G(this.hass, "action.confirm") : G(this.hass, "action.confirm"), c = t ? e.program.confirmation?.dismiss_text ?? G(this.hass, "action.cancel") : G(this.hass, "action.cancel");
-		return C`<div
+		}) : e.text, o = t && e.issues.some((e) => e.severity === "block"), s = t ? e.program.confirmation?.confirm_text ?? T(this.hass, "action.confirm") : e.confirmText, c = t ? e.program.confirmation?.dismiss_text ?? T(this.hass, "action.cancel") : T(this.hass, "action.cancel");
+		return y`<div
       class="dialog-backdrop"
       @click=${this._onBackdropClick}
       @keydown=${this._onDialogKeydown}
@@ -5153,9 +6550,15 @@ var fr = class extends O {
       >
         <h3 id="vc-dialog-title">${i}</h3>
         <p id="vc-dialog-text">${a}</p>
-        ${t && e.issues.length > 0 ? C`<ul class="dialog-issues">
-              ${e.issues.map((e) => C`<li><strong>${e.severity === "block" ? "!" : "⚠"}</strong> ${e.label}</li>`)}
-            </ul>` : T}
+        ${t && e.issues.length > 0 ? y`<ul class="dialog-issues">
+              ${e.issues.map((e) => y`<li data-severity=${e.severity}>
+                  <ha-icon
+                    icon=${e.severity === "block" ? "mdi:alert-circle" : "mdi:alert"}
+                    aria-hidden="true"
+                  ></ha-icon>
+                  <span>${e.label}</span>
+                </li>`)}
+            </ul>` : x}
         <div class="dialog-actions">
           <button data-dialog-cancel @click=${this._closeConfirmation}>${c}</button>
           <button
@@ -5171,17 +6574,18 @@ var fr = class extends O {
 };
 //#endregion
 //#region src/index.ts
-customElements.get("vacuum-control-card") || customElements.define("vacuum-control-card", fr);
-var pr = window;
-pr.customCards = pr.customCards ?? [], pr.customCards.some((e) => e.type === "vacuum-control-card") || pr.customCards.push({
+customElements.get("vacuum-control-card") || customElements.define("vacuum-control-card", Zr);
+var Qr = window;
+Qr.customCards = Qr.customCards ?? [], Qr.customCards.some((e) => e.type === "vacuum-control-card") || Qr.customCards.push({
 	type: "vacuum-control-card",
 	name: "Vacuum Control Card",
 	description: "Safe and elegant controls for vacuum and mop robots with optional dock status.",
 	preview: !0,
+	documentationURL: "https://github.com/flrnx23/vacuum-control-card",
 	getEntitySuggestion: (e, t) => t.startsWith("vacuum.") ? { config: {
 		type: "custom:vacuum-control-card",
 		entity: t
 	} } : null
 });
 //#endregion
-export { fr as VacuumCard, $e as VacuumCardEditor, ar as buildViewModel, En as computeLayoutProfile, tn as normalizeConfig };
+export { Zr as VacuumCard, ln as VacuumCardEditor, Lt as buildViewModel, Ir as computeLayoutProfile, _r as normalizeConfig };

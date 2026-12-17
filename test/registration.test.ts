@@ -21,6 +21,7 @@ describe("public card registration", () => {
       type: "vacuum-control-card",
       name: "Vacuum Control Card",
       preview: true,
+      documentationURL: "https://github.com/flrnx23/vacuum-control-card",
     });
     expect(registry.some((card) => card.type === "vacuum-card")).toBe(false);
     expect(entry?.getEntitySuggestion?.({ states: {}, callService: async () => undefined }, "vacuum.my_robot"))

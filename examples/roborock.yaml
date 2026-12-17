@@ -35,6 +35,16 @@ controls:
   confirm_stop_while_active: true
   confirm_return_while_active: true
 
+alerts:
+  enabled: true
+  maintenance: true
+  severities:
+    vacuum_error: critical
+    dock_error: critical
+    water_shortage: warning
+    maintenance_warning: warning
+    maintenance_critical: critical
+
 # Jedes Programm muss vor dem Start noch einmal bestätigt werden.
 programs:
   guard: confirm
@@ -88,6 +98,7 @@ dock:
     emptying_mode: select.roborock_dock_entleerungsmodus
     child_lock: switch.roborock_kindersicherung
 
+# Alle Zeiten sind Betriebsstunden. Sie laufen nur, während das Gerät arbeitet.
 maintenance:
   display: collapsed
   defaults:
@@ -100,6 +111,9 @@ maintenance:
     - entity: sensor.roborock_verbleibende_sensorzeit
       kind: sensors
       name: Sensoren
+      # Das ganze Intervall umfasst nur 30 Stunden.
+      warning_below: 5
+      critical_below: 1
     - entity: sensor.roborock_verbleibende_zeit_der_hauptburste
       kind: main_brush
       name: Hauptbürste

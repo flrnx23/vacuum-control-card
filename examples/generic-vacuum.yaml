@@ -4,8 +4,18 @@ name: Saugroboter
 view: combined
 appearance: adaptive
 
-# `adaptive` folgt dem Home-Assistant-Theme. Für stärkere Verläufe und
-# Farbakzente kann stattdessen `appearance: accent` verwendet werden.
+# `adaptive` folgt dem Home-Assistant-Theme. Für die Variante „Dynamisch und
+# farbig“ kann stattdessen `appearance: accent` verwendet werden.
+
+# Hinweise sind standardmäßig aktiv. Sie können vollständig deaktiviert und
+# ihre Darstellungsstufen je Quelle angepasst werden.
+alerts:
+  enabled: true
+  severities:
+    vacuum_error: critical
+    water_shortage: warning
+    maintenance_warning: warning
+    maintenance_critical: critical
 
 # Für eine kleine Dashboard-Karte `view: robot` verwenden und diesen Block
 # aktivieren. Name und Status bleiben immer sichtbar; die Reihenfolge ist frei.
@@ -58,12 +68,16 @@ dock:
       entity: binary_sensor.my_robot_dirty_water_tank
       on_is: unknown
 
+# Zeitgrenzen sind Betriebsstunden, unabhängig von der Einheit des Sensors.
+# Andere Einheiten, zum Beispiel Prozent, gelten unverändert.
 maintenance:
   display: collapsed
   items:
     - entity: sensor.my_robot_filter_remaining
       name: Filter
       kind: filter
+      warning_below: 15
+      critical_below: 3
     - entity: sensor.my_robot_main_brush_remaining
       name: Hauptbürste
       kind: main_brush

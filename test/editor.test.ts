@@ -50,12 +50,34 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
-async function renderEditor(editorConfig: VacuumCardConfig) {
+async function renderClosedEditor(editorConfig: VacuumCardConfig, hass = makeHass()) {
   const editor = new VacuumCardEditor();
-  editor.hass = makeHass();
+  editor.hass = hass;
   editor.setConfig(editorConfig);
   document.body.append(editor);
   await editor.updateComplete;
+  return editor;
+}
+
+/** Waits until a form with many entity pickers is filled completely. */
+async function settled(editor: VacuumCardEditor): Promise<void> {
+  await editor.updateComplete;
+  await vi.waitFor(() =>
+    expect(editor.shadowRoot?.querySelector(".picker-placeholder")).toBeNull());
+}
+
+async function openBlocks(editor: VacuumCardEditor): Promise<void> {
+  const closed = () =>
+    editor.shadowRoot?.querySelector<HTMLButtonElement>('.toggle[aria-expanded="false"]');
+  for (let toggle = closed(); toggle; toggle = closed()) {
+    toggle.click();
+    await settled(editor);
+  }
+}
+
+async function renderEditor(editorConfig: VacuumCardConfig) {
+  const editor = await renderClosedEditor(editorConfig);
+  await openBlocks(editor);
   return editor;
 }
 
@@ -157,6 +179,9 @@ describe("VacuumCardEditor", () => {
     expect(appearance.value).toBe("adaptive");
     expect(appearance.querySelector('option[value="adaptive"]')?.textContent?.trim()).toBe(
       "An Dashboard/Theme angepasst (empfohlen)",
+    );
+    expect(appearance.querySelector('option[value="accent"]')?.textContent?.trim()).toBe(
+      "Dynamisch und farbig",
     );
 
     const changed = nextConfigChanged(editor);
@@ -390,9 +415,51 @@ describe("VacuumCardEditor", () => {
 
     const changed = nextConfigChanged(editor);
     await setCheckbox(editor, "section-alerts", false);
-    expect((await changed).detail.config.sections?.order).not.toContain("alerts");
+    const updated = (await changed).detail.config;
+    expect(updated.sections?.order).not.toContain("alerts");
+    expect(updated.alerts?.enabled).toBe(false);
     expect([...editor.shadowRoot!.querySelectorAll<EntityPicker>("ha-entity-picker")]
       .some((picker) => picker.label === "Staubsaugerfehler")).toBe(false);
+  });
+
+  it("edits notice severities and per-item maintenance thresholds", async () => {
+    const editor = await renderEditor(config({
+      entities: { water_shortage: "binary_sensor.water_shortage" },
+      maintenance: {
+        items: [{
+          entity: "sensor.filter_remaining",
+          name: "Filter",
+          warning_below: 20,
+          critical_below: 5,
+        }],
+      },
+    }));
+
+    const severity = editor.shadowRoot?.querySelector<HTMLSelectElement>(
+      "#alert-severity-water_shortage",
+    );
+    if (!severity) throw new Error("Water-shortage severity select not rendered");
+    let changed = nextConfigChanged(editor);
+    severity.value = "critical";
+    severity.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    expect((await changed).detail.config.alerts?.severities?.water_shortage).toBe("critical");
+
+    const threshold = editor.shadowRoot?.querySelector<HTMLInputElement>("#maintenance-warning-0");
+    if (!threshold) throw new Error("Maintenance threshold not rendered");
+    changed = nextConfigChanged(editor);
+    threshold.value = "14";
+    threshold.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    expect((await changed).detail.config.maintenance?.items?.[0]?.warning_below).toBe(14);
+
+    const itemSeverity = editor.shadowRoot?.querySelector<HTMLSelectElement>(
+      "#maintenance-critical-severity-0",
+    );
+    if (!itemSeverity) throw new Error("Maintenance severity not rendered");
+    changed = nextConfigChanged(editor);
+    itemSeverity.value = "warning";
+    itemSeverity.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    expect((await changed).detail.config.maintenance?.items?.[0]?.critical_severity)
+      .toBe("warning");
   });
 
   it("shows only settings relevant to the selected view", async () => {
@@ -417,6 +484,7 @@ describe("VacuumCardEditor", () => {
       "maintenance",
       "diagnostics",
     ]);
+    await openBlocks(editor);
     expect(editor.shadowRoot?.querySelector("#quick-info-heading")).toBeNull();
     expect(editor.shadowRoot?.querySelector("#programs-heading")).toBeNull();
     expect(editor.shadowRoot?.querySelector("#dock-heading")).not.toBeNull();
@@ -570,5 +638,125 @@ describe("VacuumCardEditor", () => {
     expect((supplied.dock as unknown as Record<string, unknown>).future_dock_option).toEqual({
       layout: "wide",
     });
+  });
+
+  it("opens only the basics and creates the content of a block on demand", async () => {
+    const editor = await renderClosedEditor(config({
+      programs: { items: [{ entity: PROGRAM }] },
+    }));
+    const root = editor.shadowRoot!;
+    const block = (id: string) => root.querySelector<HTMLButtonElement>(`[data-block="${id}"]`)!;
+    expect(root.querySelectorAll("ha-entity-picker")).toHaveLength(1);
+    expect(block("basic").getAttribute("aria-expanded")).toBe("true");
+    expect(block("programs").getAttribute("aria-expanded")).toBe("false");
+    expect(block("programs").textContent).toContain("1 ausgewählt");
+    expect(block("visible-sections").textContent).toContain("Aktivität, Steuerung, Programme");
+
+    block("entities").click();
+    await settled(editor);
+    expect(root.querySelectorAll("ha-entity-picker").length).toBeGreaterThan(5);
+
+    // A change and the echo of Home Assistant keep the block open.
+    const changed = nextConfigChanged(editor);
+    const density = root.querySelector<HTMLSelectElement>("#card-density")!;
+    density.value = "detailed";
+    density.dispatchEvent(new Event("change"));
+    editor.setConfig((await changed).detail.config);
+    await settled(editor);
+    expect(block("entities").getAttribute("aria-expanded")).toBe("true");
+
+    block("entities").click();
+    await editor.updateComplete;
+    expect(root.querySelectorAll("ha-entity-picker")).toHaveLength(1);
+  });
+
+  it("tells Home Assistant about typed text once and never loses it", async () => {
+    const editor = await renderClosedEditor(config());
+    const events: Array<string | undefined> = [];
+    editor.addEventListener("config-changed", (event) => {
+      events.push((event as CustomEvent<{ config: VacuumCardConfig }>).detail.config.name);
+    });
+    const name = editor.shadowRoot!.querySelector<HTMLInputElement>("#card-name")!;
+    for (const text of ["R", "Ro", "Rob"]) {
+      name.value = text;
+      name.dispatchEvent(new Event("input"));
+    }
+    expect(events).toEqual([]);
+    // An older configuration that arrives meanwhile does not replace the text.
+    editor.setConfig(config());
+    await editor.updateComplete;
+    expect(name.value).toBe("Rob");
+    // Leaving the field, e.g. for the save button, does not wait any longer.
+    name.dispatchEvent(new Event("change"));
+    expect(events).toEqual(["Rob"]);
+  });
+
+  it("ignores unrelated states and changes without an effect", async () => {
+    const hass = makeHass();
+    const editor = await renderClosedEditor(config(), hass);
+    const render = vi.spyOn(editor as unknown as { render: () => unknown }, "render");
+    const listener = vi.fn();
+    editor.addEventListener("config-changed", listener);
+
+    editor.hass = { ...hass, states: { ...hass.states, "sensor.x": entity("sensor.x", "1", "X") } };
+    await editor.updateComplete;
+    expect(render).not.toHaveBeenCalled();
+
+    await chooseEntity(editor, "vacuum", VACUUM);
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("shows the current reading next to the maintenance thresholds", async () => {
+    const hass = makeHass();
+    const sensor = (id: string, state: string): HassEntity => ({
+      ...entity(id, state, id),
+      attributes: { unit_of_measurement: "d", device_class: "duration" },
+    });
+    hass.states["sensor.sensors"] = sensor("sensor.sensors", "0.6667");
+    hass.states["sensor.brush"] = sensor("sensor.brush", "16");
+    const editor = await renderClosedEditor(config({
+      maintenance: {
+        items: [
+          { entity: "sensor.sensors", name: "Sensoren", warning_below: 10 },
+          { entity: "sensor.brush", name: "Bürste", warning_below: 10 },
+        ],
+      },
+    }), hass);
+    await openBlocks(editor);
+    const summary = (index: number) => editor.shadowRoot!
+      .querySelector(`[data-block="maintenance-item-${index}"] .toggle-summary`)!;
+    const label = () => editor.shadowRoot!
+      .querySelector('label[for="maintenance-warning-0"]')?.textContent;
+    const block = () => editor.shadowRoot!
+      .querySelector('[data-block="maintenance-settings"]')?.textContent;
+    expect(summary(0).textContent?.replaceAll("\u00ad", "")).toBe("noch 16 Betriebsstunden");
+    expect(summary(0).getAttribute("data-tone")).toBe("ok");
+    expect(summary(1).textContent?.replaceAll("\u00ad", "")).toBe("noch 384 Betriebsstunden");
+    expect(block()).not.toContain("fällig");
+    expect(label()).toContain("(Stunden)");
+
+    const changed = nextConfigChanged(editor);
+    const unit = editor.shadowRoot!.querySelector<HTMLSelectElement>("#maintenance-time")!;
+    expect(unit.value).toBe("hours");
+    unit.value = "sensor";
+    unit.dispatchEvent(new Event("change"));
+    expect((await changed).detail.config.maintenance?.time_unit).toBe("sensor");
+    await editor.updateComplete;
+    expect(summary(0).textContent).toBe("noch 16 Stunden");
+    expect(summary(0).getAttribute("data-tone")).toBe("critical");
+    expect(summary(1).textContent).toBe("noch 16 Tage");
+    expect(block()).toContain("2 Punkte · 1 fällig");
+    expect(label()).toContain("(Tage)");
+  });
+
+  it("turns notices about due maintenance off on their own", async () => {
+    const editor = await renderEditor(config({
+      maintenance: { items: [{ entity: "sensor.filter_remaining" }] },
+    }));
+    const changed = nextConfigChanged(editor);
+    await setCheckbox(editor, "alerts-maintenance", false);
+    const updated = (await changed).detail.config;
+    expect(updated.alerts).toEqual({ maintenance: false });
+    expect(editor.shadowRoot!.querySelector("#alert-severity-maintenance_warning")).toBeNull();
   });
 });

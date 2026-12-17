@@ -5,41 +5,61 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vacuum Control Card – Development Preview</title>
     <style>
+      /* Values of the default Home Assistant theme. */
       :root {
         color-scheme: light dark;
-        --primary-color: #496ef0;
-        --primary-text-color: #18202e;
-        --secondary-text-color: #687386;
+        --primary-color: #009ac7;
+        --state-vacuum-active-color: #009688;
+        --primary-text-color: #141414;
+        --secondary-text-color: #5e5e5e;
+        --text-primary-color: #fff;
+        --primary-background-color: #fafafa;
         --card-background-color: #fff;
-        --success-color: #2d9b69;
-        --warning-color: #da9329;
-        --error-color: #d64b5c;
-        --ha-card-border-radius: 22px;
+        --secondary-background-color: #e5e5e5;
+        --divider-color: rgb(0 0 0 / 12%);
+        --disabled-color: #bdbdbd;
+        --success-color: #43a047;
+        --warning-color: #ffa600;
+        --error-color: #db4437;
+        --info-color: #039be5;
+        --ha-card-border-radius: 12px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --primary-text-color: #e1e1e1;
+          --secondary-text-color: #9b9b9b;
+          --primary-background-color: #111;
+          --card-background-color: #1c1c1c;
+          --secondary-background-color: #282828;
+          --divider-color: rgb(225 225 225 / 12%);
+          --disabled-color: #464646;
+        }
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
         min-height: 100vh;
         padding: 34px 18px 80px;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background:
-          radial-gradient(circle at 12% 10%, rgb(73 110 240 / 18%), transparent 32rem),
-          #eef1f7;
+        font-family: Roboto, "Segoe UI", system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--primary-text-color);
+        background: var(--primary-background-color);
       }
-      .preview-shell { max-width: 760px; margin: auto; }
+      .preview-shell { max-width: 1100px; margin: auto; }
       .preview-tools {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin-bottom: 16px;
+        margin-bottom: 24px;
       }
       .preview-tools button {
-        border: 0;
+        border: 1px solid var(--divider-color);
         border-radius: 999px;
         padding: 8px 13px;
-        color: #263044;
-        background: rgb(255 255 255 / 76%);
-        box-shadow: 0 3px 14px rgb(40 55 90 / 8%);
+        font: inherit;
+        color: inherit;
+        background: var(--card-background-color);
         cursor: pointer;
       }
       .card-stage {
@@ -47,20 +67,16 @@
         margin-inline: auto;
         transition: max-width 180ms ease;
       }
-      .card-stage[data-density="compact"] { max-width: 280px; }
-      .card-stage[data-density="comfortable"] { max-width: 720px; }
-      .card-stage[data-appearance="accent"] vacuum-control-card {
-        filter: drop-shadow(0 22px 50px rgb(34 47 78 / 14%));
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --primary-text-color: #edf2ff;
-          --secondary-text-color: #aab4ca;
-          --card-background-color: #171b25;
-        }
-        body { background: radial-gradient(circle at 12% 10%, rgb(73 110 240 / 20%), transparent 32rem), #0e1118; }
-        .preview-tools button { color: #edf2ff; background: rgb(34 40 55 / 88%); }
-      }
+      .card-stage[data-layout="comfortable"],
+      .card-stage[data-layout="dock"] { max-width: 500px; }
+      .card-stage[data-layout="wide"] { max-width: 1000px; }
+      /* The compact card covers 6 columns and a fixed number of grid rows. */
+      .card-stage[data-layout="row"],
+      .card-stage[data-layout="minimal"],
+      .card-stage[data-layout="programs"] { max-width: 246px; }
+      .card-stage[data-layout="row"] { height: 56px; }
+      .card-stage[data-layout="minimal"] { height: 120px; }
+      .card-stage[data-layout="programs"] { height: 248px; }
     </style>
   </head>
   <body>
@@ -72,14 +88,19 @@
         <button data-state="combo">Kombiniert</button>
         <button data-state="returning">Rückfahrt</button>
         <button data-state="drying">Dock trocknet</button>
+        <button data-state="tank">Schmutzwasser voll</button>
         <button data-state="error">Fehler</button>
+        <button data-state="docked">An der Station</button>
+        <button data-layout="row">Kompakt (1 Zeile)</button>
         <button data-layout="minimal">Kompakt (2 Zeilen)</button>
         <button data-layout="programs">Kompakt + Programme</button>
         <button data-layout="comfortable">Komfortabel</button>
+        <button data-layout="wide">Komfortabel, breit</button>
+        <button data-layout="dock">Nur Station</button>
         <button data-appearance="adaptive">HA-nativ modern</button>
-        <button data-appearance="accent">Akzentuiert</button>
+        <button data-appearance="accent">Dynamisch und farbig</button>
       </nav>
-      <div class="card-stage" data-density="compact" data-appearance="adaptive">
+      <div class="card-stage" data-layout="comfortable">
         <vacuum-control-card></vacuum-control-card>
       </div>
     </main>

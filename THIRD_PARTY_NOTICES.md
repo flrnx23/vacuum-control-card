@@ -3,6 +3,10 @@
 The production bundle includes Lit 3.3.3, licensed under the BSD 3-Clause
 License.
 
+The local development preview (`src/demo-icons.ts`, not part of the bundle)
+contains symbols from Material Design Icons by Pictogrammers, licensed under the
+Apache License 2.0.
+
 ## Lit
 
 Copyright (c) 2017 Google LLC. All rights reserved.
